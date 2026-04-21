@@ -1,0 +1,9 @@
+--ascii
+--style=allman
+--indent-switches
+--indent=spaces=4
+--convert-tabs
+--pad-oper
+--unpad-paren
+--recursive
+--suffix=none
