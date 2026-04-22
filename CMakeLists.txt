@@ -51,6 +51,10 @@ if(C_COMPILER_ID STREQUAL ARMCLANG)
     find_program(ARM_LINK NAMES armlink REQUIRED)
     find_program(ARM_FROMELF NAMES fromelf REQUIRED)
 
+    # Derive toolchain root from compiler location: .../bin/armclang.exe -> ../..
+    get_filename_component(ARM_CC_BIN_DIR "${ARM_CC}" DIRECTORY)
+    get_filename_component(TOOLCHAIN_PATH "${ARM_CC_BIN_DIR}" DIRECTORY)
+
     set(CMAKE_C_COMPILER ${ARM_CC} CACHE STRING "")
     set(CMAKE_CXX_COMPILER ${ARM_CXX} CACHE STRING "")
     set(CMAKE_ASM_COMPILER ${ARM_ASM} CACHE STRING "")
@@ -63,7 +67,7 @@ if(C_COMPILER_ID STREQUAL ARMCLANG)
 
     set(LINK_MCU_CORE "Cortex-M23")
 
-    set(C_FLAGS "--target=arm-arm-none-eabi -mcpu=cortex-m23 -c -fno-rtti -funsigned-char -fshort-enums -fshort-wchar -D__MICROLIB -gdwarf-3 ${OPTIMIZATION_LEVEL} -flto -fno-function-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wconditional-uninitialized -Wunused-variable -D__MICROLIB -DMBEDTLS_CONFIG_FILE=mbedtls_config.h -Ic:/Keil_v5/ARM/ARMCLANG/include")
+    set(C_FLAGS "--target=arm-arm-none-eabi -mcpu=cortex-m23 -c -fno-rtti -funsigned-char -fshort-enums -fshort-wchar -D__MICROLIB -gdwarf-3 ${OPTIMIZATION_LEVEL} -flto -fno-function-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wconditional-uninitialized -Wunused-variable -D__MICROLIB")
     set(CMAKE_C_FLAGS "-xc -std=c99  ${C_FLAGS}")
     set(CMAKE_CXX_FLAGS ${C_FLAGS})
     set(CMAKE_ASM_FLAGS "--target=arm-arm-none-eabi -mcpu=cortex-m23")

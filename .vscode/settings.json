@@ -2,5 +2,6 @@
     "debug.hideSlowPreLaunchWarning": true,
     "clangd.arguments": [
         "--compile-commands-dir=c:\\MCU_MS20\\KAG080_NUC1264\\nuc1264bsp\\SampleCode\\Hard_Fault_Sample\\VSCode\\out\\Hard_Fault_Sample\\GNUC\\debug"
-    ]
+    ],
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
 }
