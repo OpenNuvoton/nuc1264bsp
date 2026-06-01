@@ -4,7 +4,7 @@
  * @brief    NUC1264 series System Manager (SYS) driver source file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
 *****************************************************************************/
 #include "NuMicro.h"
 /** @addtogroup Standard_Driver Standard Driver
@@ -137,13 +137,8 @@ void SYS_ResetCPU(void)
   *             - \ref LLSI3_RST
   *             - \ref LLSI4_RST
   *             - \ref LLSI5_RST
-  *             - \ref DAC_RST
-  *             - \ref ACMP01_RST
-  *             - \ref ACMP23_RST
-  *             - \ref I3CS0_RST
   *             - \ref I3CS1_RST
-  *             - \ref SPDH_RST
-  *             - \ref TS_RST
+  *             - \ref ADC_RST
   * @return     None
   * @details    This function reset selected module.
   *             The register write-protection function should be disabled before using this function.
@@ -164,7 +159,7 @@ void SYS_ResetModule(uint32_t u32ModuleIndex)
   *             - \ref SYS_BODCTL_BOD_RST_EN
   *             - \ref SYS_BODCTL_BOD_INTERRUPT_EN
   * @param[in]  u32BODLevel is Brown-out voltage level. Including :
-  *             - \ref SYS_BODCTL_BODVL_4_5V
+  *             - \ref SYS_BODCTL_BODVL_4_4V
   *             - \ref SYS_BODCTL_BODVL_3_7V
   *             - \ref SYS_BODCTL_BODVL_2_7V
   *             - \ref SYS_BODCTL_BODVL_2_2V
@@ -194,25 +189,6 @@ void SYS_EnableBOD(int32_t i32Mode, uint32_t u32BODLevel)
 void SYS_DisableBOD(void)
 {
     SYS->BODCTL &= ~SYS_BODCTL_BODEN_Msk;
-}
-
-
-/**
-  * @brief      Set Reference Voltage
-  * @param[in]  u32VRefCTL is reference voltage setting. Including :
-  *             - \ref SYS_VREFCTL_VREF_PIN
-  *             - \ref SYS_VREFCTL_VREF_2_048V
-  *             - \ref SYS_VREFCTL_VREF_2_56V
-  *             - \ref SYS_VREFCTL_VREF_3_072V
-  *             - \ref SYS_VREFCTL_VREF_4_096V
-  * @return     None
-  * @details    This function select reference voltage.
-  *             The register write-protection function should be disabled before using this function.
-  */
-void SYS_SetVRef(uint32_t u32VRefCTL)
-{
-    /* Set reference voltage */
-    SYS->VREFCTL = (SYS->VREFCTL & (~SYS_VREFCTL_VREFCTL_Msk)) | (u32VRefCTL);
 }
 
 

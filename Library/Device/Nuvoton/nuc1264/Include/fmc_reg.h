@@ -4,7 +4,7 @@
  * @brief    FMC register definition header file
  *
  * SPDX-License-Identifier: Apache-2.0
- * @copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #ifndef __FMC_REG_H__
 #define __FMC_REG_H__
@@ -47,9 +47,9 @@ typedef struct
      * |        |          |1 = ISP function Enabled.
      * |        |          |Note: This bit is write-protected. Refer to the SYS_REGLCTL register.
      * |[1]     |BS        |Boot Select (Write Protect)
-     * |        |          |Set/clear this bit to select next booting from LDROM/APROM, respectively
-     * |        |          |This bit also functions as chip booting status flag, which can be used to check where chip booted from
-     * |        |          |This bit is initiated with the inversed value of CBS[1] (CONFIG0[7]) after any reset is happened except CPU reset (CPU is 1) or system reset (SYS) is happened
+     * |        |          |Set/clear this bit to select next booting from LDROM/APROM, respectively.
+     * |        |          |This bit also functions as chip booting status flag, which can be used to check where chip booted from.
+     * |        |          |This bit is initiated with the inversed value of CBS[1] (CONFIG0[7]) after any reset is happened except CPU reset (CPU is 1) or system reset (SYS) is happened.
      * |        |          |0 = Boot from APROM.
      * |        |          |1 = Boot from LDROM.
      * |        |          |Note: This bit is write-protected. Refer to the SYS_REGLCTL register.
@@ -77,23 +77,29 @@ typedef struct
      * |        |          |(3) CONFIG is erased/programmed if CFGUEN is set to 0.
      * |        |          |(4) SPROM is erased/programmed if SPUEN is set to 0
      * |        |          |(5) SPROM is programmed at SPROM secured mode.
-     * |        |          |(6) Page Erase command at LOCK mode with ICE connection
-     * |        |          |(7) Erase or Program command at brown-out detected
-     * |        |          |(8) Destination address is illegal, such as over an available range.
-     * |        |          |(9) Invalid ISP commands
-     * |        |          |Note: This bit is write-protected
-     * |        |          |Refer to the SYS_REGLCTL register
+     * |        |          |(6) SPROM is erased at SPROM secured mode if ISPDAT is not 0x0055AA03.
+     * |        |          |(7) Page Erase command at LOCK mode with ICE connection
+     * |        |          |(8) Erase or Program command at brown-out detected
+     * |        |          |(9) Destination address is illegal, such as over an available range.
+     * |        |          |(10) Invalid ISP commands.
+     * |        |          |(11) System vector address is remapped to SPROM.
+     * |        |          |Note: This bit is write-protected. Refer to the SYS_REGLCTL register.
      * |        |          |This bit needs to be cleared by writing 1 to it.
+     * |[24]    |INTEN     |INT Enable Bit (Write Protect)
+     * |        |          |0= ISP INT Disabled.
+     * |        |          |1= ISP INT Enabled.
+     * |        |          |Note: This bit is write protected. Refer to the SYS_REGLCTL register.
+     * |        |          |Before using INT, user needs to clear the INTFLAG(FMC_ISPSTS[8]) make sure INT happen at correct time.
      * @var FMC_T::ISPADDR
      * Offset: 0x04  ISP Address Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
      * |[31:0]  |ISPADDR   |ISP Address
-     * |        |          |The NuMicro NUC1261 series is equipped with embedded Flash
-     * |        |          |ISPADDR[1:0] must be kept 00 for ISP 32-bit operation
-     * |        |          |ISPADDR[2:0] must be kept 000 for ISP 64-bit operation.
-     * |        |          |For Checksum Calculation command, this field is the Flash starting address for checksum calculation, 512 bytes alignment is necessary for checksum calculation.
+     * |        |          |The NuMicro NUC1264 series is equipped with embedded Flash.
+     * |        |          |ISPADDR[1:0] must be kept 00 for ISP 32-bit operation.
+     * |        |          |For CRC32 Checksum Calculation command, this field is the Flash starting address for checksum calculation, 512 bytes alignment is necessary for checksum calculation.
+     * |        |          |ISPADDR[8:0] must be kept all 0 for Vector Page Re-map Command.
      * @var FMC_T::ISPDAT
      * Offset: 0x08  ISP Data Register
      * ---------------------------------------------------------------------------------------------------
@@ -102,9 +108,9 @@ typedef struct
      * |[31:0]  |ISPDAT    |ISP Data
      * |        |          |Write data to this register before ISP program operation.
      * |        |          |Read data from this register after ISP read operation.
-     * |        |          |For Run Checksum Calculation command, ISPDAT is the memory size (byte) and 512 bytes alignment
-     * |        |          |For ISP Read Checksum command, ISPDAT is the checksum result
-     * |        |          |If ISPDAT = 0x0000_0000, it means that (1) the checksum calculation is in progress, (2) the memory range for checksum calculation is incorrect.
+     * |        |          |For Run CRC32 Checksum Calculation command, ISPDAT is the memory size (byte) and 512 bytes alignment.
+     * |        |          |For ISP Read Checksum command, ISPDAT is the checksum result.
+     * |        |          |If ISPDAT = 0x0000_0000, it means that (1) the checksum calculation is in progress, or (2) the memory range for checksum calculation is incorrect.
      * @var FMC_T::ISPCMD
      * Offset: 0x0C  ISP CMD Register
      * ---------------------------------------------------------------------------------------------------
@@ -112,21 +118,18 @@ typedef struct
      * | :----: | :----:   | :---- |
      * |[6:0]   |CMD       |ISP CMD
      * |        |          |ISP command table is shown below:
-     * |        |          |0x00= FLASH Read.
-     * |        |          |0x40= FLASH 64-bit Read.
-     * |        |          |0x04= Read Unique ID.
-     * |        |          |0x08= Read Flash All-One Result.
-     * |        |          |0x0B= Read Company ID.
-     * |        |          |0x0C= Read Device ID.
-     * |        |          |0x0D= Read Checksum.
-     * |        |          |0x21= FLASH 32-bit Program.
-     * |        |          |0x22= FLASH Page Erase.
-     * |        |          |0x26= FLASH Mass Erase.
-     * |        |          |0x27= FLASH Multi-Word Program.
-     * |        |          |0x28= Run Flash All-One Verification.
-     * |        |          |0x2D= Run Checksum Calculation.
-     * |        |          |0x2E= Vector Remap.
-     * |        |          |0x61= FLASH 64-bit Program.
+     * |        |          |0x00 = FLASH Read.
+     * |        |          |0x04 = Read Unique ID.
+     * |        |          |0x0B = Read Company ID.
+     * |        |          |0x0C = Read Device ID.
+     * |        |          |0x0D = Read Checksum.
+     * |        |          |0x21 = FLASH 32-bit Program.
+     * |        |          |0x22 = FLASH Page Erase.
+     * |        |          |0x26 = FLASH Mass Erase.
+     * |        |          |0x27 = FLASH Multi-Word Program.
+     * |        |          |0x28 = Run Flash All-One Verification.
+     * |        |          |0x2D = Run Checksum Calculation.
+     * |        |          |0x2E = Vector Remap.
      * |        |          |The other commands are invalid.
      * @var FMC_T::ISPTRG
      * Offset: 0x10  ISP Trigger Control Register
@@ -145,8 +148,8 @@ typedef struct
      * | :----: | :----:   | :---- |
      * |[31:0]  |DFBA      |Data Flash Base Address
      * |        |          |This register indicates Data Flash start address. It is a read only register.
-     * |        |          |The Data Flash is shared with APROM. the content of this register is loaded from CONFIG1
-     * |        |          |This register is valid when DFEN (CONFIG0[0]) =0 .
+     * |        |          |The Data Flash is shared with APROM. the content of this register is loaded from CONFIG1.
+     * |        |          |This register is valid when DFEN (CONFIG0[0]) = 0.
      * @var FMC_T::FTCTL
      * Offset: 0x18  Flash Access Time Control Register
      * ---------------------------------------------------------------------------------------------------
@@ -175,26 +178,36 @@ typedef struct
      * |        |          |01 = LDROM without IAP mode.
      * |        |          |10 = APROM with IAP mode.
      * |        |          |11 = APROM without IAP mode.
+     * |[5]     |PGFF      |Flash Program with Fast Verification Flag (Read Only)
+     * |        |          |This bit is set if data is mismatched at ISP programming verification.
+     * |        |          |This bit is cleared by performing ISP Flash erase or ISP read CID operation.
+     * |        |          |0 = Flash Program is success.
+     * |        |          |1 = Flash Program is failed. Program data is different with data in the Flash memory.
      * |[6]     |ISPFF     |ISP Fail Flag (Write Protect)
-     * |        |          |This bit is the mirror of ISPFF (FMC_ISPCTL[6]), it needs to be cleared by writing 1 to FMC_ISPCTL[6] or FMC_ISPSTS[6]
+     * |        |          |This bit is the mirror of ISPFF (FMC_ISPCTL[6]), it needs to be cleared by writing 1 to FMC_ISPCTL[6] or FMC_ISPSTS[6].
      * |        |          |This bit is set by hardware when a triggered ISP meets any of the following conditions:
      * |        |          |(1) APROM writes to itself if APUEN is set to 0.
      * |        |          |(2) LDROM writes to itself if LDUEN is set to 0.
      * |        |          |(3) CONFIG is erased/programmed if CFGUEN is set to 0.
      * |        |          |(4) SPROM is erased/programmed if SPUEN is set to 0
      * |        |          |(5) SPROM is programmed at SPROM secured mode.
-     * |        |          |(6) Page Erase command at LOCK mode with ICE connection
-     * |        |          |(7) Erase or Program command at brown-out detected
-     * |        |          |(8) Destination address is illegal, such as over an available range.
-     * |        |          |(9) Invalid ISP commands.
-     * |        |          |(10) System vector address is remapped to SPROM.
+     * |        |          |(6) SPROM is erased at SPROM secured mode if ISPDAT is not 0x0055AA03.
+     * |        |          |(7) Page Erase command at LOCK mode with ICE connection
+     * |        |          |(8) Erase or Program command at brown-out detected
+     * |        |          |(9) Destination address is illegal, such as over an available range.
+     * |        |          |(10) Invalid ISP commands.
+     * |        |          |(11) System vector address is remapped to SPROM.
      * |        |          |Note: This bit is write-protected. Refer to the SYS_REGLCTL register.
      * |[7]     |ALLONE    |Flash All-one Verification Flag
-     * |        |          |This bit is set by hardware if all of Flash bits are 1, and clear if Flash bits are not all 1 after u201CRun Flash All-One Verificationu201D complete; this bit can also be cleared by writing 1
-     * |        |          |0 = Flash bits are not all 1 after u201CRun Flash All-One Verificationu201D complete.
-     * |        |          |1 = All of Flash bits are 1 after u201CRun Flash All-One Verificationu201D complete.
+     * |        |          |This bit is set by hardware if all of Flash bits are 1, and clear if Flash bits are not all 1 after "Run Flash All-One Verification" complete; this bit can also be cleared by writing 1.
+     * |        |          |0 = Flash bits are not all 1 after "Run Flash All-One Verification" complete.
+     * |        |          |1 = All of Flash bits are 1 after "Run Flash All-One Verification" complete.
+     * |[8]     |INTFLAG   |ISP Interrupt Flag
+     * |        |          |0 = ISP Not Finished.
+     * |        |          |1 = ISP done or ISPFF set.
+     * |        |          |Note: This function needs to be enabled by FMC_ISPCTL[24]. This bit is cleared by writing 1, and it has no effect by writing 0.
      * |[29:9]  |VECMAP    |Vector Page Mapping Address (Read Only)
-     * |        |          |All access to 0x0000_0000~0x0000_01FF is remapped to the Flash memory or SRAM address {VECMAP[20:0], 9u2019h000} ~ {VECMAP[20:0], 9u2019h1FF}, except SPROM.
+     * |        |          |All access to 0x0000_0000~0x0000_01FF is remapped to the Flash memory or SRAM address {VECMAP[20:0], 9'h000} ~ {VECMAP[20:0], 9'h1FF}, except SPROM.
      * |        |          |VECMAP [20:19] = 00 system vector address is mapped to Flash memory.
      * |        |          |VECMAP [20:19] = 10 system vector address is mapped to SRAM memory.
      * |        |          |VECMAP [18:12] should be 0.
@@ -208,14 +221,14 @@ typedef struct
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
      * |[31:0]  |ISPDAT0   |ISP Data 0
-     * |        |          |This register is the first 32-bit data for 32-bit/64-bit/multi-word programming, and it is also the mirror of FMC_ISPDAT, both registers keep the same data
+     * |        |          |This register is the first 32-bit data for 32-bit/multi-word programming, and it is also the mirror of FMC_ISPDAT, both registers keep the same data
      * @var FMC_T::MPDAT1
      * Offset: 0x84  ISP Data1 Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
      * |[31:0]  |ISPDAT1   |ISP Data 1
-     * |        |          |This register is the second 32-bit data for 64-bit/multi-word programming.
+     * |        |          |This register is the second 32-bit data for multi-word programming.
      * @var FMC_T::MPDAT2
      * Offset: 0x88  ISP Data2 Register
      * ---------------------------------------------------------------------------------------------------
@@ -244,15 +257,19 @@ typedef struct
      * |        |          |0 = ISP multi-word program operation is not active.
      * |        |          |1 = ISP multi-word program operation is in progress.
      * |[2]     |ISPFF     |ISP Fail Flag (Read Only)
-     * |        |          |This bit is the mirror of ISPFF (FMC_ISPCTL[6]), it needs to be cleared by writing 1 to FMC_ISPCTL[6] or FMC_ISPSTS[6]
+     * |        |          |This bit is the mirror of ISPFF (FMC_ISPCTL[6]), it needs to be cleared by writing 1 to FMC_ISPCTL[6] or FMC_ISPSTS[6].
      * |        |          |This bit is set by hardware when a triggered ISP meets any of the following conditions:
      * |        |          |(1) APROM writes to itself if APUEN is set to 0.
      * |        |          |(2) LDROM writes to itself if LDUEN is set to 0.
      * |        |          |(3) CONFIG is erased/programmed if CFGUEN is set to 0.
-     * |        |          |(4) Page Erase command at LOCK mode with ICE connection
-     * |        |          |(5) Erase or Program command at brown-out detected
-     * |        |          |(6) Destination address is illegal, such as over an available range.
-     * |        |          |(7) Invalid ISP commands
+     * |        |          |(4) SPROM is erased/programmed if SPUEN is set to 0
+     * |        |          |(5) SPROM is programmed at SPROM secured mode.
+     * |        |          |(6) SPROM is erased at SPROM secured mode if ISPDAT is not 0x0055AA03.
+     * |        |          |(7) Page Erase command at LOCK mode with ICE connection
+     * |        |          |(8) Erase or Program command at brown-out detected
+     * |        |          |(9) Destination address is illegal, such as over an available range.
+     * |        |          |(10) Invalid ISP commands.
+     * |        |          |(11) System vector address is remapped to SPROM.
      * |[4]     |D0        |ISP DATA 0 Flag (Read Only)
      * |        |          |This bit is set when FMC_MPDAT0 is written and auto-cleared to 0 when the FMC_MPDAT0 data is programmed to Flash complete.
      * |        |          |0 = FMC_MPDAT0 register is empty, or program to Flash complete.
@@ -324,6 +341,9 @@ typedef struct
 #define FMC_ISPCTL_ISPFF_Pos             (6)                                               /*!< FMC_T::ISPCTL: ISPFF Position          */
 #define FMC_ISPCTL_ISPFF_Msk             (0x1ul << FMC_ISPCTL_ISPFF_Pos)                   /*!< FMC_T::ISPCTL: ISPFF Mask              */
 
+#define FMC_ISPCTL_INTEN_Pos             (24)                                              /*!< FMC_T::ISPCTL: INTEN Position          */
+#define FMC_ISPCTL_INTEN_Msk             (0x1ul << FMC_ISPCTL_INTEN_Pos)                   /*!< FMC_T::ISPCTL: INTEN Mask              */
+
 #define FMC_ISPADDR_ISPADDR_Pos          (0)                                               /*!< FMC_T::ISPADDR: ISPADDR Position       */
 #define FMC_ISPADDR_ISPADDR_Msk          (0xfffffffful << FMC_ISPADDR_ISPADDR_Pos)         /*!< FMC_T::ISPADDR: ISPADDR Mask           */
 
@@ -348,11 +368,17 @@ typedef struct
 #define FMC_ISPSTS_CBS_Pos               (1)                                               /*!< FMC_T::ISPSTS: CBS Position            */
 #define FMC_ISPSTS_CBS_Msk               (0x3ul << FMC_ISPSTS_CBS_Pos)                     /*!< FMC_T::ISPSTS: CBS Mask                */
 
+#define FMC_ISPSTS_PGFF_Pos              (5)                                               /*!< FMC_T::ISPSTS: PGFF Position           */
+#define FMC_ISPSTS_PGFF_Msk              (0x1ul << FMC_ISPSTS_PGFF_Pos)                    /*!< FMC_T::ISPSTS: PGFF Mask               */
+
 #define FMC_ISPSTS_ISPFF_Pos             (6)                                               /*!< FMC_T::ISPSTS: ISPFF Position          */
 #define FMC_ISPSTS_ISPFF_Msk             (0x1ul << FMC_ISPSTS_ISPFF_Pos)                   /*!< FMC_T::ISPSTS: ISPFF Mask              */
 
 #define FMC_ISPSTS_ALLONE_Pos            (7)                                               /*!< FMC_T::ISPSTS: ALLONE Position         */
 #define FMC_ISPSTS_ALLONE_Msk            (0x1ul << FMC_ISPSTS_ALLONE_Pos)                  /*!< FMC_T::ISPSTS: ALLONE Mask             */
+
+#define FMC_ISPSTS INTFLAG_Pos           (8)                                               /*!< FMC_T::ISPSTS: INTFLAG Position        */
+#define FMC_ISPSTS_INTFLAG_Msk           (0x1ul << FMC_ISPSTS_INTFLAG_Pos)                 /*!< FMC_T::ISPSTS: INTFLAG Mask            */
 
 #define FMC_ISPSTS_VECMAP_Pos            (9)                                               /*!< FMC_T::ISPSTS: VECMAP Position         */
 #define FMC_ISPSTS_VECMAP_Msk            (0x1ffffful << FMC_ISPSTS_VECMAP_Pos)             /*!< FMC_T::ISPSTS: VECMAP Mask             */

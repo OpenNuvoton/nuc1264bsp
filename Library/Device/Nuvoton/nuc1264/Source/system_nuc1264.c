@@ -17,8 +17,7 @@
  *----------------------------------------------------------------------------*/
 uint32_t SystemCoreClock  = __HSI;              /*!< System Clock Frequency (Core Clock) */
 uint32_t CyclesPerUs      = (__HSI / 1000000);  /*!< Cycles per micro second             */
-uint32_t PllClock         = __HSI;              /*!< PLL Output Clock Frequency          */
-const uint32_t gau32ClkSrcTbl[] = {__HXT, __LXT, __HSI, __LIRC, __HIRC, 0UL, 0UL, (__HIRC>>1)};
+const uint32_t gau32ClkSrcTbl[] = { 0UL, 0UL, 0UL, __LIRC, 0UL, 0UL, 0UL, __HIRC};
 
 
 /**
@@ -38,19 +37,8 @@ void SystemCoreClockUpdate(void)
 
     u32ClkSrc = CLK->CLKSEL0 & CLK_CLKSEL0_HCLKSEL_Msk;
 
-    /* Update PLL Clock */
-    PllClock = CLK_GetPLLClockFreq();
-
-    if(u32ClkSrc != CLK_CLKSEL0_HCLKSEL_PLL_DIV2)
-    {
-        /* Use the clock sources directly */
-        u32Freq = gau32ClkSrcTbl[u32ClkSrc];
-    }
-    else
-    {
-        /* Use PLL clock */
-        u32Freq = (PllClock>>1);
-    }
+    /* Use the clock sources directly */
+    u32Freq = gau32ClkSrcTbl[u32ClkSrc];
 
     u32HclkDiv = (CLK->CLKDIV0 & CLK_CLKDIV0_HCLKDIV_Msk) + 1;
 

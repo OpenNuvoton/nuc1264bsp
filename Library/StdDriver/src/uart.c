@@ -4,7 +4,7 @@
  * @brief    NUC1264 series UART Interface Controller (UART) driver source file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
 *****************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -171,7 +171,7 @@ void UART_EnableInt(UART_T*  uart, uint32_t u32InterruptFlag)
 void UART_Open(UART_T* uart, uint32_t u32baudrate)
 {
     uint8_t u8UartClkSrcSel, u8UartClkDivNum;
-    uint32_t au32ClkTbl[4] = {__HXT, 0, __LXT, (__HIRC>>1)};
+    uint32_t au32ClkTbl[4] = { 0, 0, 0, (__HIRC>>1)};
     uint32_t u32Baud_Div = 0;
 
     /* Get UART clock source selection and UART clock divider number */
@@ -204,10 +204,6 @@ void UART_Open(UART_T* uart, uint32_t u32baudrate)
 
     /* Set UART Rx and RTS trigger level */
     uart->FIFO &= ~(UART_FIFO_RFITL_Msk | UART_FIFO_RTSTRGLV_Msk);
-
-    /* Get PLL clock frequency if UART clock source selection is PLL/2 */
-    if(u8UartClkSrcSel == 1)
-        au32ClkTbl[u8UartClkSrcSel] = (CLK_GetPLLClockFreq()>>1);
 
     /* Set UART baud rate */
     if(u32baudrate != 0)
@@ -284,7 +280,7 @@ uint32_t UART_Read(UART_T* uart, uint8_t *pu8RxBuf, uint32_t u32ReadBytes)
 void UART_SetLine_Config(UART_T* uart, uint32_t u32baudrate, uint32_t u32data_width, uint32_t u32parity, uint32_t  u32stop_bits)
 {
     uint8_t u8UartClkSrcSel, u8UartClkDivNum;
-    uint32_t au32ClkTbl[4] = {__HXT, 0, __LXT, (__HIRC>>1)};
+    uint32_t au32ClkTbl[4] = { 0, 0,  0, (__HIRC>>1)};
     uint32_t u32Baud_Div = 0;
 
     /* Get UART clock source selection and UART clock divider number */
@@ -307,12 +303,6 @@ void UART_SetLine_Config(UART_T* uart, uint32_t u32baudrate, uint32_t u32data_wi
 
         default:
             return;
-    }
-
-    /* Get PLL clock frequency if UART clock source selection is PLL/2 */
-    if(u8UartClkSrcSel == 1ul)
-    {
-        au32ClkTbl[u8UartClkSrcSel] = (CLK_GetPLLClockFreq()>>1);
     }
 
     /* Set UART baud rate */
@@ -367,7 +357,7 @@ void UART_SetTimeoutCnt(UART_T* uart, uint32_t u32TOC)
 void UART_SelectIrDAMode(UART_T* uart, uint32_t u32Buadrate, uint32_t u32Direction)
 {
     uint8_t u8UartClkSrcSel, u8UartClkDivNum;
-    uint32_t au32ClkTbl[4] = {__HXT, 0, __LXT, (__HIRC>>1)};
+    uint32_t au32ClkTbl[4] = { 0, 0,  0, (__HIRC>>1)};
     uint32_t u32Baud_Div;
 
     /* Select IrDA function mode */
@@ -393,12 +383,6 @@ void UART_SelectIrDAMode(UART_T* uart, uint32_t u32Buadrate, uint32_t u32Directi
 
         default:
             return;
-    }
-
-    /* Get PLL clock frequency if UART clock source selection is PLL/2 */
-    if(u8UartClkSrcSel == 1ul)
-    {
-        au32ClkTbl[u8UartClkSrcSel] = (CLK_GetPLLClockFreq()>>1);
     }
 
     /* Set UART IrDA baud rate in mode 0 */

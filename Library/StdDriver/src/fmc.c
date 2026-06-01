@@ -1,12 +1,10 @@
 /****************************************************************************
 * @file     fmc.c
 * @version  V3.00
-* $Revision: 1 $
-* $Date: 20/11/27 $
 * @brief    Flash Memory Controller(FMC) driver source file
 *
 * @copyright SPDX-License-Identifier: Apache-2.0
-* @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+* @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
 *****************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -291,13 +289,8 @@ int32_t FMC_ReadConfig(uint32_t *u32Config, uint32_t u32Count)
   *             User Configuration is also be page erase. User needs to backup necessary data
   *             before erase User Configuration.
   *
-  * @details  User must enable User Configuration update before writing it.
-  *           User must erase User Configuration before writing it.
-  *           User Configuration is also be page erase. User needs to backup necessary data
-  *           before erase User Configuration.
-  *
-  * @note     Global error code g_FMC_i32ErrCode
-  *           -1  Program failed or time-out
+  * @note       Global error code g_FMC_i32ErrCode
+  *             -1  Program failed or time-out
   */
 int32_t FMC_WriteConfig(uint32_t *u32Config, uint32_t u32Count)
 {
@@ -355,6 +348,165 @@ void FMC_DisableFreqOptimizeMode(void)
 {
     FMC->FTCTL &= ~FMC_FTCTL_FOM_Msk;
 }
+
+/**
+  * @brief      Write Multi-Word bytes to flash
+  *
+  * @param[in]  u32Addr    Start flash address in APROM where the data chunk to be programmed into.
+  *                        This address must be 16-bytes aligned to flash address.
+  * @param[in]  pu32Buf    Buffer that carry the data chunk.
+  * @param[in]  u32Len     Length of the data chunk in bytes.
+  *
+  * @retval     >=0  Number of data bytes were programmed.
+  * @retval     -1   Program failed.
+  * @retval     -2   Invalid address.
+  *
+  * @details    Program Multi-Word data into specified address of flash.
+  *
+  * @note       Global error code g_FMC_i32ErrCode
+  *             -1  Program failed or time-out
+  *             -2  Invalid address
+  */
+int32_t FMC_WriteMultiple(uint32_t u32Addr, uint32_t pu32Buf[], uint32_t u32Len)
+{
+
+    uint32_t i, idx, u32OnProg;
+    int32_t err, retval = 0, i32TimeOutCnt;
+    uint32_t u32MPStatus = 0;
+    g_FMC_i32ErrCode = 0;
+
+    if((u32Addr >= FMC_APROM_END) || ((u32Addr % 16) != 0))
+    {
+        g_FMC_i32ErrCode = -2;
+        return -2;
+    }
+
+    idx = 0u;
+    FMC->ISPCMD = FMC_ISPCMD_MULTI_PROG;
+    FMC->ISPADDR = u32Addr;
+
+    do
+    {
+        err = 0;
+        if(idx < (u32Len / 4u))
+        {
+            u32OnProg = 1u;
+        }
+        else
+        {
+            u32OnProg = 0u;
+            break;
+        }
+        FMC->MPDAT0 = pu32Buf[idx + 0u];
+        FMC->MPDAT1 = pu32Buf[idx + 1u];
+        FMC->MPDAT2 = pu32Buf[idx + 2u];
+        FMC->MPDAT3 = pu32Buf[idx + 3u];
+        retval += 16;
+        FMC->ISPTRG = 0x1u;
+        idx += 4u;
+
+        for(i = idx; i < (u32Len / 4u); i += 4u) /* Max data length is 256 bytes (256/4 words) */
+        {
+            i32TimeOutCnt = FMC_TIMEOUT_WRITE;
+
+            do
+            {
+                if((FMC->MPSTS & FMC_MPSTS_MPBUSY_Msk) == 0u)
+                {
+                    FMC->ISPADDR = (FMC->MPADDR + 8) & (~0xful);
+                    idx = (FMC->ISPADDR - u32Addr) / 4u;
+                    retval = FMC->ISPADDR - u32Addr;
+                    err = -1;
+                }
+                if( i32TimeOutCnt-- <= 0)
+                {
+                    g_FMC_i32ErrCode = -1;
+                    err = -1;
+                }
+            }
+            while((FMC->MPSTS & (3u << FMC_MPSTS_D0_Pos)) && (err == 0));
+
+            if(err == 0)
+            {
+                retval += 8;
+
+                /* Update new data for D0 */
+                FMC->MPDAT0 = pu32Buf[i];
+                FMC->MPDAT1 = pu32Buf[i + 1u];
+                i32TimeOutCnt = FMC_TIMEOUT_WRITE;
+                do
+                {
+                    if((FMC->MPSTS & FMC_MPSTS_MPBUSY_Msk) == 0u)
+                    {
+                        FMC->ISPADDR = (FMC->MPADDR + 8) & (~0xful);
+                        idx = (FMC->ISPADDR - u32Addr) / 4u;
+                        retval = FMC->ISPADDR - u32Addr;
+                        err = -1;
+                    }
+                    if( i32TimeOutCnt-- <= 0)
+                    {
+                        g_FMC_i32ErrCode = -1;
+                        err = -1;
+                    }
+                }
+                while((FMC->MPSTS & (3u << FMC_MPSTS_D2_Pos)) && (err == 0));
+
+                if(err == 0)
+                {
+                    retval += 8;
+
+                    /* Update new data for D2 */
+                    FMC->MPDAT2 = pu32Buf[i + 2u];
+                    FMC->MPDAT3 = pu32Buf[i + 3u];
+                }
+
+                if(i + 4u >= (u32Len / 4u))
+                {
+                    i32TimeOutCnt = FMC_TIMEOUT_WRITE;
+                    do
+                    {
+                        u32MPStatus = FMC->MPSTS;
+                        if(((u32MPStatus & FMC_MPSTS_MPBUSY_Msk) == 0u) && (u32MPStatus & (0xF << FMC_MPSTS_D0_Pos)))
+                        {
+                            FMC->ISPADDR = (FMC->MPADDR + 8) & (~0xful);
+                            idx = (FMC->ISPADDR - u32Addr) / 4u;
+                            retval = FMC->ISPADDR - u32Addr;
+                            err = -1;
+                        }
+                        if( i32TimeOutCnt-- <= 0)
+                        {
+                            g_FMC_i32ErrCode = -1;
+                            err = -1;
+                        }
+                    }
+                    while((u32MPStatus & (0xF << FMC_MPSTS_D0_Pos)) && (err == 0));
+                }
+            }
+
+            if(err < 0)
+            {
+                break;
+            }
+        }
+        if(err == 0)
+        {
+            u32OnProg = 0u;
+            i32TimeOutCnt = FMC_TIMEOUT_WRITE;
+            while(FMC->ISPSTS & FMC_ISPSTS_ISPBUSY_Msk)
+            {
+                if( i32TimeOutCnt-- <= 0)
+                {
+                    g_FMC_i32ErrCode = -1;
+                    break;
+                }
+            }
+        }
+    }
+    while(u32OnProg);
+
+    return retval;
+}
+
 
 
 /*@}*/ /* end of group FMC_EXPORTED_FUNCTIONS */

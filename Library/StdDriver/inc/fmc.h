@@ -1,14 +1,12 @@
 /****************************************************************************
 * @file     fmc.h
 * @version  V3.00
-* $Revision: 1 $
-* $Date: 20/11/27 $
 * @brief    Flash Memory Controller(FMC) driver header file
 *
 * @copyright SPDX-License-Identifier: Apache-2.0
-* @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+* @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
 *****************************************************************************/
- 
+
 #ifndef __FMC_H__
 #define __FMC_H__
 
@@ -41,6 +39,7 @@ extern "C"
 /* Define Base Address                                                                                     */
 /*---------------------------------------------------------------------------------------------------------*/
 #define FMC_APROM_BASE          0x00000000UL    /*!< APROM  Base Address         */
+#define FMC_APROM_END           0x00010000UL    /*!< APROM end address (64 Kbytes) */
 #define FMC_LDROM_BASE          0x00100000UL    /*!< LDROM  Base Address         */
 #define FMC_SPROM_BASE          0x00200000UL    /*!< SPROM  Base Address         */
 #define FMC_CONFIG_BASE         0x00300000UL    /*!< CONFIG Base Address         */
@@ -48,9 +47,10 @@ extern "C"
 #define FMC_CONFIG0_ADDR        (FMC_CONFIG_BASE)       /*!< CONFIG 0 Address */
 #define FMC_CONFIG1_ADDR        (FMC_CONFIG_BASE + 4)   /*!< CONFIG 1 Address */
 
+#define FMC_FLASH_PAGE_SIZE     0x200           /*!< Flash Page Size (512 Bytes) */
+#define FMC_LDROM_SIZE          0x1000          /*!< LDROM Size (4 Kbytes)       */
+#define FMC_MULTI_WORD_PROG_LEN 128             /*!< The maximum length of a multi-word program.  */
 
-#define FMC_FLASH_PAGE_SIZE     0x800           /*!< Flash Page Size (2048 Bytes) */
-#define FMC_LDROM_SIZE          0x1000          /*!< LDROM Size (4 kBytes)       */
 
 /*---------------------------------------------------------------------------------------------------------*/
 /*  ISPCTL constant definitions                                                                            */
@@ -62,17 +62,16 @@ extern "C"
 /*  ISPCMD constant definitions                                                                            */
 /*---------------------------------------------------------------------------------------------------------*/
 #define FMC_ISPCMD_READ         0x00     /*!< ISP Command: Read Flash               */
-#define FMC_ISPCMD_PROGRAM      0x21     /*!< ISP Command: 32-bit Program Flash     */
-#define FMC_ISPCMD_WRITE_8      0x61     /*!< ISP Command: 64-bit program Flash     */
-#define FMC_ISPCMD_PAGE_ERASE   0x22     /*!< ISP Command: Page Erase Flash         */
-#define FMC_ISPCMD_READ_CID     0x0B     /*!< ISP Command: Read Company ID          */
 #define FMC_ISPCMD_READ_UID     0x04     /*!< ISP Command: Read Unique ID           */
+#define FMC_ISPCMD_READ_CID     0x0B     /*!< ISP Command: Read Company ID          */
 #define FMC_ISPCMD_READ_DID     0x0C     /*!< ISP Command: Read Device ID           */
-#define FMC_ISPCMD_VECMAP       0x2E     /*!< ISP Command: Set vector mapping       */
 #define FMC_ISPCMD_CHECKSUM     0x0D     /*!< ISP Command: Read Checksum            */
-#define FMC_ISPCMD_CAL_CHECKSUM 0x2D     /*!< ISP Command: Run Check Calculation    */
+#define FMC_ISPCMD_PROGRAM      0x21     /*!< ISP Command: 32-bit Program Flash     */
+#define FMC_ISPCMD_PAGE_ERASE   0x22     /*!< ISP Command: Page Erase Flash         */
 #define FMC_ISPCMD_MULTI_PROG   0x27     /*!< ISP Command: Flash Multi-Word Program */
-
+#define FMC_ISPCMD_RUN_ALL1     0x28     /*!< ISP Command: Run all-one verification */
+#define FMC_ISPCMD_VECMAP       0x2E     /*!< ISP Command: Set vector mapping       */
+#define FMC_ISPCMD_CAL_CHECKSUM 0x2D     /*!< ISP Command: Run Check Calculation    */
 
 /*---------------------------------------------------------------------------------------------------------*/
 /*  FTCTL constant definitions                                                                             */
@@ -212,7 +211,7 @@ extern int32_t g_FMC_i32ErrCode;
  *
  * @details    This function will set MCU next booting from LDROM/APROM.
  *
- * @note       When use this macro, the Boot Loader booting selection MBS(CONFIG0[5]) must be set.
+ * @note       When use this macro, the Chip Booting selection CBS[0](CONFIG0[6]) must be set.
  *
  */
 #define FMC_SELECT_NEXT_BOOT(x)   (FMC->ISPCTL = (FMC->ISPCTL & ~FMC_ISPCTL_BS_Msk) | ((x) << FMC_ISPCTL_BS_Pos)) /*!< Select Next Booting, x = 0 or 1 */
@@ -242,7 +241,6 @@ extern int32_t g_FMC_i32ErrCode;
  * @retval     -1  Failed
  *
  * @details    To program word data into Flash include APROM, LDROM, Data Flash, and CONFIG.
- *             The corresponding functions in CONFIG are listed in FMC section of Technical Reference Manual.
  *
  * @note       Global error code g_FMC_i32ErrCode
  *             -1  Program time-out
@@ -262,50 +260,6 @@ static __INLINE int32_t FMC_Write(uint32_t u32Addr, uint32_t u32Data)
     __ISB();
 #endif
 
-    u32TimeOutCnt = FMC_TIMEOUT_WRITE;
-    while(FMC->ISPTRG)
-    {
-        if(--u32TimeOutCnt == 0)
-        {
-            g_FMC_i32ErrCode = -1;
-            return -1;
-        }
-    }
-
-    return 0;
-}
-
-/**
- * @brief      Program 64-bit data into specified address of flash
- *
- * @param[in]  u32Addr  Flash address include APROM, LDROM, Data Flash, and CONFIG
- * @param[in]  u32Data0 32-bit Data to program
- * @param[in]  u32Data1 32-bit Data to program
- *
- * @retval      0  Success
- * @retval     -1  Failed
- *
- * @details    To program two words data into Flash include APROM, LDROM, Data Flash, and CONFIG.
- *             The corresponding functions in CONFIG are listed in FMC section of Technical Reference Manual.
- *
- * @note       Global error code g_FMC_i32ErrCode
- *             -1  Program time-out
- *
- */
-static __INLINE int32_t FMC_Write8(uint32_t u32Addr, uint32_t u32Data0, uint32_t u32Data1)
-{
-    uint32_t u32TimeOutCnt;
-
-    g_FMC_i32ErrCode = 0;
-
-    FMC->ISPCMD = FMC_ISPCMD_WRITE_8;
-    FMC->ISPADDR = u32Addr;
-    FMC->MPDAT0 = u32Data0;
-    FMC->MPDAT1 = u32Data1;
-    FMC->ISPTRG = 0x1;
-#if ISBEN
-    __ISB();
-#endif
     u32TimeOutCnt = FMC_TIMEOUT_WRITE;
     while(FMC->ISPTRG)
     {
@@ -365,7 +319,7 @@ static __INLINE uint32_t FMC_Read(uint32_t u32Addr)
  * @param[in]  u32Addr  Flash address including APROM, LDROM, Data Flash, and CONFIG
  *
  * @details    To do flash page erase. The target address could be APROM, LDROM, Data Flash, or CONFIG.
- *             The page size is 2048 bytes.
+ *             The page size is 512 bytes.
  *
  * @retval      0 Success
  * @retval     -1 Erase failed
@@ -673,121 +627,6 @@ static __INLINE uint32_t FMC_GetCheckSum(uint32_t u32Addr, int32_t i32Size)
     return FMC->ISPDAT;
 }
 
-/**
- * @brief      Program Multi-Word data into specified address of flash
- *
- * @param[in]  u32Addr  Flash address include APROM, LDROM, Data Flash, and CONFIG
- * @param[in]  pu32Buf  A data pointer is point to a data buffer start address;
- *
- * @retval     0   Success
- * @retval     -1  Program Failed
- *
- * @details    To program multi-words data into Flash include APROM, LDROM, Data Flash, and CONFIG.
- *             The corresponding functions in CONFIG are listed in FMC section of Technical Reference Manual.
- *
- * @note       Global error code g_FMC_i32ErrCode
- *             -1  Program failed or time-out
- *
- */
-static __INLINE int32_t FMC_Write256(uint32_t u32Addr, uint32_t *pu32Buf)
-{
-    int32_t i, idx;
-    volatile uint32_t *pu32IspData;
-    uint32_t u32TimeOutCnt;
-    //int32_t i32Err;
-
-    //i32Err = 0;
-    g_FMC_i32ErrCode = 0;
-    idx = 0;
-    FMC->ISPCMD = FMC_ISPCMD_MULTI_PROG;
-    FMC->ISPADDR = u32Addr;
-
-retrigger:
-
-    //if(i32Err)
-    //    printf("idx=%d  ISPADDR = 0x%08x\n",idx, FMC->ISPADDR);
-
-    FMC->MPDAT0 = pu32Buf[idx + 0];
-    FMC->MPDAT1 = pu32Buf[idx + 1];
-    FMC->MPDAT2 = pu32Buf[idx + 2];
-    FMC->MPDAT3 = pu32Buf[idx + 3];
-
-
-
-    FMC->ISPTRG = 0x1;
-
-    pu32IspData = &FMC->MPDAT0;
-    idx += 4;
-
-    for(i = idx; i < 256 / 4; i += 4) // Max data length is 256 bytes (256/4 words)
-    {
-        __set_PRIMASK(1); // Mask interrupt to avoid status check coherence error
-        u32TimeOutCnt = FMC_TIMEOUT_WRITE;
-        do
-        {
-            if((FMC->MPSTS & FMC_MPSTS_MPBUSY_Msk) == 0)
-            {
-                __set_PRIMASK(0);
-                //printf("%d %x\n", i, FMC->MPADDR);
-                FMC->ISPADDR = FMC->MPADDR & (~0xful);
-                idx = (FMC->ISPADDR - u32Addr) / 4;
-                //i32Err = -1;
-                goto retrigger;
-            }
-
-            if(--u32TimeOutCnt== 0)
-            {
-                __set_PRIMASK(0);
-                g_FMC_i32ErrCode = -1;
-                return -1;
-            }
-        }
-        while(FMC->MPSTS & (3 << FMC_MPSTS_D0_Pos));
-
-        // Update new data for D0
-        pu32IspData[0] = pu32Buf[i  ];
-        pu32IspData[1] = pu32Buf[i + 1];
-
-        u32TimeOutCnt = FMC_TIMEOUT_WRITE;
-        do
-        {
-            if((FMC->MPSTS & FMC_MPSTS_MPBUSY_Msk) == 0)
-            {
-                __set_PRIMASK(0);
-                //printf("%d %x\n", i, FMC->MPADDR);
-                FMC->ISPADDR = FMC->MPADDR & (~0xful);
-                idx = (FMC->ISPADDR - u32Addr) / 4;
-                //i32Err = -1;
-                goto retrigger;
-            }
-
-            if(--u32TimeOutCnt== 0)
-            {
-                __set_PRIMASK(0);
-                g_FMC_i32ErrCode = -1;
-                return -1;
-            }
-        }
-        while(FMC->MPSTS & (3 << FMC_MPSTS_D2_Pos));
-
-        // Update new data for D2
-        pu32IspData[2] = pu32Buf[i + 2];
-        pu32IspData[3] = pu32Buf[i + 3];
-        __set_PRIMASK(0);
-    }
-
-    u32TimeOutCnt = FMC_TIMEOUT_WRITE;
-    while(FMC->ISPSTS & FMC_ISPSTS_ISPBUSY_Msk)
-    {
-        if(--u32TimeOutCnt== 0)
-        {
-            g_FMC_i32ErrCode = -1;
-            return -1;
-        }
-    }
-
-    return 0;
-}
 
 void FMC_Open(void);
 void FMC_Close(void);
@@ -806,6 +645,7 @@ int32_t FMC_GetBootSource(void);
 uint32_t FMC_ReadDataFlashBaseAddr(void);
 void FMC_EnableFreqOptimizeMode(uint32_t u32Mode);
 void FMC_DisableFreqOptimizeMode(void);
+int32_t  FMC_WriteMultiple(uint32_t u32Addr, uint32_t pu32Buf[], uint32_t u32Len);
 
 /*@}*/ /* end of group FMC_EXPORTED_FUNCTIONS */
 

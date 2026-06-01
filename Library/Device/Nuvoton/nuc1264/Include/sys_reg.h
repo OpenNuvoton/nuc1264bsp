@@ -4,7 +4,7 @@
  * @brief    SYS register definition header file
  *
  * SPDX-License-Identifier: Apache-2.0
- * @copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #ifndef __SYS_REG_H__
 #define __SYS_REG_H__
@@ -179,30 +179,12 @@ typedef struct
      * |[23]    |BPWM3RST  |BPWM3 Controller Reset
      * |        |          |0 = BPWM3 controller normal operation.
      * |        |          |1 = BPWM3 controller reset.
-     * |[24]    |I3C0RST   |I3C0 Controller Reset
-     * |        |          |0 = I3C0 controller normal operation.
-     * |        |          |1 = I3C0 controller reset.
      * |[25]    |I3C1RST   |I3C1 Controller Reset
      * |        |          |0 = I3C1 controller normal operation.
      * |        |          |1 = I3C1 controller reset.
-     * |[26]    |SPDHRST   |SPD5 Hub Controller Reset
-     * |        |          |0 = SPD5 Hub controller normal operation.
-     * |        |          |1 = SPD5 Hub controller reset.
-     * |[27]    |USBDRST   |USB Device Controller Reset
-     * |        |          |0 = USB device controller normal operation.
-     * |        |          |1 = USB device controller reset.
      * |[28]    |ADCRST    |ADC Controller Reset
      * |        |          |0 = ADC controller normal operation.
      * |        |          |1 = ADC controller reset.
-     * |[29]    |DACRST    |DAC Controller Reset
-     * |        |          |0 = DAC controller normal operation.
-     * |        |          |1 = DAC controller reset.
-     * |[30]    |ACMP01RST |ACMP01 Controller Reset
-     * |        |          |0 = ACMP01 controller normal operation.
-     * |        |          |1 = ACMP01 controller reset.
-     * |[31]    |ACMP23RST |ACMP23 Controller Reset
-     * |        |          |0 = ACMP23 controller normal operation.
-     * |        |          |1 = ACMP23 controller reset.
      * @var SYS_T::IPRST2
      * Offset: 0x10  Peripheral Reset Control Register 2
      * ---------------------------------------------------------------------------------------------------
@@ -226,9 +208,6 @@ typedef struct
      * |[21]    |LLSI5RST  |LLSI5 Controller Reset
      * |        |          |0 = LED Lighting Strip Interface 5 controller normal operation.
      * |        |          |1 = LED Lighting Strip Interface 5 controller reset.
-     * |[28]    |TSRST     |Temperature Sensor Controller Reset
-     * |        |          |0 = Temperature Sensor controller normal operation.
-     * |        |          |1 = Temperature Sensor controller reset.
      * @var SYS_T::BODCTL
      * Offset: 0x18  Brown-out Detector Control Register
      * ---------------------------------------------------------------------------------------------------
@@ -304,34 +283,6 @@ typedef struct
      * |        |          |Note1: This function is still active in whole chip power-down mode.
      * |        |          |Note2: This function need use LIRC or LXT as VDET clock source, which is selected in VDETCKSEL (CLK_BODCLK[0]).
      * |        |          |Note3: The input pin for VDET detect voltage is selectabe by VDETPINSEL (SYS_BODCTL[17]).
-     * |[17]    |VDETPINSEL|Voltage Detector External Input Voltage Pin Selection
-     * |        |          |0 = The input voltage is from VDET_P0 (PB.0).
-     * |        |          |1 = The input voltage is from VDET_P1 (PB.1).
-     * |        |          |Note1: If VDET_P0 is selected, multi-function pin must be selected correctly in PB0MFP (SYS_GPB_MFPL[3:0]).
-     * |        |          |Note2: If VDET_P1 is selected, multi-function pin must be selected correctly in PB1MFP (SYS_GPB_MFPL[7:4]).
-     * |[18]    |VDETIEN   |Voltage Detector Interrupt Enable Bit
-     * |        |          |0 = VDET interrupt Disabled.
-     * |        |          |1 = VDET interrupt Enabled.
-     * |[19]    |VDETIF    |Voltage Detector Interrupt Flag
-     * |        |          |0 = VDET does not detect any voltage draft at external pin down through or up through the voltage of Bandgap.
-     * |        |          |1 = When VDET detects the external pin is dropped down through the voltage of Bandgap or the external pin is raised up through the voltage of Bandgap, this bit is set to 1 and the brown-out interrupt is requested if brown-out interrupt is enabled.
-     * |        |          |Note: This bit can be cleared by software writing 1.
-     * |[24]    |VDETOUT   |Voltage Detector Output Status
-     * |        |          |0 = VDET output status is 0.
-     * |        |          |It means the detected voltage is higher than Bandgap or VDETEN is 0.
-     * |        |          |1 = VDET output status is 1.
-     * |        |          |It means the detected voltage is lower than Bandgap.
-     * |        |          |If the VDETEN is 0, VDET function disabled, this bit always responds 0. 
-     * |[27:25] |VDETDGSEL |Voltage Detector Output De-glitch Time Select (Write Protect)
-     * |        |          |000 = VDET output is sampled by VDET clock.
-     * |        |          |001 = 16 system clock (HCLK).
-     * |        |          |010 = 32 system clock (HCLK).
-     * |        |          |011 = 64 system clock (HCLK).
-     * |        |          |100 = 128 system clock (HCLK).
-     * |        |          |101 = 256 system clock (HCLK).
-     * |        |          |110 = 512 system clock (HCLK).
-     * |        |          |111 = 1024 system clock (HCLK).
-     * |        |          |Note: These bits are write protected. Refer to the SYS_REGLCTL register.     
      * @var SYS_T::IVSCTL
      * Offset: 0x1C  Internal Voltage Source Control Register
      * ---------------------------------------------------------------------------------------------------
@@ -353,542 +304,270 @@ typedef struct
      * |        |          |The POR function will be active again when this field is set to another value or chip is reset by other reset source, including:
      * |        |          |nRESET, Watchdog, LVR reset, BOD reset, ICE reset command and the software-chip reset function.
      * |        |          |Note: This bit is write protected. Refer to the SYS_REGLCTL register.
-     * @var SYS_T::VREFCTL
-     * Offset: 0x28  VREF Control Register
+     * @var SYS_T::PORMKCTL
+     * Offset: 0x28  Power-on Reset Mask Controller Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[4:0]   |VREFCTL   |VREF Control Bits (Write Protect)
-     * |        |          |00000 = VREF is from external pin.
-     * |        |          |00010 = VREF is from internal reference voltage 2.048V.
-     * |        |          |00110 = VREF is from internal reference voltage 2.56V.
-     * |        |          |01010 = VREF is from internal reference voltage 3.072V.
-     * |        |          |01110 = VREF is from internal reference voltage 4.096V.
-     * |        |          |Others = Reserved.
+     * |[31:16] |PORHMASK  |High Voltage Voltage Domian Power-on Reset Mask Enable Bit (Write Protect)
+     * |        |          |When powered on, the POR50 circuit generates a reset signal to reset the whole chip function, but noise on the power may cause the POR50 active again.
+     * |        |          |User can mask internal POR50 signal to avoid unpredictable noise to cause chip reset by writing 0x5AA5 to this field.
+     * |        |          |The POR50 function will be active again when this field is set to another value or chip is reset by other reset source, including:
+     * |        |          |nRESET, Watchdog, LVR reset, BOD reset, ICE reset command and the software-chip reset function.
      * |        |          |Note: These bits are write protected. Refer to the SYS_REGLCTL register.
-     * |[6]     |PRELOADEN |Pre-load Function Enable Bit (Write Protect)
-     * |        |          |This bit should be enabled and keep during Tstable when VREFCTL(SYS_VREFCTL[4:0]) change setting(except set to 00000). 
-     * |        |          |Tstable depends on different situations has different requirement, please refer to datasheet.
-     * |        |          |0 = VREF Pre-load function Disabled. (Default).
-     * |        |          |1 = VREF Pre-load function Enabled.
-     * |        |          |Note: This bit is write protected. Refer to the SYS_REGLCTL register.
-     * |[24]    |VBGFEN    |Chip Internal Voltage Bandgap Force Enable Bit (Write Protect)
-     * |        |          |0 = Chip internal voltage bandgap controlled by ADC/ACMP if source selected.
-     * |        |          |1 = Chip internal voltage bandgap force enable.
+     * |[15:0]  |PORLMASK  |Low Voltage Domian Power-on Reset Mask Enable Bit (Write Protect)
+     * |        |          |When powered on, the POR15 circuit generates a reset signal to reset the whole chip function, but noise on the power may cause the POR15 active again.
+     * |        |          |User can mask internal POR15 signal to avoid unpredictable noise to cause chip reset by writing 0x5AA5 to this field.
+     * |        |          |The POR15 function will be active again when this field is set to another value or chip is reset by other reset source, including:
+     * |        |          |nRESET, Watchdog, LVR reset, BOD reset, ICE reset command and the software-chip reset function.
+     * |        |          |Note: These bits are write protected. Refer to the SYS_REGLCTL register.
      * @var SYS_T::GPA_MFPL
      * Offset: 0x30  GPIOA Low Byte Multiple Function Control Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
      * |[3:0]   |PA0MFP    |PA.0 Multi-function Pin Selection
-     * |        |          |02 = SPI_MOSI_MUX
-     * |        |          |04 = SPI0_MOSI
-     * |        |          |05 = SPI2_MOSI
-     * |        |          |06 = I3CS0_SDA
-     * |        |          |07 = UART0_RXD
-     * |        |          |08 = UART1_nRTS
-     * |        |          |09 = I2C2_SDA
-     * |        |          |12 = BPWM0_CH0
-     * |        |          |13 = BPWM2_CH5
-     * |        |          |14 = ACMP3_O
-     * |        |          |15 = DAC0_ST
+     * |        |          |04 = SPI0_MOSI.
+     * |        |          |05 = SPI2_MOSI.
+     * |        |          |07 = UART0_RXD.
+     * |        |          |08 = UART1_nRTS.
+     * |        |          |09 = I2C2_SDA.
+     * |        |          |12 = BPWM0_CH0.
+     * |        |          |13 = BPWM2_CH5.
+     * |        |          |14 = BPWM1_CH5.
      * |[7:4]   |PA1MFP    |PA.1 Multi-function Pin Selection
-     * |        |          |02 = SPI_MISO_MUX
-     * |        |          |04 = SPI0_MISO
-     * |        |          |05 = SPI2_MISO
-     * |        |          |06 = I3CS0_SCL
-     * |        |          |07 = UART0_TXD
-     * |        |          |08 = UART1_nCTS
-     * |        |          |09 = I2C2_SCL
-     * |        |          |12 = BPWM0_CH1
-     * |        |          |13 = BPWM2_CH4
-     * |        |          |15 = ACMP2_O
+     * |        |          |04 = SPI0_MISO.
+     * |        |          |05 = SPI2_MISO.
+     * |        |          |07 = UART0_TXD.
+     * |        |          |08 = UART1_nCTS.
+     * |        |          |09 = I2C2_SCL.
+     * |        |          |12 = BPWM0_CH1.
+     * |        |          |13 = BPWM2_CH4.
+     * |        |          |14 = BPWM1_CH4.
      * |[11:8]  |PA2MFP    |PA.2 Multi-function Pin Selection
-     * |        |          |02 = SPI_CLK_MUX
-     * |        |          |04 = SPI0_CLK
-     * |        |          |05 = SPI2_CLK
-     * |        |          |06 = I3CS1_SDA
-     * |        |          |07 = I2C0_SMBSUS
-     * |        |          |08 = UART1_RXD
-     * |        |          |09 = I2C1_SDA
-     * |        |          |10 = LLSI5_OUT
-     * |        |          |12 = BPWM0_CH2
-     * |        |          |13 = BPWM2_CH3
-     * |        |          |15 = ACMP3_WLAT
+     * |        |          |04 = SPI0_CLK.
+     * |        |          |05 = SPI2_CLK.
+     * |        |          |06 = I3CS1_SDA.
+     * |        |          |07 = I2C0_SMBSUS.
+     * |        |          |08 = UART1_RXD.
+     * |        |          |09 = I2C1_SDA.
+     * |        |          |10 = LLSI5_OUT.
+     * |        |          |12 = BPWM0_CH2.
+     * |        |          |13 = BPWM2_CH3.
      * |[15:12] |PA3MFP    |PA.3 Multi-function Pin Selection
-     * |        |          |02 = SPI_SS_MUX
-     * |        |          |04 = SPI0_SS
-     * |        |          |05 = SPI2_SS
-     * |        |          |06 = I3CS1_SCL
-     * |        |          |07 = I2C0_SMBAL
-     * |        |          |08 = UART1_TXD
-     * |        |          |09 = I2C1_SCL
-     * |        |          |10 = LLSI4_OUT
-     * |        |          |12 = BPWM0_CH3
-     * |        |          |13 = BPWM2_CH2
-     * |        |          |14 = CLKO
-     * |        |          |15 = ACMP2_WLAT
-     * |[19:16] |PA4MFP    |PA.4 Multi-function Pin Selection
-     * |        |          |04 = SPI0_I2SMCLK
-     * |        |          |06 = I3CS0_SDA
-     * |        |          |07 = UART0_nRTS
-     * |        |          |08 = UART0_RXD
-     * |        |          |09 = I2C0_SDA
-     * |        |          |12 = BPWM0_CH4
-     * |        |          |13 = BPWM2_CH1
-     * |        |          |15 = DAC3_ST
-     * |[23:20] |PA5MFP    |PA.5 Multi-function Pin Selection
-     * |        |          |02 = SPI1_I2SMCLK
-     * |        |          |04 = SPI0_I2SMCLK
-     * |        |          |05 = SPI2_I2SMCLK
-     * |        |          |06 = I3CS0_SCL
-     * |        |          |07 = UART0_nCTS
-     * |        |          |08 = UART0_TXD
-     * |        |          |09 = I2C0_SCL
-     * |        |          |12 = BPWM0_CH5
-     * |        |          |13 = BPWM2_CH0
-     * |        |          |15 = DAC2_ST
-     * |[27:24] |PA6MFP    |PA.6 Multi-function Pin Selection
-     * |        |          |02 = SPI1_SS
-     * |        |          |07 = UART0_RXD
-     * |        |          |08 = I2C1_SDA
-     * |        |          |11 = BPWM3_CH5
-     * |        |          |12 = BPWM1_CH3
-     * |        |          |13 = ACMP1_WLAT
-     * |        |          |14 = TM3
-     * |        |          |15 = INT0
-     * |[31:28] |PA7MFP    |PA.7 Multi-function Pin Selection
-     * |        |          |02 = SPI1_CLK
-     * |        |          |07 = UART0_TXD
-     * |        |          |08 = I2C1_SCL
-     * |        |          |11 = BPWM3_CH4
-     * |        |          |12 = BPWM1_CH2
-     * |        |          |13 = ACMP0_WLAT
-     * |        |          |14 = TM2
-     * |        |          |15 = INT1
-     * @var SYS_T::GPA_MFPH
-     * Offset: 0x34  GPIOA High Byte Multiple Function Control Register
-     * ---------------------------------------------------------------------------------------------------
-     * |Bits    |Field     |Descriptions
-     * | :----: | :----:   | :---- |
-     * |[3:0]   |PA8MFP    |PA.8 Multi-function Pin Selection
-     * |        |          |03 = SPI1_SS
-     * |        |          |04 = SPI2_MOSI
-     * |        |          |07 = UART1_RXD
-     * |        |          |09 = BPWM0_CH3
-     * |        |          |10 = I2C0_SCL
-     * |        |          |13 = TM3_EXT
-     * |        |          |14 = DAC3_ST
-     * |        |          |15 = INT4
-     * |[7:4]   |PA9MFP    |PA.9 Multi-function Pin Selection
-     * |        |          |03 = SPI1_CLK
-     * |        |          |04 = SPI2_MISO
-     * |        |          |07 = UART1_TXD
-     * |        |          |09 = BPWM0_CH2
-     * |        |          |10 = I2C1_SDA
-     * |        |          |13 = TM2_EXT
-     * |        |          |14 = DAC2_ST
-     * |[11:8]  |PA10MFP   |PA.10 Multi-function Pin Selection
-     * |        |          |03 = SPI1_MISO
-     * |        |          |04 = SPI2_CLK
-     * |        |          |07 = I2C2_SDA
-     * |        |          |09 = BPWM0_CH1
-     * |        |          |10 = I2C1_SCL
-     * |        |          |13 = TM1_EXT
-     * |        |          |14 = DAC0_ST
-     * |[15:12] |PA11MFP   |PA.11 Multi-function Pin Selection
-     * |        |          |03 = SPI1_MOSI
-     * |        |          |04 = SPI2_SS
-     * |        |          |07 = I2C2_SCL
-     * |        |          |09 = BPWM0_CH0
-     * |        |          |13 = TM0_EXT
-     * |        |          |14 = DAC1_ST
+     * |        |          |04 = SPI0_SS.
+     * |        |          |05 = SPI2_SS.
+     * |        |          |06 = I3CS1_SCL.
+     * |        |          |07 = I2C0_SMBAL.
+     * |        |          |08 = UART1_TXD.
+     * |        |          |09 = I2C1_SCL.
+     * |        |          |10 = LLSI4_OUT.
+     * |        |          |12 = BPWM0_CH3.
+     * |        |          |13 = BPWM2_CH2.
+     * |        |          |14 = CLKO.
      * @var SYS_T::GPB_MFPL
      * Offset: 0x38  GPIOB Low Byte Multiple Function Control Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
      * |[3:0]   |PB0MFP    |PB.0 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH0, VDET_P0
-     * |        |          |03 = SPI0_SS
-     * |        |          |04 = SPI2_I2SMCLK
-     * |        |          |07 = UART2_RXD
-     * |        |          |08 = SPI0_I2SMCLK
-     * |        |          |09 = I2C1_SDA
-     * |        |          |11 = BPWM2_CH5
-     * |        |          |12 = BPWM3_CH5
+     * |        |          |01 = ADC0_CH0.
+     * |        |          |03 = SPI0_SS.
+     * |        |          |04 = SPI2_I2SMCLK.
+     * |        |          |07 = UART2_RXD.
+     * |        |          |08 = SPI0_I2SMCLK.
+     * |        |          |09 = I2C1_SDA.
+     * |        |          |11 = BPWM2_CH5.
+     * |        |          |12 = BPWM3_CH5.
+     * |        |          |14 = BPWM1_CH5.
      * |[7:4]   |PB1MFP    |PB.1 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH1, VDET_P1, SPDH_HSA
-     * |        |          |02 = SPI1_I2SMCLK
-     * |        |          |07 = UART2_TXD
-     * |        |          |09 = I2C1_SCL
-     * |        |          |11 = BPWM2_CH4
-     * |        |          |12 = BPWM3_CH4
-     * |        |          |13 = TM3_EXT
+     * |        |          |01 = ADC0_CH1.
+     * |        |          |02 = SPI1_I2SMCLK.
+     * |        |          |07 = UART2_TXD.
+     * |        |          |09 = I2C1_SCL.
+     * |        |          |11 = BPWM2_CH4.
+     * |        |          |12 = BPWM3_CH4.
+     * |        |          |13 = TM3_EXT.
+     * |        |          |14 = BPWM1_CH4.
      * |[11:8]  |PB2MFP    |PB.2 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH2, ACMP0_P0
-     * |        |          |02 = SPI1_SS
-     * |        |          |04 = I2C1_SDA
-     * |        |          |06 = UART1_RXD
-     * |        |          |07 = I2C2_SDA
-     * |        |          |08 = SPI0_I2SMCLK
-     * |        |          |11 = BPWM2_CH3
-     * |        |          |14 = TM3
-     * |        |          |15 = INT3
+     * |        |          |01 = ADC0_CH2.
+     * |        |          |02 = SPI1_SS.
+     * |        |          |04 = I2C1_SDA.
+     * |        |          |06 = UART1_RXD.
+     * |        |          |07 = I2C2_SDA.
+     * |        |          |08 = SPI0_I2SMCLK.
+     * |        |          |11 = BPWM2_CH3.
+     * |        |          |14 = TM3.
+     * |        |          |15 = INT3.
      * |[15:12] |PB3MFP    |PB.3 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH3, ACMP0_P1, ACMP1_P0
-     * |        |          |02 = SPI1_CLK
-     * |        |          |04 = I2C1_SCL
-     * |        |          |06 = UART1_TXD
-     * |        |          |07 = I2C2_SCL
-     * |        |          |11 = BPWM2_CH2
-     * |        |          |14 = TM2
-     * |        |          |15 = INT2
+     * |        |          |01 = ADC0_CH3.
+     * |        |          |02 = SPI1_CLK.
+     * |        |          |04 = I2C1_SCL.
+     * |        |          |06 = UART1_TXD.
+     * |        |          |07 = I2C2_SCL.
+     * |        |          |11 = BPWM2_CH2.
+     * |        |          |14 = TM2.
+     * |        |          |15 = INT2.
      * |[19:16] |PB4MFP    |PB.4 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH4, ACMP0_N, ACMP1_P1, ACMP2_P0
-     * |        |          |02 = SPI1_MOSI
-     * |        |          |06 = I2C0_SDA
-     * |        |          |11 = BPWM2_CH1
-     * |        |          |12 = LLSI5_OUT
-     * |        |          |13 = UART2_RXD
-     * |        |          |14 = TM1
-     * |        |          |15 = INT1
+     * |        |          |01 = ADC0_CH4.
+     * |        |          |02 = SPI1_MOSI.
+     * |        |          |06 = I2C0_SDA.
+     * |        |          |11 = BPWM2_CH1.
+     * |        |          |12 = LLSI5_OUT.
+     * |        |          |13 = UART2_RXD.
+     * |        |          |14 = TM1.
+     * |        |          |15 = INT1.
      * |[23:20] |PB5MFP    |PB.5 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH5, ACMP1_N, ACMP2_P1, ACMP3_P0
-     * |        |          |02 = SPI1_MISO
-     * |        |          |06 = I2C0_SCL
-     * |        |          |11 = BPWM2_CH0
-     * |        |          |12 = LLSI4_OUT
-     * |        |          |13 = UART2_TXD
-     * |        |          |14 = TM0
-     * |        |          |15 = INT0
-     * |[27:24] |PB6MFP    |PB.6 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH6, ACMP2_N, ACMP3_P1
-     * |        |          |06 = UART1_RXD
-     * |        |          |10 = BPWM1_CH5
-     * |        |          |12 = BPWM3_CH5
-     * |        |          |13 = INT4
-     * |        |          |15 = ACMP1_O
-     * |[31:28] |PB7MFP    |PB.7 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH7, ACMP3_N
-     * |        |          |06 = UART1_TXD
-     * |        |          |10 = BPWM1_CH4
-     * |        |          |12 = BPWM3_CH4
-     * |        |          |13 = INT5
-     * |        |          |15 = ACMP0_O
+     * |        |          |01 = ADC0_CH5.
+     * |        |          |02 = SPI1_MISO.
+     * |        |          |06 = I2C0_SCL.
+     * |        |          |11 = BPWM2_CH0.
+     * |        |          |12 = LLSI4_OUT.
+     * |        |          |13 = UART2_TXD.
+     * |        |          |14 = TM0.
+     * |        |          |15 = INT0.
      * @var SYS_T::GPB_MFPH
      * Offset: 0x3C  GPIOB High Byte Multiple Function Control Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[3:0]   |PB8MFP    |PB.8 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH8
-     * |        |          |05 = UART0_RXD
-     * |        |          |06 = UART1_nRTS
-     * |        |          |07 = I2C1_SMBSUS
-     * |        |          |09 = I2C0_SDA
-     * |        |          |10 = BPWM1_CH3
-     * |[7:4]   |PB9MFP    |PB.9 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH9
-     * |        |          |05 = UART0_TXD
-     * |        |          |06 = UART1_nCTS
-     * |        |          |07 = I2C1_SMBAL
-     * |        |          |09 = I2C0_SCL
-     * |        |          |10 = BPWM1_CH2
-     * |[11:8]  |PB10MFP   |PB.10 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH10
-     * |        |          |05 = UART0_nRTS
-     * |        |          |07 = I2C1_SDA
-     * |        |          |10 = BPWM1_CH1
-     * |[15:12] |PB11MFP   |PB.11 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH11
-     * |        |          |05 = UART0_nCTS
-     * |        |          |07 = I2C1_SCL
-     * |        |          |09 = SPI0_I2SMCLK
-     * |        |          |10 = BPWM1_CH0
      * |[19:16] |PB12MFP   |PB.12 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH12, DAC0_OUT, ACMP0_P2, ACMP1_P2
-     * |        |          |04 = SPI0_MOSI
-     * |        |          |06 = UART0_RXD
-     * |        |          |08 = I2C2_SDA
-     * |        |          |10 = LLSI3_OUT
-     * |        |          |11 = BPWM3_CH3
-     * |        |          |13 = TM3_EXT
+     * |        |          |01 = ADC0_CH12.
+     * |        |          |04 = SPI0_MOSI.
+     * |        |          |06 = UART0_RXD.
+     * |        |          |08 = I2C2_SDA.
+     * |        |          |10 = LLSI3_OUT.
+     * |        |          |11 = BPWM3_CH3.
+     * |        |          |13 = TM3_EXT.
      * |[23:20] |PB13MFP   |PB.13 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH13, DAC1_OUT, ACMP0_P3, ACMP1_P3
-     * |        |          |04 = SPI0_MISO
-     * |        |          |06 = UART0_TXD
-     * |        |          |08 = I2C2_SCL
-     * |        |          |10 = LLSI2_OUT
-     * |        |          |11 = BPWM3_CH2
-     * |        |          |13 = TM2_EXT
+     * |        |          |01 = ADC0_CH13.
+     * |        |          |04 = SPI0_MISO.
+     * |        |          |06 = UART0_TXD.
+     * |        |          |08 = I2C2_SCL.
+     * |        |          |10 = LLSI2_OUT.
+     * |        |          |11 = BPWM3_CH2.
+     * |        |          |13 = TM2_EXT.
      * |[27:24] |PB14MFP   |PB.14 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH14, DAC2_OUT, ACMP2_P2, ACMP3_P2
-     * |        |          |04 = SPI0_CLK
-     * |        |          |06 = UART0_nRTS
-     * |        |          |08 = I2C2_SMBSUS
-     * |        |          |10 = LLSI1_OUT
-     * |        |          |11 = BPWM3_CH1
-     * |        |          |13 = TM1_EXT
-     * |        |          |14 = CLKO
+     * |        |          |01 = ADC0_CH14.
+     * |        |          |04 = SPI0_CLK.
+     * |        |          |06 = UART0_nRTS.
+     * |        |          |08 = I2C2_SMBUS.
+     * |        |          |10 = LLSI1_OUT.
+     * |        |          |11 = BPWM3_CH1.
+     * |        |          |13 = TM1_EXT.
+     * |        |          |14 = CLKO.
      * |[31:28] |PB15MFP   |PB.15 Multi-function Pin Selection
-     * |        |          |01 = ADC0_CH15, DAC3_OUT, ACMP2_P3, ACMP3_P3
-     * |        |          |04 = SPI0_SS
-     * |        |          |06 = UART0_nCTS
-     * |        |          |08 = I2C2_SMBAL
-     * |        |          |10 = LLSI0_OUT
-     * |        |          |11 = BPWM3_CH0
-     * |        |          |13 = TM0_EXT
+     * |        |          |01 = ADC0_CH15.
+     * |        |          |04 = SPI0_SS.
+     * |        |          |06 = UART0_nCTS.
+     * |        |          |08 = I2C2_SMBAL.
+     * |        |          |10 = LLSI0_OUT.
+     * |        |          |11 = BPWM3_CH0.
+     * |        |          |13 = TM0_EXT.
      * @var SYS_T::GPC_MFPL
      * Offset: 0x40  GPIOC Low Byte Multiple Function Control Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
      * |[3:0]   |PC0MFP    |PC.0 Multi-function Pin Selection
-     * |        |          |02 = SPI1_SS
-     * |        |          |07 = I2C1_SDA
-     * |        |          |08 = UART2_RXD
-     * |        |          |09 = I2C0_SDA
-     * |        |          |12 = BPWM3_CH5
-     * |        |          |13 = BPWM3_CH3
-     * |        |          |14 = ACMP1_O
+     * |        |          |02 = SPI1_SS.
+     * |        |          |07 = I2C1_SDA.
+     * |        |          |08 = UART2_RXD.
+     * |        |          |09 = I2C0_SDA.
+     * |        |          |12 = BPWM3_CH5.
+     * |        |          |13 = BPWM3_CH3.
      * |[7:4]   |PC1MFP    |PC.1 Multi-function Pin Selection
-     * |        |          |02 = SPI1_CLK
-     * |        |          |07 = I2C1_SCL
-     * |        |          |08 = UART2_TXD
-     * |        |          |09 = I2C0_SCL
-     * |        |          |11 = ADC0_ST
-     * |        |          |12 = BPWM3_CH4
-     * |        |          |13 = BPWM2_CH1
-     * |        |          |14 = ACMP0_O
+     * |        |          |02 = SPI1_CLK.
+     * |        |          |07 = I2C1_SCL.
+     * |        |          |08 = UART2_TXD.
+     * |        |          |09 = I2C0_SCL.
+     * |        |          |11 = ADC0_ST.
+     * |        |          |12 = BPWM3_CH4.
+     * |        |          |13 = BPWM2_CH1.
      * |[11:8]  |PC2MFP    |PC.2 Multi-function Pin Selection
-     * |        |          |02 = SPI1_MOSI
-     * |        |          |07 = I2C2_SMBSUS
-     * |        |          |08 = UART2_nCTS
-     * |        |          |09 = I2C0_SMBSUS
-     * |        |          |10 = I2C0_SDA
-     * |        |          |12 = BPWM3_CH3
-     * |        |          |15 = LLSI3_OUT
+     * |        |          |02 = SPI1_MOSI.
+     * |        |          |07 = I2C2_SMBUS.
+     * |        |          |08 = UART2_nCTS.
+     * |        |          |09 = I2C0_SMBUS.
+     * |        |          |10 = I2C0_SDA.
+     * |        |          |12 = BPWM3_CH3.
+     * |        |          |15 = LLSI3_OUT.
      * |[15:12] |PC3MFP    |PC.3 Multi-function Pin Selection
-     * |        |          |02 = SPI1_MISO
-     * |        |          |07 = I2C2_SMBAL
-     * |        |          |08 = UART2_nRTS
-     * |        |          |09 = I2C0_SMBAL
-     * |        |          |10 = I2C0_SCL
-     * |        |          |12 = BPWM3_CH2
-     * |        |          |15 = LLSI2_OUT
-     * |[19:16] |PC4MFP    |PC.4 Multi-function Pin Selection
-     * |        |          |02 = SPI1_I2SMCLK
-     * |        |          |08 = UART2_RXD
-     * |        |          |09 = I2C1_SDA
-     * |        |          |12 = BPWM3_CH1
-     * |        |          |15 = LLSI1_OUT
-     * |[23:20] |PC5MFP    |PC.5 Multi-function Pin Selection
-     * |        |          |08 = UART2_TXD
-     * |        |          |09 = I2C1_SCL
-     * |        |          |12 = BPWM3_CH0
-     * |        |          |15 = LLSI0_OUT
-     * |[27:24] |PC6MFP    |PC.6 Multi-function Pin Selection
-     * |        |          |04 = SPI1_MOSI
-     * |        |          |07 = UART0_nRTS
-     * |        |          |08 = I2C1_SMBSUS
-     * |        |          |11 = BPWM3_CH3
-     * |        |          |12 = BPWM1_CH1
-     * |        |          |14 = TM1
-     * |        |          |15 = INT2
-     * |[31:28] |PC7MFP    |PC.7 Multi-function Pin Selection
-     * |        |          |04 = SPI1_MISO
-     * |        |          |07 = UART0_nCTS
-     * |        |          |08 = I2C1_SMBAL
-     * |        |          |11 = BPWM3_CH2
-     * |        |          |12 = BPWM1_CH0
-     * |        |          |14 = TM0
-     * |        |          |15 = INT3
-     * @var SYS_T::GPC_MFPH
-     * Offset: 0x44  GPIOC High Byte Multiple Function Control Register
-     * ---------------------------------------------------------------------------------------------------
-     * |Bits    |Field     |Descriptions
-     * | :----: | :----:   | :---- |
-     * |[27:24] |PC14MFP   |PC.14 Multi-function Pin Selection
-     * |        |          |02 = SPI1_MOSI
-     * |        |          |04 = SPI0_I2SMCLK
-     * |        |          |13 = TM1
-     * |        |          |15 = DAC1_ST
+     * |        |          |02 = SPI1_MISO.
+     * |        |          |07 = I2C2_SMBAL.
+     * |        |          |08 = UART2_nRTS.
+     * |        |          |09 = I2C0_SMBAL.
+     * |        |          |10 = I2C0_SCL.
+     * |        |          |12 = BPWM3_CH2.
+     * |        |          |15 = LLSI2_OUT.
      * @var SYS_T::GPD_MFPL
      * Offset: 0x48  GPIOD Low Byte Multiple Function Control Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[3:0]   |PD0MFP    |PD.0 Multi-function Pin Selection
-     * |        |          |04 = SPI0_MOSI
-     * |        |          |14 = TM2
-     * |[7:4]   |PD1MFP    |PD.1 Multi-function Pin Selection
-     * |        |          |04 = SPI0_MISO
      * |[11:8]  |PD2MFP    |PD.2 Multi-function Pin Selection
-     * |        |          |04 = SPI0_CLK
-     * |        |          |09 = UART0_RXD
+     * |        |          |02 = SPI0_SS.
+     * |        |          |09 = UART0_TXD.
+     * |        |          |12 = BPWM1_CH2.
      * |[15:12] |PD3MFP    |PD.3 Multi-function Pin Selection
-     * |        |          |04 = SPI0_SS
-     * |        |          |09 = UART0_TXD
-     * @var SYS_T::GPD_MFPH
-     * Offset: 0x4C  GPIOD High Byte Multiple Function Control Register
-     * ---------------------------------------------------------------------------------------------------
-     * |Bits    |Field     |Descriptions
-     * | :----: | :----:   | :---- |
-     * |[31:28] |PD15MFP   |PD.15 Multi-function Pin Selection
-     * |        |          |12 = BPWM2_CH5
-     * |        |          |14 = TM3
-     * |        |          |15 = INT1
+     * |        |          |02 = SPI0_CLK.
+     * |        |          |09 = UART0_RXD.
+     * |        |          |12 = BPWM1_CH3.
      * @var SYS_T::GPF_MFPL
      * Offset: 0x58  GPIOF Low Byte Multiple Function Control Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
      * |[3:0]   |PF0MFP    |PF.0 Multi-function Pin Selection
-     * |        |          |02 = UART1_TXD
-     * |        |          |03 = I2C1_SCL
-     * |        |          |04 = UART0_TXD
-     * |        |          |07 = I2C2_SCL
-     * |        |          |08 = UART2_TXD
-     * |        |          |09 = I2C1_SMBAL
-     * |        |          |12 = BPWM1_CH0
-     * |        |          |13 = ACMP0_O
-     * |        |          |14 = ICE_DAT
+     * |        |          |02 = UART1_TXD.
+     * |        |          |03 = I2C1_SCL.
+     * |        |          |04 = UART0_TXD.
+     * |        |          |07 = I2C2_SCL.
+     * |        |          |08 = UART2_TXD.
+     * |        |          |09 = I2C1_SMBAL.
+     * |        |          |12 = BPWM1_CH0.
+     * |        |          |13 = ICE_DAT.
      * |[7:4]   |PF1MFP    |PF.1 Multi-function Pin Selection
-     * |        |          |02 = UART1_RXD
-     * |        |          |03 = I2C1_SDA
-     * |        |          |04 = UART0_RXD
-     * |        |          |07 = I2C2_SDA
-     * |        |          |08 = UART2_RXD
-     * |        |          |09 = I2C1_SMBSUS
-     * |        |          |12 = BPWM1_CH1
-     * |        |          |13 = ACMP1_O
-     * |        |          |14 = ICE_CLK
+     * |        |          |02 = UART1_RXD.
+     * |        |          |03 = I2C1_SDA.
+     * |        |          |04 = UART0_RXD.
+     * |        |          |07 = I2C2_SDA.
+     * |        |          |08 = UART2_RXD.
+     * |        |          |09 = I2C1_SMBSUS.
+     * |        |          |12 = BPWM1_CH1.
+     * |        |          |13 = ICE_CLK.
      * |[11:8]  |PF2MFP    |PF.2 Multi-function Pin Selection
-     * |        |          |03 = UART0_RXD
-     * |        |          |04 = I2C0_SDA
-     * |        |          |07 = UART1_RXD
-     * |        |          |10 = XT1_OUT
-     * |        |          |11 = BPWM1_CH1
-     * |        |          |13 = ACMP3_O
-     * |        |          |15 = INT4
+     * |        |          |03 = UART0_RXD.
+     * |        |          |04 = I2C0_SDA.
+     * |        |          |07 = UART1_RXD.
+     * |        |          |11 = BPWM1_CH1.
+     * |        |          |15 = INT4.
      * |[15:12] |PF3MFP    |PF.3 Multi-function Pin Selection
-     * |        |          |03 = UART0_TXD
-     * |        |          |04 = I2C0_SCL
-     * |        |          |07 = UART2_RXD
+     * |        |          |03 = UART0_TXD.
+     * |        |          |04 = I2C0_SCL.
+     * |        |          |07 = UART2_RXD.
      * |        |          |09 = BPWM0_CH3
-     * |        |          |10 = XT1_IN
-     * |        |          |11 = BPWM1_CH0
-     * |        |          |13 = ACMP2_O
+     * |        |          |11 = BPWM1_CH0.
      * |[19:16] |PF4MFP    |PF.4 Multi-function Pin Selection
-     * |        |          |02 = UART2_TXD
-     * |        |          |04 = UART2_nRTS
-     * |        |          |05 = SPI0_MISO
-     * |        |          |07 = BPWM2_CH1
-     * |        |          |08 = BPWM0_CH5
-     * |        |          |09 = I2C0_SDA
-     * |        |          |10 = X32_OUT
-     * |        |          |11 = BPWM2_CH5
-     * |        |          |12 = BPWM3_CH5
-     * |        |          |13 = ACMP3_WLAT
+     * |        |          |02 = UART2_TXD.
+     * |        |          |04 = UART2_nRTS.
+     * |        |          |05 = SPI0_MISO.
+     * |        |          |07 = BPWM2_CH1.
+     * |        |          |08 = BPWM0_CH5.
+     * |        |          |09 = I2C0_SDA.
+     * |        |          |11 = BPWM2_CH5.
+     * |        |          |12 = BPWM3_CH5.
+     * |        |          |14 = BPWM1_CH5.
      * |[23:20] |PF5MFP    |PF.5 Multi-function Pin Selection
-     * |        |          |02 = UART2_RXD
-     * |        |          |03 = SPI1_SS
-     * |        |          |04 = UART2_nCTS
-     * |        |          |05 = SPI0_CLK
-     * |        |          |07 = BPWM2_CH0
-     * |        |          |08 = BPWM0_CH4
-     * |        |          |09 = I2C0_SCL
-     * |        |          |10 = X32_IN
-     * |        |          |11 = ADC0_ST
-     * |        |          |13 = ACMP2_WLAT
-     * |[27:24] |PF6MFP    |PF.6 Multi-function Pin Selection
-     * |        |          |05 = SPI0_MOSI
-     * |        |          |10 = I2C0_SDA
-     * |        |          |11 = LLSI3_OUT
-     * |        |          |12 = BPWM2_CH4
-     * |        |          |13 = CLKO
-     * |        |          |14 = TM3
-     * |        |          |15 = INT5
-     * @var SYS_T::IRCTCTL
-     * Offset: 0x80  HIRC Trim Control Register
-     * ---------------------------------------------------------------------------------------------------
-     * |Bits    |Field     |Descriptions
-     * | :----: | :----:   | :---- |
-     * |[1:0]   |FREQSEL   |Trim Frequency Selection
-     * |        |          |This field indicates the target frequency of internal high speed RC oscillator (HIRC) auto trim.
-     * |        |          |During auto trim operation, if clock error detected with CESTOPEN(SYS_IRCTCTL[8]) is set to 1 or trim retry limitation count reached, this field will be cleared to 00 automatically.
-     * |        |          |00 = Disable HIRC auto trim function.
-     * |        |          |01 = Enable HIRC auto trim function and trim HIRC to 48 MHz.
-     * |        |          |10 = Reserved.
-     * |        |          |11 = Reserved.
-     * |[5:4]   |LOOPSEL   |Trim Calculation Loop Selection
-     * |        |          |This field defines that trim value calculation is based on how many clocks of reference clock (32.768 kHz, LXT).
-     * |        |          |00 = Trim value calculation is based on average difference in 4 clocks of reference clock.
-     * |        |          |01 = Trim value calculation is based on average difference in 8 clocks of reference clock.
-     * |        |          |10 = Trim value calculation is based on average difference in 16 clocks of reference clock.
-     * |        |          |11 = Trim value calculation is based on average difference in 32 clocks of reference clock.
-     * |        |          |Note: For example, if LOOPSEL is set as 00, auto trim circuit will calculate trim value based on the average frequency difference in 4 clocks of reference clock.
-     * |[7:6]   |RETRYCNT  |Trim Value Update Limitation Count
-     * |        |          |This field defines that how many times the auto trim circuit will try to update the HIRC trim value before the frequency of HIRC locked.
-     * |        |          |Once the HIRC locked, the internal trim value update counter will be reset.
-     * |        |          |If the trim value update counter reached this limitation value and frequency of HIRC still does not lock, the auto trim operation will be disabled and FREQSEL(SYS_IRCTCTL[1:0]) will be cleared to 00.
-     * |        |          |00 = Trim retry count limitation is 64 loops.
-     * |        |          |01 = Trim retry count limitation is 128 loops.
-     * |        |          |10 = Trim retry count limitation is 256 loops.
-     * |        |          |11 = Trim retry count limitation is 512 loops.
-     * |[8]     |CESTOPEN  |Clock Error Stop Enable Bit
-     * |        |          |0 = The trim operation is keep going if clock is inaccurate.
-     * |        |          |1 = The trim operation is stopped if clock is inaccurate.
-     * |[9]     |BOUNDEN   |Boundary Enable Bit
-     * |        |          |0 = Boundary function Disabled.
-     * |        |          |1 = Boundary function Enabled.
-     * |[10]    |REFCKSEL  |Reference Clock Selection
-     * |        |          |0 = HIRC trim reference clock is from LXT (32.768 kHz).
-     * |        |          |1 = HIRC trim reference clock is from USB synchronous mode packet.
-     * |[20:16] |BOUNDARY  |Boundary Selection
-     * |        |          |Fill the boundary range from 0x1 to 0x1F, 0x0 is reserved.
-     * |        |          |Note: This field is effective only when the BOUNDEN(SYS_IRCTCTL[9]) is enabled.  
-     * @var SYS_T::IRCTIEN
-     * Offset: 0x84  HIRC Trim Interrupt Enable Register
-     * ---------------------------------------------------------------------------------------------------
-     * |Bits    |Field     |Descriptions
-     * | :----: | :----:   | :---- |
-     * |[1]     |TFAILIEN  |HIRC Trim Failure Interrupt Enable Bit
-     * |        |          |This bit controls if an interrupt will be triggered while HIRC trim value update limitation count reached and HIRC frequency still not locked on target frequency set by FREQSEL(SYS_IRCTCTL[1:0]).
-     * |        |          |If this bit is high and TFAILIF(SYS_IRCTSTS[1]) is set during auto trim operation, an interrupt will be triggered to notify that HIRC trim value update limitation count reached.
-     * |        |          |0 = Disable TFAILIF(SYS_IRCTSTS[1]) status to trigger an interrupt to CPU.
-     * |        |          |1 = Enable TFAILIF(SYS_IRCTSTS[1]) status to trigger an interrupt to CPU.
-     * |[2]     |CLKEIEN   |HIRC Clock Error Interrupt Enable Bit
-     * |        |          |This bit controls if CPU would get an interrupt while HIRC clock is inaccurate during auto trim operation.
-     * |        |          |If this bit is set to1, and CLKERRIF(SYS_IRCTSTS[2]) is set during auto trim operation, an interrupt will be triggered to notify the clock frequency is inaccurate.
-     * |        |          |0 = Disable CLKERRIF(SYS_IRCTSTS[2]) status to trigger an interrupt to CPU.
-     * |        |          |1 = Enable CLKERRIF(SYS_IRCTSTS[2]) status to trigger an interrupt to CPU.
-     * @var SYS_T::IRCTISTS
-     * Offset: 0x88  HIRC Trim Interrupt Status Register
-     * ---------------------------------------------------------------------------------------------------
-     * |Bits    |Field     |Descriptions
-     * | :----: | :----:   | :---- |
-     * |[0]     |FREQLOCK  |HIRC Frequency Lock Status
-     * |        |          |This bit indicates the HIRC frequency is locked.
-     * |        |          |This is a status bit and does not trigger any interrupt.
-     * |        |          |0 = The internal high-speed RC oscillator frequency does not lock at 48 MHz yet.
-     * |        |          |1 = The internal high-speed RC oscillator frequency locked at 48 MHz.
-     * |[1]     |TFAILIF   |Trim Failure Interrupt Status
-     * |        |          |This bit indicates that HIRC trim value update limitation count reached and the HIRC clock frequency still does not be locked.
-     * |        |          |Once this bit is set, the auto trim operation stopped and FREQSEL(SYS_IRCTCTL[1:0]) will be cleared to 00 by hardware automatically.
-     * |        |          |If this bit is set and TFAILIEN(SYS_IRCTIEN[1]) is high, an interrupt will be triggered to notify that HIRC trim value update limitation count reached.
-     * |        |          |Write 1 to clear this to 0.
-     * |        |          |0 = Trim value update limitation count not reached.
-     * |        |          |1 = Trim value update limitation count reached and HIRC frequency still not locked.
-     * |[2]     |CLKERRIF  |Clock Error Interrupt Status
-     * |        |          |When the frequency of 32.768 kHz external low speed crystal oscillator (LXT) or 48 MHz internal high speed RC oscillator (HIRC) is shift larger to unreasonable value, this bit will be set and to be an indicate that clock frequency is inaccuracy.
-     * |        |          |Once this bit is set to 1, the auto trim operation stopped and FREQSEL(SYS_IRCTCTL[1:0]) will be cleared to 00 by hardware automatically if CESTOPEN(SYS_IRCTCTL[8]) is set to 1.
-     * |        |          |If this bit is set and CLKEIEN(SYS_IRCTIEN[2]) is high, an interrupt will be triggered to notify the clock frequency is inaccurate.
-     * |        |          |Write 1 to clear this to 0.
-     * |        |          |0 = Clock frequency is accurate.
-     * |        |          |1 = Clock frequency is inaccurate.
-     * @var SYS_T::MODCTL
+     * |        |          |02 = UART2_RXD.
+     * |        |          |03 = SPI1_SS.
+     * |        |          |04 = UART2_nCTS.
+     * |        |          |05 = SPI0_CLK.
+     * |        |          |07 = BPWM2_CH0.
+     * |        |          |08 = BPWM0_CH4.
+     * |        |          |09 = I2C0_SCL.
+     * |        |          |11 = ADC0_ST.
+     * |        |          |14 = BPWM1_CH4.
      * Offset: 0xC0  Modulation Control Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
@@ -922,75 +601,6 @@ typedef struct
      * |        |          |Read operation:
      * |        |          |0 = Write-protection Enabled for writing protected registers. Any write to the protected register is ignored.
      * |        |          |1 = Write-protection Disabled for writing protected registers.
-    * @var SYS_T::TSCTL
-     * Offset: 0x140  Temperature Sensor Control Register
-     * ---------------------------------------------------------------------------------------------------
-     * |Bits    |Field     |Descriptions
-     * | :----: | :----:   | :---- |
-     * |[0]     |TSEN      |Temperature Sensor Enable Bit
-     * |        |          |0 = Temperature Sensor function Disabled. (Default)
-     * |        |          |1 = Temperature Sensor function Enabled.
-     * |        |          |Note: TSEN should be enabled only when TSBGEN is enabled.
-     * |[1]     |TSBGEN    |Temperature Sensor Bandgap Enable Bit
-     * |        |          |If this bit is set to 1, Temperature sensor bandgap will be enabled and Temperature sensor will supply current source to DAC and Internal Voltage Reference.
-     * |        |          |0 = Temperature Sensor Bandgap function Disabled. (Default)
-     * |        |          |1 = Temperature Sensor Bandgap function Enabled.
-     * |        |          |Note: After TSBGEN is set, users should wait 200us stable time to enable DACEN(DACx_CTL[0]) or VREFEN (SYS_VREFCTL[0]).
-     * |[2]     |TSST      |Temperature Sensor Conversion Start
-     * |        |          |0 = Conversion stops or finished. (Default)
-     * |        |          |1 = Conversion starts.
-     * |        |          |Note 1: User needs to set TSEN first, and wait for at least 200us to start temperature sensor conversion.
-     * |        |          |Note 2: This bit will be cleared to 0 by hardware automatically when temperature sensor conversion is finished.
-     * |[3]     |TSIEN     |Temperature Sensor Interrupt Enable Bit
-     * |        |          |If this bit is set to 1, temperature sensor interrupt is requested when TSIF (SYS_TSCTL[16]) is set.
-     * |        |          |0 = Temperature Sensor finish interrupt Disabled. (Default)
-     * |        |          |1 = Temperature Sensor finish interrupt Enabled.
-     * |[16]    |TSIF      |Temperature Sensor Interrupt Flag
-     * |        |          |This bit indicates the end of temperature sensor conversion.
-     * |        |          |This bit will be set automatically when temperature sensor conversion is finished.
-     * |        |          |0 = Tempertaure Sensor conversion not finished.
-     * |        |          |1 = Tempertaure Sensor conversion finished.
-     * |        |          |Note: Write 1 to clear this to 0.
-     * @var SYS_T::TSDATA
-     * Offset: 0x144  Temperature Sensor Data Register
-     * ---------------------------------------------------------------------------------------------------
-     * |Bits    |Field     |Descriptions
-     * | :----: | :----:   | :---- |
-     * |[0]     |TSEOC     |Temperature Sensor Conversion Finish Flag
-     * |        |          |This bit indicates the end of temperature sensor conversion.
-     * |        |          |Note: Write 1 to clear this bit to 0.
-     * |[27:16] |TSDATA    |Temperature Sensor Conversion Data Bits (Read Only)
-     * |        |          |This field present the conversion result of Temperature Sensor, ranges from -40 to 105 degrees Celsius.
-     * |        |          |Note: Negative temperature is represented by 2's complement format, and per LSB difference is equivalent to 0.0625 degrees Celsius.
-     * @var SYS_T::SPDHCTL
-     * Offset: 0x150  SPD5 Hub Control Register
-     * ---------------------------------------------------------------------------------------------------
-     * |Bits    |Field     |Descriptions
-     * | :----: | :----:   | :---- |
-     * |[31]    |SPDHEN    |SPD5 Hub Controller Enable Bit (Write Protect)
-     * |        |          |This bit is used to enable the whole SPD5 Hub controller function.
-     * |        |          |When SPD5 Hub function is enabled, I3C0 and I3C1 are for DDR5 platform purpose only.
-     * |        |          |When SPD5 Hub function is disabled, I3C0 and I3C1 are general purpose I3C slave.
-     * |        |          |0 = SPD5 Hub function Disabled.
-     * |        |          |1 = SPD5 Hub function Enable.
-     * |[30]    |HSADIS    |HSA Resistor Disable Bit (Write Protect)
-     * |        |          |This bit is used to disable SPD5 Hub HSA resistor.
-     * |        |          |0 = SPD5 Hub HSA Resistor enabled.
-     * |        |          |1 = SPD5 Hub HSA Resistor disabled (default).
-     * @var SYS_T::SPIMUX
-     * Offset: 0x160  SPI Mux Function Control Register
-     * ---------------------------------------------------------------------------------------------------
-     * |Bits    |Field     |Descriptions
-     * | :----: | :----:   | :---- |
-     * |[0]     |MUXSWEN   |SPI Mux Software Selection Mode Enable Bit
-     * |        |          |This bit is used to enable/disable SPI Mux software selection mode function.
-     * |        |          |0 = SPI Mux software selection mode Disabled (default).
-     * |        |          |1 = SPI Mux software selection mode Enabled.
-     * |        |          |Note: By default, SPI mux is controlled by SPI_SS_MUX.
-     * |[1]     |MUXSWSEL  |SPI Mux Software Selection Mode Selection Bit
-     * |        |          |This bit is used to select which SPI master's signals are going to pass through the SPI mux in software selection mode.
-     * |        |          |0 = Choose external SPI master (default).
-     * |        |          |1 = Choose internal SPI master
      */
 
     __I  uint32_t PDID;                  /*!< [0x0000] Part Device Identification Number Register                       */
@@ -1003,33 +613,21 @@ typedef struct
     __IO uint32_t IVSCTL;                /*!< [0x001c] Internal Voltage Source Control Register                         */
     __I  uint32_t RESERVE1[1];
     __IO uint32_t PORCTL;                /*!< [0x0024] Power-on Reset Controller Register                               */
-    __IO uint32_t VREFCTL;               /*!< [0x0028] VREF Control Register                                            */
+    __IO uint32_t PORMKCTL;              /*!< [0x0028] Power-on Reset Mask Controller Register                          */
     __I  uint32_t RESERVE2[1];
     __IO uint32_t GPA_MFPL;              /*!< [0x0030] GPIOA Low Byte Multiple Function Control Register                */
-    __IO uint32_t GPA_MFPH;              /*!< [0x0034] GPIOA High Byte Multiple Function Control Register               */
+    __I  uint32_t RESERVE3[1];
     __IO uint32_t GPB_MFPL;              /*!< [0x0038] GPIOB Low Byte Multiple Function Control Register                */
     __IO uint32_t GPB_MFPH;              /*!< [0x003c] GPIOB High Byte Multiple Function Control Register               */
     __IO uint32_t GPC_MFPL;              /*!< [0x0040] GPIOC Low Byte Multiple Function Control Register                */
-    __IO uint32_t GPC_MFPH;              /*!< [0x0044] GPIOC High Byte Multiple Function Control Register               */
+    __I  uint32_t RESERVE4[1];
     __IO uint32_t GPD_MFPL;              /*!< [0x0048] GPIOD Low Byte Multiple Function Control Register                */
-    __IO uint32_t GPD_MFPH;              /*!< [0x004c] GPIOD High Byte Multiple Function Control Register               */
-    __I  uint32_t RESERVE3[2];
+    __I  uint32_t RESERVE5[3];
     __IO uint32_t GPF_MFPL;              /*!< [0x0058] GPIOF Low Byte Multiple Function Control Register                */
-    __I  uint32_t RESERVE4[9];
-    __IO uint32_t IRCTCTL;               /*!< [0x0080] HIRC Trim Control Register                                       */
-    __IO uint32_t IRCTIEN;               /*!< [0x0084] HIRC Trim Interrupt Enable Register                              */
-    __IO uint32_t IRCTISTS;              /*!< [0x0088] HIRC Trim Interrupt Status Register                              */
-    __I  uint32_t RESERVE5[13];
+    __I  uint32_t RESERVE6[25];
     __IO uint32_t MODCTL;                /*!< [0x00c0] Modulation Control Register                                      */
-    __I  uint32_t RESERVE6[15];
-    __IO uint32_t REGLCTL;               /*!< [0x0100] Register Lock Control Register                                   */
     __I  uint32_t RESERVE7[15];
-    __IO uint32_t TSCTL;                 /*!< [0x0140] Temperature Sensor Control Register                              */
-    __IO uint32_t TSDATA;                /*!< [0x0144] Temperature Sensor Data Register                                 */
-    __I  uint32_t RESERVE8[2];
-    __IO uint32_t SPDHCTL;               /*!< [0x0150] SPD5 Hub Control Register                                        */
-    __I  uint32_t RESERVE9[3];
-    __IO uint32_t SPIMUX;                /*!< [0x0160] SPI Mux Function Control Register                                */
+    __IO uint32_t REGLCTL;               /*!< [0x0100] Register Lock Control Register                                   */
 
 
 } SYS_T;
@@ -1133,29 +731,14 @@ typedef struct
 #define SYS_IPRST1_BPWM3RST_Pos          (23)                                              /*!< SYS_T::IPRST1: BPWM3RST Position       */
 #define SYS_IPRST1_BPWM3RST_Msk          (0x1ul << SYS_IPRST1_BPWM3RST_Pos)                /*!< SYS_T::IPRST1: BPWM3RST Mask           */
 
-#define SYS_IPRST1_I3CS0RST_Pos          (24)                                              /*!< SYS_T::IPRST1: I3CS0RST Position       */
-#define SYS_IPRST1_I3CS0RST_Msk          (0x1ul << SYS_IPRST1_I3CS0RST_Pos)                /*!< SYS_T::IPRST1: I3CS0RST Mask           */
-
 #define SYS_IPRST1_I3CS1RST_Pos          (25)                                              /*!< SYS_T::IPRST1: I3CS1RST Position       */
 #define SYS_IPRST1_I3CS1RST_Msk          (0x1ul << SYS_IPRST1_I3CS1RST_Pos)                /*!< SYS_T::IPRST1: I3CS1RST Mask           */
-
-#define SYS_IPRST1_SPDHRST_Pos           (26)                                              /*!< SYS_T::IPRST1: SPDhRST Position        */
-#define SYS_IPRST1_SPDHRST_Msk           (0x1ul << SYS_IPRST1_SPDHRST_Pos)                 /*!< SYS_T::IPRST1: SPDHRST Mask            */
-
-#define SYS_IPRST1_USBDRST_Pos           (27)                                              /*!< SYS_T::IPRST1: USBDRST Position        */
-#define SYS_IPRST1_USBDRST_Msk           (0x1ul << SYS_IPRST1_USBDRST_Pos)                 /*!< SYS_T::IPRST1: USBDRST Mask            */
 
 #define SYS_IPRST1_ADCRST_Pos            (28)                                              /*!< SYS_T::IPRST1: ADCRST Position         */
 #define SYS_IPRST1_ADCRST_Msk            (0x1ul << SYS_IPRST1_ADCRST_Pos)                  /*!< SYS_T::IPRST1: ADCRST Mask             */
 
 #define SYS_IPRST1_DACRST_Pos            (29)                                              /*!< SYS_T::IPRST1: DACRST Position         */
 #define SYS_IPRST1_DACRST_Msk            (0x1ul << SYS_IPRST1_DACRST_Pos)                  /*!< SYS_T::IPRST1: DACRST Mask             */
-
-#define SYS_IPRST1_ACMP01RST_Pos         (30)                                              /*!< SYS_T::IPRST1: ACMP01RST Position      */
-#define SYS_IPRST1_ACMP01RST_Msk         (0x1ul << SYS_IPRST1_ACMP01RST_Pos)               /*!< SYS_T::IPRST1: ACMP01RST Mask          */
-
-#define SYS_IPRST1_ACMP23RST_Pos         (31)                                              /*!< SYS_T::IPRST1: ACMP23RST Position      */
-#define SYS_IPRST1_ACMP23RST_Msk         (0x1ul << SYS_IPRST1_ACMP23RST_Pos)               /*!< SYS_T::IPRST1: ACMP23RST Mask          */
 
 #define SYS_IPRST2_LLSI0RST_Pos          (16)                                              /*!< SYS_T::IPRST2: LLSI0RST Position       */
 #define SYS_IPRST2_LLSI0RST_Msk          (0x1ul << SYS_IPRST2_LLSI0RST_Pos)                /*!< SYS_T::IPRST2: LLSI0RST Mask           */
@@ -1205,38 +788,17 @@ typedef struct
 #define SYS_BODCTL_LVRDGSEL_Pos          (12)                                              /*!< SYS_T::BODCTL: LVRDGSEL Position       */
 #define SYS_BODCTL_LVRDGSEL_Msk          (0x7ul << SYS_BODCTL_LVRDGSEL_Pos)                /*!< SYS_T::BODCTL: LVRDGSEL Mask           */
 
-#define SYS_BODCTL_VDETEN_Pos            (16)                                              /*!< SYS_T::BODCTL: VDETEN Position         */
-#define SYS_BODCTL_VDETEN_Msk            (0x1ul << SYS_BODCTL_VDETEN_Pos)                  /*!< SYS_T::BODCTL: VDETEN Mask             */
-
-#define SYS_BODCTL_VDETPINSEL_Pos        (17)                                              /*!< SYS_T::BODCTL: VDETPINSEL Position     */
-#define SYS_BODCTL_VDETPINSEL_Msk        (0x1ul << SYS_BODCTL_VDETPINSEL_Pos)              /*!< SYS_T::BODCTL: VDETPINSEL Mask         */
-
-#define SYS_BODCTL_VDETIEN_Pos           (18)                                              /*!< SYS_T::BODCTL: VDETIEN Position        */
-#define SYS_BODCTL_VDETIEN_Msk           (0x1ul << SYS_BODCTL_VDETIEN_Pos)                 /*!< SYS_T::BODCTL: VDETIEN Mask            */
-
-#define SYS_BODCTL_VDETIF_Pos            (19)                                              /*!< SYS_T::BODCTL: VDETIF Position         */
-#define SYS_BODCTL_VDETIF_Msk            (0x1ul << SYS_BODCTL_VDETIF_Pos)                  /*!< SYS_T::BODCTL: VDETIF Mask             */
-
-#define SYS_BODCTL_VDETOUT_Pos           (24)                                              /*!< SYS_T::BODCTL: VDETOUT Position        */
-#define SYS_BODCTL_VDETOUT_Msk           (0x1ul << SYS_BODCTL_VDETOUT_Pos)                 /*!< SYS_T::BODCTL: VDETOUT Mask            */
-
-#define SYS_BODCTL_VDETDGSEL_Pos         (25)                                              /*!< SYS_T::BODCTL: VDETDGSEL Position      */
-#define SYS_BODCTL_VDETDGSEL_Msk         (0x7ul << SYS_BODCTL_VDETDGSEL_Pos)               /*!< SYS_T::BODCTL: VDETDGSEL Mask          */
-
-#define SYS_IVSCTL_VBGUGEN_Pos           (1)                                               /*!< SYS_T::IVSCTL: VBGUGEN Position        */
-#define SYS_IVSCTL_VBGUGEN_Msk           (0x1ul << SYS_IVSCTL_VBGUGEN_Pos)                 /*!< SYS_T::IVSCTL: VBGUGEN Mask            */
+#define SYS_IVSCTL_VTEMPEN_Pos           (1)                                               /*!< SYS_T::IVSCTL: VTEMPEN Position        */
+#define SYS_IVSCTL_VTEMPEN_Msk           (0x1ul << SYS_IVSCTL_VTEMPEN_Pos)                 /*!< SYS_T::IVSCTL: VTEMPEN Mask            */
 
 #define SYS_PORCTL_POROFF_Pos            (0)                                               /*!< SYS_T::PORCTL: POROFF Position         */
 #define SYS_PORCTL_POROFF_Msk            (0xfffful << SYS_PORCTL_POROFF_Pos)               /*!< SYS_T::PORCTL: POROFF Mask             */
 
-#define SYS_VREFCTL_VREFCTL_Pos          (0)                                               /*!< SYS_T::VREFCTL: VREFCTL Position       */
-#define SYS_VREFCTL_VREFCTL_Msk          (0x1ful << SYS_VREFCTL_VREFCTL_Pos)               /*!< SYS_T::VREFCTL: VREFCTL Mask           */
+#define SYS_PORMKCTL_PORLMASK            (0)                                               /*!< SYS_T::PORMKCTL: PORLMASK Position     */
+#define SYS_PORMKCTL_PORLMASK_Msk        (0xfffful << SYS_PORMKCTL_PORLMASK)               /*!< SYS_T::PORMKCTL: PORLMASK Mask         */
 
-#define SYS_VREFCTL_PRELOADEN_Pos        (6)                                               /*!< SYS_T::VREFCTL: PRELOADEN Position     */
-#define SYS_VREFCTL_PRELOADEN_Msk        (0x1ul << SYS_VREFCTL_PRELOADEN_Pos)              /*!< SYS_T::VREFCTL: PRELOADEN Mask         */
-
-#define SYS_VREFCTL_VBGFEN_Pos           (24)                                              /*!< SYS_T::VREFCTL: VBGFEN Position        */
-#define SYS_VREFCTL_VBGFEN_Msk           (0x1ul << SYS_VREFCTL_VBGFEN_Pos)                 /*!< SYS_T::VREFCTL: VBGFEN Mask            */
+#define SYS_PORMKCTL_PORHMASK_Pos        (16)                                              /*!< SYS_T::PORMKCTL: PORHMASK Position     */
+#define SYS_PORMKCTL_PORHMASK_Msk        (0xfffful << SYS_PORMKCTL_PORHMASK_Pos)           /*!< SYS_T::PORMKCTL: PORHMASK Mask         */
 
 #define SYS_GPA_MFPL_PA0MFP_Pos          (0)                                               /*!< SYS_T::GPA_MFPL: PA0MFP Position       */
 #define SYS_GPA_MFPL_PA0MFP_Msk          (0xful << SYS_GPA_MFPL_PA0MFP_Pos)                /*!< SYS_T::GPA_MFPL: PA0MFP Mask           */
@@ -1249,30 +811,6 @@ typedef struct
 
 #define SYS_GPA_MFPL_PA3MFP_Pos          (12)                                              /*!< SYS_T::GPA_MFPL: PA3MFP Position       */
 #define SYS_GPA_MFPL_PA3MFP_Msk          (0xful << SYS_GPA_MFPL_PA3MFP_Pos)                /*!< SYS_T::GPA_MFPL: PA3MFP Mask           */
-
-#define SYS_GPA_MFPL_PA4MFP_Pos          (16)                                              /*!< SYS_T::GPA_MFPL: PA4MFP Position       */
-#define SYS_GPA_MFPL_PA4MFP_Msk          (0xful << SYS_GPA_MFPL_PA4MFP_Pos)                /*!< SYS_T::GPA_MFPL: PA4MFP Mask           */
-
-#define SYS_GPA_MFPL_PA5MFP_Pos          (20)                                              /*!< SYS_T::GPA_MFPL: PA5MFP Position       */
-#define SYS_GPA_MFPL_PA5MFP_Msk          (0xful << SYS_GPA_MFPL_PA5MFP_Pos)                /*!< SYS_T::GPA_MFPL: PA5MFP Mask           */
-
-#define SYS_GPA_MFPL_PA6MFP_Pos          (24)                                              /*!< SYS_T::GPA_MFPL: PA6MFP Position       */
-#define SYS_GPA_MFPL_PA6MFP_Msk          (0xful << SYS_GPA_MFPL_PA6MFP_Pos)                /*!< SYS_T::GPA_MFPL: PA6MFP Mask           */
-
-#define SYS_GPA_MFPL_PA7MFP_Pos          (28)                                              /*!< SYS_T::GPA_MFPL: PA7MFP Position       */
-#define SYS_GPA_MFPL_PA7MFP_Msk          (0xful << SYS_GPA_MFPL_PA7MFP_Pos)                /*!< SYS_T::GPA_MFPL: PA7MFP Mask           */
-
-#define SYS_GPA_MFPH_PA8MFP_Pos          (0)                                               /*!< SYS_T::GPA_MFPH: PA8MFP Position       */
-#define SYS_GPA_MFPH_PA8MFP_Msk          (0xful << SYS_GPA_MFPH_PA8MFP_Pos)                /*!< SYS_T::GPA_MFPH: PA8MFP Mask           */
-
-#define SYS_GPA_MFPH_PA9MFP_Pos          (4)                                               /*!< SYS_T::GPA_MFPH: PA9MFP Position       */
-#define SYS_GPA_MFPH_PA9MFP_Msk          (0xful << SYS_GPA_MFPH_PA9MFP_Pos)                /*!< SYS_T::GPA_MFPH: PA9MFP Mask           */
-
-#define SYS_GPA_MFPH_PA10MFP_Pos         (8)                                               /*!< SYS_T::GPA_MFPH: PA10MFP Position      */
-#define SYS_GPA_MFPH_PA10MFP_Msk         (0xful << SYS_GPA_MFPH_PA10MFP_Pos)               /*!< SYS_T::GPA_MFPH: PA10MFP Mask          */
-
-#define SYS_GPA_MFPH_PA11MFP_Pos         (12)                                              /*!< SYS_T::GPA_MFPH: PA11MFP Position      */
-#define SYS_GPA_MFPH_PA11MFP_Msk         (0xful << SYS_GPA_MFPH_PA11MFP_Pos)               /*!< SYS_T::GPA_MFPH: PA11MFP Mask          */
 
 #define SYS_GPB_MFPL_PB0MFP_Pos          (0)                                               /*!< SYS_T::GPB_MFPL: PB0MFP Position       */
 #define SYS_GPB_MFPL_PB0MFP_Msk          (0xful << SYS_GPB_MFPL_PB0MFP_Pos)                /*!< SYS_T::GPB_MFPL: PB0MFP Mask           */
@@ -1291,24 +829,6 @@ typedef struct
 
 #define SYS_GPB_MFPL_PB5MFP_Pos          (20)                                              /*!< SYS_T::GPB_MFPL: PB5MFP Position       */
 #define SYS_GPB_MFPL_PB5MFP_Msk          (0xful << SYS_GPB_MFPL_PB5MFP_Pos)                /*!< SYS_T::GPB_MFPL: PB5MFP Mask           */
-
-#define SYS_GPB_MFPL_PB6MFP_Pos          (24)                                              /*!< SYS_T::GPB_MFPL: PB6MFP Position       */
-#define SYS_GPB_MFPL_PB6MFP_Msk          (0xful << SYS_GPB_MFPL_PB6MFP_Pos)                /*!< SYS_T::GPB_MFPL: PB6MFP Mask           */
-
-#define SYS_GPB_MFPL_PB7MFP_Pos          (28)                                              /*!< SYS_T::GPB_MFPL: PB7MFP Position       */
-#define SYS_GPB_MFPL_PB7MFP_Msk          (0xful << SYS_GPB_MFPL_PB7MFP_Pos)                /*!< SYS_T::GPB_MFPL: PB7MFP Mask           */
-
-#define SYS_GPB_MFPH_PB8MFP_Pos          (0)                                               /*!< SYS_T::GPB_MFPH: PB8MFP Position       */
-#define SYS_GPB_MFPH_PB8MFP_Msk          (0xful << SYS_GPB_MFPH_PB8MFP_Pos)                /*!< SYS_T::GPB_MFPH: PB8MFP Mask           */
-
-#define SYS_GPB_MFPH_PB9MFP_Pos          (4)                                               /*!< SYS_T::GPB_MFPH: PB9MFP Position       */
-#define SYS_GPB_MFPH_PB9MFP_Msk          (0xful << SYS_GPB_MFPH_PB9MFP_Pos)                /*!< SYS_T::GPB_MFPH: PB9MFP Mask           */
-
-#define SYS_GPB_MFPH_PB10MFP_Pos         (8)                                               /*!< SYS_T::GPB_MFPH: PB10MFP Position      */
-#define SYS_GPB_MFPH_PB10MFP_Msk         (0xful << SYS_GPB_MFPH_PB10MFP_Pos)               /*!< SYS_T::GPB_MFPH: PB10MFP Mask          */
-
-#define SYS_GPB_MFPH_PB11MFP_Pos         (12)                                              /*!< SYS_T::GPB_MFPH: PB11MFP Position      */
-#define SYS_GPB_MFPH_PB11MFP_Msk         (0xful << SYS_GPB_MFPH_PB11MFP_Pos)               /*!< SYS_T::GPB_MFPH: PB11MFP Mask          */
 
 #define SYS_GPB_MFPH_PB12MFP_Pos         (16)                                              /*!< SYS_T::GPB_MFPH: PB12MFP Position      */
 #define SYS_GPB_MFPH_PB12MFP_Msk         (0xful << SYS_GPB_MFPH_PB12MFP_Pos)               /*!< SYS_T::GPB_MFPH: PB12MFP Mask          */
@@ -1334,35 +854,11 @@ typedef struct
 #define SYS_GPC_MFPL_PC3MFP_Pos          (12)                                              /*!< SYS_T::GPC_MFPL: PC3MFP Position       */
 #define SYS_GPC_MFPL_PC3MFP_Msk          (0xful << SYS_GPC_MFPL_PC3MFP_Pos)                /*!< SYS_T::GPC_MFPL: PC3MFP Mask           */
 
-#define SYS_GPC_MFPL_PC4MFP_Pos          (16)                                              /*!< SYS_T::GPC_MFPL: PC4MFP Position       */
-#define SYS_GPC_MFPL_PC4MFP_Msk          (0xful << SYS_GPC_MFPL_PC4MFP_Pos)                /*!< SYS_T::GPC_MFPL: PC4MFP Mask           */
-
-#define SYS_GPC_MFPL_PC5MFP_Pos          (20)                                              /*!< SYS_T::GPC_MFPL: PC5MFP Position       */
-#define SYS_GPC_MFPL_PC5MFP_Msk          (0xful << SYS_GPC_MFPL_PC5MFP_Pos)                /*!< SYS_T::GPC_MFPL: PC5MFP Mask           */
-
-#define SYS_GPC_MFPL_PC6MFP_Pos          (24)                                              /*!< SYS_T::GPC_MFPL: PC6MFP Position       */
-#define SYS_GPC_MFPL_PC6MFP_Msk          (0xful << SYS_GPC_MFPL_PC6MFP_Pos)                /*!< SYS_T::GPC_MFPL: PC6MFP Mask           */
-
-#define SYS_GPC_MFPL_PC7MFP_Pos          (28)                                              /*!< SYS_T::GPC_MFPL: PC7MFP Position       */
-#define SYS_GPC_MFPL_PC7MFP_Msk          (0xful << SYS_GPC_MFPL_PC7MFP_Pos)                /*!< SYS_T::GPC_MFPL: PC7MFP Mask           */
-
-#define SYS_GPC_MFPH_PC14MFP_Pos         (24)                                              /*!< SYS_T::GPC_MFPH: PC14MFP Position      */
-#define SYS_GPC_MFPH_PC14MFP_Msk         (0xful << SYS_GPC_MFPH_PC14MFP_Pos)               /*!< SYS_T::GPC_MFPH: PC14MFP Mask          */
-
-#define SYS_GPD_MFPL_PD0MFP_Pos          (0)                                               /*!< SYS_T::GPD_MFPL: PD0MFP Position       */
-#define SYS_GPD_MFPL_PD0MFP_Msk          (0xful << SYS_GPD_MFPL_PD0MFP_Pos)                /*!< SYS_T::GPD_MFPL: PD0MFP Mask           */
-
-#define SYS_GPD_MFPL_PD1MFP_Pos          (4)                                               /*!< SYS_T::GPD_MFPL: PD1MFP Position       */
-#define SYS_GPD_MFPL_PD1MFP_Msk          (0xful << SYS_GPD_MFPL_PD1MFP_Pos)                /*!< SYS_T::GPD_MFPL: PD1MFP Mask           */
-
 #define SYS_GPD_MFPL_PD2MFP_Pos          (8)                                               /*!< SYS_T::GPD_MFPL: PD2MFP Position       */
 #define SYS_GPD_MFPL_PD2MFP_Msk          (0xful << SYS_GPD_MFPL_PD2MFP_Pos)                /*!< SYS_T::GPD_MFPL: PD2MFP Mask           */
 
 #define SYS_GPD_MFPL_PD3MFP_Pos          (12)                                              /*!< SYS_T::GPD_MFPL: PD3MFP Position       */
 #define SYS_GPD_MFPL_PD3MFP_Msk          (0xful << SYS_GPD_MFPL_PD3MFP_Pos)                /*!< SYS_T::GPD_MFPL: PD3MFP Mask           */
-
-#define SYS_GPD_MFPH_PD15MFP_Pos         (28)                                              /*!< SYS_T::GPD_MFPH: PD15MFP Position      */
-#define SYS_GPD_MFPH_PD15MFP_Msk         (0xful << SYS_GPD_MFPH_PD15MFP_Pos)               /*!< SYS_T::GPD_MFPH: PD15MFP Mask          */
 
 #define SYS_GPF_MFPL_PF0MFP_Pos          (0)                                               /*!< SYS_T::GPF_MFPL: PF0MFP Position       */
 #define SYS_GPF_MFPL_PF0MFP_Msk          (0xful << SYS_GPF_MFPL_PF0MFP_Pos)                /*!< SYS_T::GPF_MFPL: PF0MFP Mask           */
@@ -1382,45 +878,6 @@ typedef struct
 #define SYS_GPF_MFPL_PF5MFP_Pos          (20)                                              /*!< SYS_T::GPF_MFPL: PF5MFP Position       */
 #define SYS_GPF_MFPL_PF5MFP_Msk          (0xful << SYS_GPF_MFPL_PF5MFP_Pos)                /*!< SYS_T::GPF_MFPL: PF5MFP Mask           */
 
-#define SYS_GPF_MFPL_PF6MFP_Pos          (24)                                              /*!< SYS_T::GPF_MFPL: PF6MFP Position       */
-#define SYS_GPF_MFPL_PF6MFP_Msk          (0xful << SYS_GPF_MFPL_PF6MFP_Pos)                /*!< SYS_T::GPF_MFPL: PF6MFP Mask           */
-
-#define SYS_IRCTCTL_FREQSEL_Pos          (0)                                               /*!< SYS_T::IRCTCTL: FREQSEL Position       */
-#define SYS_IRCTCTL_FREQSEL_Msk          (0x3ul << SYS_IRCTCTL_FREQSEL_Pos)                /*!< SYS_T::IRCTCTL: FREQSEL Mask           */
-
-#define SYS_IRCTCTL_LOOPSEL_Pos          (4)                                               /*!< SYS_T::IRCTCT0: LOOPSEL Position       */
-#define SYS_IRCTCTL_LOOPSEL_Msk          (0x3ul << SYS_IRCTCTL_LOOPSEL_Pos)                /*!< SYS_T::IRCTCTL: LOOPSEL Mask           */
-
-#define SYS_IRCTCTL_RETRYCNT_Pos         (6)                                               /*!< SYS_T::IRCTCTL: RETRYCNT Position      */
-#define SYS_IRCTCTL_RETRYCNT_Msk         (0x3ul << SYS_IRCTCTL_RETRYCNT_Pos)               /*!< SYS_T::IRCTCTL: RETRYCNT Mask          */
-
-#define SYS_IRCTCTL_CESTOPEN_Pos         (8)                                               /*!< SYS_T::IRCTCTL: CESTOPEN Position      */
-#define SYS_IRCTCTL_CESTOPEN_Msk         (0x1ul << SYS_IRCTCTL_CESTOPEN_Pos)               /*!< SYS_T::IRCTCTL: CESTOPEN Mask          */
-
-#define SYS_IRCTCTL_BOUNDEN_Pos          (9)                                               /*!< SYS_T::IRCTCTL: BOUNDEN Position       */
-#define SYS_IRCTCTL_BOUNDEN_Msk          (0x1ul << SYS_IRCTCTL_BOUNDEN_Pos)                /*!< SYS_T::IRCTCTL: BOUNDEN Mask           */
-
-#define SYS_IRCTCTL_REFCKSEL_Pos         (10)                                              /*!< SYS_T::IRCTCTL: REFCKSEL Position      */
-#define SYS_IRCTCTL_REFCKSEL_Msk         (0x1ul << SYS_IRCTCTL_REFCKSEL_Pos)               /*!< SYS_T::IRCTCTL: REFCKSEL Mask          */
-
-#define SYS_IRCTCTL_BOUNDARY_Pos         (16)                                              /*!< SYS_T::IRCTCTL: BOUNDARY Position      */
-#define SYS_IRCTCTL_BOUNDARY_Msk         (0x1ful << SYS_IRCTCTL_BOUNDARY_Pos)              /*!< SYS_T::IRCTCTL: BOUNDARY Mask          */
-
-#define SYS_IRCTIEN_TFAILIEN_Pos         (1)                                               /*!< SYS_T::IRCTIEN: TFAILIEN Position      */
-#define SYS_IRCTIEN_TFAILIEN_Msk         (0x1ul << SYS_IRCTIEN_TFAILIEN_Pos)               /*!< SYS_T::IRCTIEN: TFAILIEN Mask          */
-
-#define SYS_IRCTIEN_CLKEIEN_Pos          (2)                                               /*!< SYS_T::IRCTIEN: CLKEIEN Position       */
-#define SYS_IRCTIEN_CLKEIEN_Msk          (0x1ul << SYS_IRCTIEN_CLKEIEN_Pos)                /*!< SYS_T::IRCTIEN: CLKEIEN Mask           */
-
-#define SYS_IRCTISTS_FREQLOCK_Pos        (0)                                               /*!< SYS_T::IRCTISTS: FREQLOCK Position     */
-#define SYS_IRCTISTS_FREQLOCK_Msk        (0x1ul << SYS_IRCTISTS_FREQLOCK_Pos)              /*!< SYS_T::IRCTISTS: FREQLOCK Mask         */
-
-#define SYS_IRCTISTS_TFAILIF_Pos         (1)                                               /*!< SYS_T::IRCTISTS: TFAILIF Position      */
-#define SYS_IRCTISTS_TFAILIF_Msk         (0x1ul << SYS_IRCTISTS_TFAILIF_Pos)               /*!< SYS_T::IRCTISTS: TFAILIF Mask          */
-
-#define SYS_IRCTISTS_CLKERRIF_Pos        (2)                                               /*!< SYS_T::IRCTISTS: CLKERRIF Position     */
-#define SYS_IRCTISTS_CLKERRIF_Msk        (0x1ul << SYS_IRCTISTS_CLKERRIF_Pos)              /*!< SYS_T::IRCTISTS: CLKERRIF Mask         */
-
 #define SYS_MODCTL_MODEN_Pos             (0)                                               /*!< SYS_T::MODCTL: MODEN Position          */
 #define SYS_MODCTL_MODEN_Msk             (0x1ul << SYS_MODCTL_MODEN_Pos)                   /*!< SYS_T::MODCTL: MODEN Mask              */
 
@@ -1430,38 +887,6 @@ typedef struct
 #define SYS_MODCTL_MODPWMSEL_Pos         (4)                                               /*!< SYS_T::MODCTL: MODPWMSEL Position      */
 #define SYS_MODCTL_MODPWMSEL_Msk         (0x7ul << SYS_MODCTL_MODPWMSEL_Pos)               /*!< SYS_T::MODCTL: MODPWMSEL Mask          */
 
-#define SYS_TSCTL_TSEN_Pos               (0)                                               /*!< SYS_T::TSCTL: TSEN Position            */
-#define SYS_TSCTL_TSEN_Msk               (0x1ul << SYS_TSCTL_TSEN_Pos)                     /*!< SYS_T::TSCTL: TSEN Mask                */
-
-#define SYS_TSCTL_TSBGEN_Pos             (1)                                               /*!< SYS_T::TSCTL: TSBGEN Position          */
-#define SYS_TSCTL_TSBGEN_Msk             (0x1ul << SYS_TSCTL_TSBGEN_Pos)                   /*!< SYS_T::TSCTL: TSBGEN Mask              */
-
-#define SYS_TSCTL_TSST_Pos               (2)                                               /*!< SYS_T::TSCTL: TSST Position            */
-#define SYS_TSCTL_TSST_Msk               (0x1ul << SYS_TSCTL_TSST_Pos)                     /*!< SYS_T::TSCTL: TSST Mask                */
-
-#define SYS_TSCTL_TSIEN_Pos              (3)                                               /*!< SYS_T::TSCTL: TSIEN Position           */
-#define SYS_TSCTL_TSIEN_Msk              (0x1ul << SYS_TSCTL_TSIEN_Pos)                    /*!< SYS_T::TSCTL: TSIEN Mask               */
-
-#define SYS_TSCTL_TSIF_Pos               (16)                                              /*!< SYS_T::TSCTL: TSIF Position            */
-#define SYS_TSCTL_TSIF_Msk               (0x1ul << SYS_TSCTL_TSIF_Pos)                     /*!< SYS_T::TSCTL: TSIF Mask                */
-
-#define SYS_TSDATA_TSEOC_Pos             (0)                                               /*!< SYS_T::TSDATA: TSEOC Position          */
-#define SYS_TSDATA_TSEOC_Msk             (0x1ul << SYS_TSDATA_TSEOC_Pos)                   /*!< SYS_T::TSDATA: TSEOC Mask              */
-
-#define SYS_TSDATA_TSDATA_Pos            (16)                                              /*!< SYS_T::TSDATA: TSDATA Position         */
-#define SYS_TSDATA_TSDATA_Msk            (0xffful << SYS_TSDATA_TSDATA_Pos)                /*!< SYS_T::TSDATA: TSDATA Mask             */
-
-#define SYS_SPDHCTL_HSADIS_Pos           (30)                                              /*!< SYS_T::SPDHCTL: HSADIS Position        */
-#define SYS_SPDHCTL_HSADIS_Msk           (0x1ul << SYS_SPDHCTL_HSADIS_Pos)                 /*!< SYS_T::SPDHCTL: HSADIS Mask            */
-
-#define SYS_SPDHCTL_SPDHEN_Pos           (31)                                              /*!< SYS_T::SPDHCTL: SPDHEN Position        */
-#define SYS_SPDHCTL_SPDHEN_Msk           (0x1ul << SYS_SPDHCTL_SPDHEN_Pos)                 /*!< SYS_T::SPDHCTL: SPDHEN Mask            */
-
-#define SYS_SPIMUX_MUXSWEN_Pos           (0)                                               /*!< SYS_T::SPIMUX: MUXSWEN Position        */
-#define SYS_SPIMUX_MUXSWEN_Msk           (0x1ul << SYS_SPIMUX_MUXSWEN_Pos)                 /*!< SYS_T::SPIMUX: MUXSWEN Mask            */
-
-#define SYS_SPIMUX_MUXSWSEL_Pos          (1)                                               /*!< SYS_T::SPIMUX: MUXSWSEL Position       */
-#define SYS_SPIMUX_MUXSWSEL_Msk          (0x1ul << SYS_SPIMUX_MUXSWSEL_Pos)                /*!< SYS_T::SPIMUX: MUXSWSEL Mask           */
 
 /**@}*/ /* SYS_CONST */
 
@@ -1478,21 +903,9 @@ typedef struct
      * |        |          |0 = BOD NMI source Disabled.
      * |        |          |1 = BOD NMI source Enabled.
      * |        |          |Note: This bit is write protected. Refer to the SYS_REGLCTL register.
-     * |[1]     |IRCINT    |IRC TRIM NMI Source Enable (Write Protect)
-     * |        |          |0 = IRC TRIM NMI source Disabled.
-     * |        |          |1 = IRC TRIM NMI source Enabled.
-     * |        |          |Note: This bit is write protected. Refer to the SYS_REGLCTL register.
      * |[2]     |PWRWUINT  |Power-down Mode Wake-up NMI Source Enable (Write Protect)
      * |        |          |0 = Power-down mode wake-up NMI source Disabled.
      * |        |          |1 = Power-down mode wake-up NMI source Enabled.
-     * |        |          |Note: This bit is write protected. Refer to the SYS_REGLCTL register.
-     * |[3]     |SRAMPERR  |SRAM Parity Check Error NMI Source Enable (Write Protect)
-     * |        |          |0 = SRAM parity check error NMI source Disabled.
-     * |        |          |1 = SRAM parity check error NMI source Enabled.
-     * |        |          |Note: This bit is write protected. Refer to the SYS_REGLCTL register.
-     * |[4]     |CLKFAIL   |Clock Fail Detected NMI Source Enable (Write Protect)
-     * |        |          |0 = Clock fail detected interrupt NMI source Disabled.
-     * |        |          |1 = Clock fail detected interrupt NMI source Enabled.
      * |        |          |Note: This bit is write protected. Refer to the SYS_REGLCTL register.
      * |[8]     |EINT0     |External Interrupt From INT0 Pin NMI Source Enable (Write Protect)
      * |        |          |0 = External interrupt from INT0 pin NMI source Disabled.
@@ -1514,10 +927,6 @@ typedef struct
      * |        |          |0 = External interrupt from INT4 pin NMI source Disabled.
      * |        |          |1 = External interrupt from INT4 pin NMI source Enabled.
      * |        |          |Note: This bit is write protected. Refer to the SYS_REGLCTL register.
-     * |[13]    |EINT5     |External Interrupt From INT5 Pin NMI Source Enable (Write Protect)
-     * |        |          |0 = External interrupt from INT5 pin NMI source Disabled.
-     * |        |          |1 = External interrupt from INT5 pin NMI source Enabled.
-     * |        |          |Note: This bit is write protected. Refer to the SYS_REGLCTL register.
      * |[14]    |UART0INT  |UART0 NMI Source Enable (Write Protect)
      * |        |          |0 = UART0 NMI source Disabled.
      * |        |          |1 = UART0 NMI source Enabled.
@@ -1534,15 +943,9 @@ typedef struct
      * |[0]     |BODOUT    |BOD Interrupt Flag (Read Only)
      * |        |          |0 = BOD interrupt is de-asserted.
      * |        |          |1 = BOD interrupt is asserted.
-     * |[1]     |IRCINT    |IRC TRIM Interrupt Flag (Read Only)
-     * |        |          |0 = HIRC TRIM interrupt is de-asserted.
-     * |        |          |1 = HIRC TRIM interrupt is asserted.
      * |[2]     |PWRWUINT  |Power-down Mode Wake-up Interrupt Flag (Read Only)
      * |        |          |0 = Power-down mode wake-up interrupt is de-asserted.
      * |        |          |1 = Power-down mode wake-up interrupt is asserted.
-     * |[4]     |CLKFAIL   |Clock Fail Detected Interrupt Flag (Read Only)
-     * |        |          |0 = Clock fail detected interrupt is de-asserted.
-     * |        |          |1 = Clock fail detected interrupt is asserted.
      * |[8]     |EINT0     |External Interrupt From INT0 Pin Interrupt Flag (Read Only)
      * |        |          |0 = External Interrupt from INT0 pin interrupt is deasserted.
      * |        |          |1 = External Interrupt from INT0 pin interrupt is asserted.
@@ -1558,9 +961,6 @@ typedef struct
      * |[12]    |EINT4     |External Interrupt From INT4 Pin Interrupt Flag (Read Only)
      * |        |          |0 = External Interrupt from INT4 pin interrupt is deasserted.
      * |        |          |1 = External Interrupt from INT4 pin interrupt is asserted.
-     * |[13]    |EINT5     |External Interrupt From INT5 Pin Interrupt Flag (Read Only)
-     * |        |          |0 = External Interrupt from INT5 pin interrupt is deasserted.
-     * |        |          |1 = External Interrupt from INT5 pin interrupt is asserted.
      * |[14]    |UART0INT  |UART0 Interrupt Flag (Read Only)
      * |        |          |0 = UART1 interrupt is de-asserted.
      * |        |          |1 = UART1 interrupt is asserted.
@@ -1583,14 +983,8 @@ typedef struct
 #define SYS_NMIEN_BODOUT_Pos             (0)                                               /*!< SYS_INT_T::NMIEN: BODOUT Position         */
 #define SYS_NMIEN_BODOUT_Msk             (0x1ul << SYS_NMIEN_BODOUT_Pos )                  /*!< SYS_INT_T::NMIEN: BODOUT Mask             */
 
-#define SYS_NMIEN_IRCINT_Pos             (1)                                               /*!< SYS_INT_T::NMIEN: IRCINT Position         */
-#define SYS_NMIEN_IRCINT_Msk             (0x1ul << SYS_NMIEN_IRCINT_Pos )                  /*!< SYS_INT_T::NMIEN: IRCINT Mask             */
-
 #define SYS_NMIEN_PWRWUINT_Pos           (2)                                               /*!< SYS_INT_T::NMIEN: PWRWUINT Position       */
 #define SYS_NMIEN_PWRWUINT_Msk           (0x1ul << SYS_NMIEN_PWRWUINT_Pos )                /*!< SYS_INT_T::NMIEN: PWRWUINT Mask           */
-
-#define SYS_NMIEN_CLKFAIL_Pos            (4)                                               /*!< SYS_INT_T::NMIEN: CLKFAIL Position        */
-#define SYS_NMIEN_CLKFAIL_Msk            (0x1ul << SYS_NMIEN_CLKFAIL_Pos )                 /*!< SYS_INT_T::NMIEN: CLKFAIL Mask            */
 
 #define SYS_NMIEN_EINT0_Pos              (8)                                               /*!< SYS_INT_T::NMIEN: EINT0 Position          */
 #define SYS_NMIEN_EINT0_Msk              (0x1ul << SYS_NMIEN_EINT0_Pos )                   /*!< SYS_INT_T::NMIEN: EINT0 Mask              */
@@ -1607,9 +1001,6 @@ typedef struct
 #define SYS_NMIEN_EINT4_Pos              (12)                                              /*!< SYS_INT_T::NMIEN: EINT4 Position          */
 #define SYS_NMIEN_EINT4_Msk              (0x1ul << SYS_NMIEN_EINT4_Pos )                   /*!< SYS_INT_T::NMIEN: EINT4 Mask              */
 
-#define SYS_NMIEN_EINT5_Pos              (13)                                              /*!< SYS_INT_T::NMIEN: EINT5 Position          */
-#define SYS_NMIEN_EINT5_Msk              (0x1ul << SYS_NMIEN_EINT5_Pos )                   /*!< SYS_INT_T::NMIEN: EINT5 Mask              */
-
 #define SYS_NMIEN_UART0INT_Pos           (14)                                              /*!< SYS_INT_T::NMIEN: UART0INT Position       */
 #define SYS_NMIEN_UART0INT_Msk           (0x1ul << SYS_NMIEN_UART0INT_Pos )                /*!< SYS_INT_T::NMIEN: UART0INT Mask           */
 
@@ -1619,14 +1010,8 @@ typedef struct
 #define SYS_NMISTS_BODOUT_Pos            (0)                                               /*!< SYS_INT_T::NMISTS: BODOUT Position        */
 #define SYS_NMISTS_BODOUT_Msk            (0x1ul << SYS_NMISTS_BODOUT_Pos )                 /*!< SYS_INT_T::NMISTS: BODOUT Mask            */
 
-#define SYS_NMISTS_IRCINT_Pos            (1)                                               /*!< SYS_INT_T::NMISTS: IRCINT Position        */
-#define SYS_NMISTS_IRCINT_Msk            (0x1ul << SYS_NMISTS_IRCINT_Pos )                 /*!< SYS_INT_T::NMISTS: IRCINT Mask            */
-
 #define SYS_NMISTS_PWRWUINT_Pos          (2)                                               /*!< SYS_INT_T::NMISTS: PWRWUINT Position      */
 #define SYS_NMISTS_PWRWUINT_Msk          (0x1ul << SYS_NMISTS_PWRWUINT_Pos )               /*!< SYS_INT_T::NMISTS: PWRWUINT Mask          */
-
-#define SYS_NMISTS_CLKFAIL_Pos           (4)                                               /*!< SYS_INT_T::NMISTS: CLKFAIL Position       */
-#define SYS_NMISTS_CLKFAIL_Msk           (0x1ul << SYS_NMISTS_CLKFAIL_Pos )                /*!< SYS_INT_T::NMISTS: CLKFAIL Mask           */
 
 #define SYS_NMISTS_EINT0_Pos             (8)                                               /*!< SYS_INT_T::NMISTS: EINT0 Position         */
 #define SYS_NMISTS_EINT0_Msk             (0x1ul << SYS_NMISTS_EINT0_Pos )                  /*!< SYS_INT_T::NMISTS: EINT0 Mask             */
@@ -1642,9 +1027,6 @@ typedef struct
 
 #define SYS_NMISTS_EINT4_Pos             (12)                                              /*!< SYS_INT_T::NMISTS: EINT4 Position         */
 #define SYS_NMISTS_EINT4_Msk             (0x1ul << SYS_NMISTS_EINT4_Pos )                  /*!< SYS_INT_T::NMISTS: EINT4 Mask             */
-
-#define SYS_NMISTS_EINT5_Pos             (13)                                              /*!< SYS_INT_T::NMISTS: EINT5 Position         */
-#define SYS_NMISTS_EINT5_Msk             (0x1ul << SYS_NMISTS_EINT5_Pos )                  /*!< SYS_INT_T::NMISTS: EINT5 Mask             */
 
 #define SYS_NMISTS_UART0INT_Pos          (14)                                              /*!< SYS_INT_T::NMISTS: UART0INT Position      */
 #define SYS_NMISTS_UART0INT_Msk          (0x1ul << SYS_NMISTS_UART0INT_Pos )               /*!< SYS_INT_T::NMISTS: UART0INT Mask          */

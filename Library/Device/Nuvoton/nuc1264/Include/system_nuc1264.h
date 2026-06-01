@@ -23,19 +23,12 @@ extern "C" {
 /*----------------------------------------------------------------------------
   Define SYSCLK
  *----------------------------------------------------------------------------*/
-#ifndef __HXT
-# define __HXT      (12000000UL)    /*!< External Crystal Clock Frequency     */
-#endif
 #define __LIRC      (10000UL)       /*!< Internal 10K RC Oscillator Frequency */
-#define __HIRC      (48000000UL)    /*!< Internal 48M RC Oscillator Frequency */
-#ifndef __LXT
-# define __LXT      (32768UL)       /*!< External Crystal Clock Frequency 32.768KHz */
-#endif
-#define __HSI       (144000000UL)   /*!< PLL default output is 144MHz from HIRC/2 */
+#define __HIRC      (40000000UL)    /*!< Internal 40M RC Oscillator Frequency */
+#define __HSI       __HIRC          /*!< Internal 40M RC Oscillator Frequency */
 
 extern uint32_t SystemCoreClock;    /*!< System Clock Frequency (Core Clock)  */
 extern uint32_t CyclesPerUs;        /*!< Cycles per micro second              */
-extern uint32_t PllClock;           /*!< PLL Output Clock Frequency           */
 
 /**
   \brief Exception / Interrupt Handler Function Prototype

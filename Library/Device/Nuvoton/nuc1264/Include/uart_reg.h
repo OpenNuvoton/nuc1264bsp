@@ -4,7 +4,7 @@
  * @brief    UART register definition header file
  *
  * SPDX-License-Identifier: Apache-2.0
- * @copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #ifndef __UART_REG_H__
 #define __UART_REG_H__
@@ -192,13 +192,13 @@ typedef struct
      * |        |          |1 = Transmitted data signal inverted Enabled.
      * |        |          |Note1: Before setting this bit, TXRXDIS (UART_FUNCSEL[3]) should be set then waited for TXRXACT (UART_FIFOSTS[31]) is cleared.
      * |        |          |When the configuration is done, cleared TXRXDIS (UART_FUNCSEL[3]) to activate UART controller.
-     * |        |          |Note2: This bit is valid when FUNCSEL (UART_FUNCSEL[1:0]) is select UART, LIN or RS485 function.
+     * |        |          |Note2: This bit is valid when FUNCSEL (UART_FUNCSEL[1:0]) is select UART or RS485 function.
      * |[9]     |RXDINV    |RX Data Inverted
      * |        |          |0 = Received data signal inverted Disabled.
      * |        |          |1 = Received data signal inverted Enabled.
      * |        |          |Note1: Before setting this bit, TXRXDIS (UART_FUNCSEL[3]) should be set then waited for TXRXACT (UART_FIFOSTS[31]) is cleared.
      * |        |          |When the configuration is done, cleared TXRXDIS (UART_FUNCSEL[3]) to activate UART controller.
-     * |        |          |Note2: This bit is valid when FUNCSEL (UART_FUNCSEL[1:0]) is select UART, LIN or RS485 function.
+     * |        |          |Note2: This bit is valid when FUNCSEL (UART_FUNCSEL[1:0]) is select UART or RS485 function.
      * @var UART_T::MODEM
      * Offset: 0x10  UART Modem Control Register
      * ---------------------------------------------------------------------------------------------------
@@ -609,18 +609,6 @@ typedef struct
      * |[1]     |WKDATEN   |Incoming Data Wake-up Enable Bit
      * |        |          |0 = Incoming data wake-up system function Disabled.
      * |        |          |1 = Incoming data wake-up system function Enabled, when the system is in Power-down mode, incoming data will wake-up system from Power-down mode.
-     * |[2]     |WKRFRTEN  |Received Data FIFO Reached Threshold Wake-up Enable Bit
-     * |        |          |0 = Received Data FIFO reached threshold wake-up system function Disabled.
-     * |        |          |1 = Received Data FIFO reached threshold wake-up system function Enabled, when the system is .
-     * |        |          |in Power-down mode, Received Data FIFO reached threshold will wake-up system from Power-down mode.
-     * |[3]     |WKRS485EN |RS-485 Address Match (AAD Mode) Wake-up Enable Bit
-     * |        |          |0 = RS-485 Address Match (AAD mode) wake-up system function Disabled.
-     * |        |          |1 = RS-485 Address Match (AAD mode) wake-up system function Enabled, when the system is in Power-down mode, RS-485 Address Match will wake-up system from Power-down mode.
-     * |        |          |Note: This bit is used for RS-485 Auto Address Detection (AAD) mode in RS-485 function mode and ADDRDEN (UART_ALTCTL[15]) is set to 1.
-     * |[4]     |WKTOUTEN  |Received Data FIFO Reached Threshold Time-out Wake-up Enable Bit
-     * |        |          |0 = Received Data FIFO reached threshold time-out wake-up system function Disabled.
-     * |        |          |1 = Received Data FIFO reached threshold time-out wake-up system function Enabled, when the system is in Power-down mode, Received Data FIFO reached threshold time-out will wake-up system from Power-down mode.
-     * |        |          |Note: It is suggest the function is enabled when the WKRFRTEN (UART_WKCTL[2]) is set to 1.
      * @var UART_T::WKSTS
      * Offset: 0x44  UART Wake-up Status Register
      * ---------------------------------------------------------------------------------------------------
@@ -637,24 +625,6 @@ typedef struct
      * |        |          |0 = Chip stays in power-down state.
      * |        |          |1 = Chip wake-up from power-down state by Incoming Data wake-up.
      * |        |          |Note1: If WKDATEN (UART_WKCTL[1]) is enabled, the Incoming Data wake-up cause this bit is set to 1.
-     * |        |          |Note2: This bit can be cleared by writing 1 to it.
-     * |[2]     |RFRTWKF   |Received Data FIFO Reached Threshold Wake-up Flag
-     * |        |          |This bit is set if chip wake-up from power-down state by Received Data FIFO reached threshold wake-up.
-     * |        |          |0 = Chip stays in power-down state.
-     * |        |          |1 = Chip wake-up from power-down state by Received Data FIFO Reached Threshold wake-up.
-     * |        |          |Note1: If WKRFRTEN (UART_WKCTL[2]) is enabled, the Received Data FIFO Reached Threshold wake-up cause this bit is set to 1.
-     * |        |          |Note2: This bit can be cleared by writing 1 to it.
-     * |[3]     |RS485WKF  |RS-485 Address Match (AAD Mode) Wake-up Flag
-     * |        |          |This bit is set if chip wake-up from power-down state by RS-485 Address Match (AAD mode).
-     * |        |          |0 = Chip stays in power-down state.
-     * |        |          |1 = Chip wake-up from power-down state by RS-485 Address Match (AAD mode) wake-up.
-     * |        |          |Note1: If WKRS485EN (UART_WKCTL[3]) is enabled, the RS-485 Address Match (AAD mode) wake-up cause this bit is set to 1.
-     * |        |          |Note2: This bit can be cleared by writing 1 to it.
-     * |[4]     |TOUTWKF   |Received Data FIFO Threshold Time-out Wake-up Flag
-     * |        |          |This bit is set if chip wake-up from power-down state by Received Data FIFO Threshold Time-out wake-up.
-     * |        |          |0 = Chip stays in power-down state.
-     * |        |          |1 = Chip wake-up from power-down state by Received Data FIFO reached threshold time-out wake-up.
-     * |        |          |Note1: If WKTOUTEN (UART_WKCTL[4]) is enabled, the Received Data FIFO reached threshold time-out wake-up cause this bit is set to 1.
      * |        |          |Note2: This bit can be cleared by writing 1 to it.
      * @var UART_T::DWKCOMP
      * Offset: 0x48  UART Imcoming Data Wake-up Compensation Register
@@ -1001,29 +971,11 @@ typedef struct
 #define UART_WKCTL_WKDATEN_Pos           (1)                                               /*!< UART_T::WKCTL: WKDATEN Position        */
 #define UART_WKCTL_WKDATEN_Msk           (0x1ul << UART_WKCTL_WKDATEN_Pos)                 /*!< UART_T::WKCTL: WKDATEN Mask            */
 
-#define UART_WKCTL_WKRFRTEN_Pos          (2)                                               /*!< UART_T::WKCTL: WKRFRTEN Position       */
-#define UART_WKCTL_WKRFRTEN_Msk          (0x1ul << UART_WKCTL_WKRFRTEN_Pos)                /*!< UART_T::WKCTL: WKRFRTEN Mask           */
-
-#define UART_WKCTL_WKRS485EN_Pos         (3)                                               /*!< UART_T::WKCTL: WKRS485EN Position      */
-#define UART_WKCTL_WKRS485EN_Msk         (0x1ul << UART_WKCTL_WKRS485EN_Pos)               /*!< UART_T::WKCTL: WKRS485EN Mask          */
-
-#define UART_WKCTL_WKTOUTEN_Pos          (4)                                               /*!< UART_T::WKCTL: WKTOUTEN Position       */
-#define UART_WKCTL_WKTOUTEN_Msk          (0x1ul << UART_WKCTL_WKTOUTEN_Pos)                /*!< UART_T::WKCTL: WKTOUTEN Mask           */
-
 #define UART_WKSTS_CTSWKF_Pos            (0)                                               /*!< UART_T::WKSTS: CTSWKF Position         */
 #define UART_WKSTS_CTSWKF_Msk            (0x1ul << UART_WKSTS_CTSWKF_Pos)                  /*!< UART_T::WKSTS: CTSWKF Mask             */
 
 #define UART_WKSTS_DATWKF_Pos            (1)                                               /*!< UART_T::WKSTS: DATWKF Position         */
 #define UART_WKSTS_DATWKF_Msk            (0x1ul << UART_WKSTS_DATWKF_Pos)                  /*!< UART_T::WKSTS: DATWKF Mask             */
-
-#define UART_WKSTS_RFRTWKF_Pos           (2)                                               /*!< UART_T::WKSTS: RFRTWKF Position        */
-#define UART_WKSTS_RFRTWKF_Msk           (0x1ul << UART_WKSTS_RFRTWKF_Pos)                 /*!< UART_T::WKSTS: RFRTWKF Mask            */
-
-#define UART_WKSTS_RS485WKF_Pos          (3)                                               /*!< UART_T::WKSTS: RS485WKF Position       */
-#define UART_WKSTS_RS485WKF_Msk          (0x1ul << UART_WKSTS_RS485WKF_Pos)                /*!< UART_T::WKSTS: RS485WKF Mask           */
-
-#define UART_WKSTS_TOUTWKF_Pos           (4)                                               /*!< UART_T::WKSTS: TOUTWKF Position        */
-#define UART_WKSTS_TOUTWKF_Msk           (0x1ul << UART_WKSTS_TOUTWKF_Pos)                 /*!< UART_T::WKSTS: TOUTWKF Mask            */
 
 #define UART_DWKCOMP_STCOMP_Pos          (0)                                               /*!< UART_T::DWKCOMP: STCOMP Position       */
 #define UART_DWKCOMP_STCOMP_Msk          (0xfffful << UART_DWKCOMP_STCOMP_Pos)             /*!< UART_T::DWKCOMP: STCOMP Mask           */

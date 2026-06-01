@@ -52,7 +52,7 @@ typedef enum IRQn
     BOD_IRQn                  = 0,        /*!< Brown-Out Low Voltage Detected Interrupt             */
     WDT_IRQn                  = 1,        /*!< Watch Dog Timer Interrupt                            */
     EINT024_IRQn              = 2,        /*!< EINT0, EINT2 and EINT4 Interrupt                     */
-    EINT135_IRQn              = 3,        /*!< EINT1, EINT3 and EINT5 Interrupt                     */
+    EINT135_IRQn              = 3,        /*!< EINT1 and EINT3 Interrupt                            */
     GPAB_IRQn                 = 4,        /*!< GPIO_PA/PB Interrupt                                 */
     GPCDF_IRQn                = 5,        /*!< GPIO_PC/PD/PF Interrupt                              */
     BPWM0_IRQn                = 6,        /*!< BPWM0 Interrupt                                      */
@@ -138,17 +138,14 @@ extern void SystemInit(void);
 
 #include "fmc_reg.h"
 #include "i2c_reg.h"
-#include "acmp_reg.h"
 #include "clk_reg.h"
 #include "gpio_reg.h"
 #include "sys_reg.h"
 #include "uart_reg.h"
 #include "llsi_reg.h"
 #include "spi_reg.h"
-#include "usbd_reg.h"
 #include "adc_reg.h"
 #include "bpwm_reg.h"
-#include "dac_reg.h"
 #include "pdma_reg.h"
 #include "timer_reg.h"
 #include "wdt_reg.h"
@@ -426,5 +423,4 @@ typedef volatile unsigned short vu16;
 #include "pdma.h"
 #include "llsi.h"
 #include "i3cs.h"
-#include "ts.h"
 #endif
