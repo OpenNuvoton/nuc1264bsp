@@ -349,8 +349,8 @@
                 </option>
                 <option>
                     <name>CCIncludePath2</name>
-                    <state>$PROJ_DIR$\..\..\..\..\Library\CMSIS\Include</state>
-                    <state>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\NUC1263\Include</state>
+                    <state>$PROJ_DIR$\..\..\..\..\Library\CMSIS\Core\Include</state>
+                    <state>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\nuc1264\Include</state>
                     <state>$PROJ_DIR$\..\..\..\..\Library\StdDriver\inc</state>
                 </option>
                 <option>
@@ -1406,8 +1406,8 @@
                 </option>
                 <option>
                     <name>CCIncludePath2</name>
-                    <state>$PROJ_DIR$\..\..\..\..\Library\CMSIS\Include</state>
-                    <state>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\NUC1263\Include</state>
+                    <state>$PROJ_DIR$\..\..\..\..\Library\CMSIS\Core\Include</state>
+                    <state>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\nuc1264\Include</state>
                     <state>$PROJ_DIR$\..\..\..\..\Library\StdDriver\inc</state>
                 </option>
                 <option>
@@ -2064,7 +2064,7 @@
                 </option>
                 <option>
                     <name>IlinkTrustzoneImportLibraryOut</name>
-                    <state>###Unitialized###</state>
+                    <state>FMC_MultiBoot_import_lib.o</state>
                 </option>
                 <option>
                     <name>OILinkExtraOption</name>
@@ -2463,8 +2463,8 @@
                 </option>
                 <option>
                     <name>CCIncludePath2</name>
-                    <state>$PROJ_DIR$\..\..\..\..\Library\CMSIS\Include</state>
-                    <state>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\NUC1263\Include</state>
+                    <state>$PROJ_DIR$\..\..\..\..\Library\CMSIS\Core\Include</state>
+                    <state>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\nuc1264\Include</state>
                     <state>$PROJ_DIR$\..\..\..\..\Library\StdDriver\inc</state>
                 </option>
                 <option>
@@ -3121,7 +3121,7 @@
                 </option>
                 <option>
                     <name>IlinkTrustzoneImportLibraryOut</name>
-                    <state>###Unitialized###</state>
+                    <state>FMC_MultiBoot_import_lib.o</state>
                 </option>
                 <option>
                     <name>OILinkExtraOption</name>
@@ -3520,8 +3520,8 @@
                 </option>
                 <option>
                     <name>CCIncludePath2</name>
-                    <state>$PROJ_DIR$\..\..\..\..\Library\CMSIS\Include</state>
-                    <state>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\NUC1263\Include</state>
+                    <state>$PROJ_DIR$\..\..\..\..\Library\CMSIS\Core\Include</state>
+                    <state>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\nuc1264\Include</state>
                     <state>$PROJ_DIR$\..\..\..\..\Library\StdDriver\inc</state>
                 </option>
                 <option>
@@ -4178,7 +4178,7 @@
                 </option>
                 <option>
                     <name>IlinkTrustzoneImportLibraryOut</name>
-                    <state>###Unitialized###</state>
+                    <state>FMC_MultiBoot_import_lib.o</state>
                 </option>
                 <option>
                     <name>OILinkExtraOption</name>
@@ -4577,8 +4577,8 @@
                 </option>
                 <option>
                     <name>CCIncludePath2</name>
-                    <state>$PROJ_DIR$\..\..\..\..\Library\CMSIS\Include</state>
-                    <state>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\NUC1263\Include</state>
+                    <state>$PROJ_DIR$\..\..\..\..\Library\CMSIS\Core\Include</state>
+                    <state>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\NUC1264\Include</state>
                     <state>$PROJ_DIR$\..\..\..\..\Library\StdDriver\inc</state>
                 </option>
                 <option>
@@ -5289,10 +5289,10 @@
     <group>
         <name>CMSIS</name>
         <file>
-            <name>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\NUC1263\Source\IAR\startup_NUC1263.s</name>
+            <name>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\nuc1264\Source\startup_nuc1264.c</name>
         </file>
         <file>
-            <name>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\NUC1263\Source\system_NUC1263.c</name>
+            <name>$PROJ_DIR$\..\..\..\..\Library\Device\Nuvoton\nuc1264\Source\system_nuc1264.c</name>
         </file>
     </group>
     <group>

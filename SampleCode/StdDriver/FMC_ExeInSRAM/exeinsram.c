@@ -4,13 +4,13 @@
  * @brief    Implement a code and execute in SRAM to program embedded Flash.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2025 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
 *****************************************************************************/
 #include <stdio.h>
 #include <string.h>
 #include "NuMicro.h"
 
-#define APROM_TEST_BASE             0x10000
+#define APROM_TEST_BASE             0xF000
 #define TEST_PATTERN                0x5A5A5A5A
 
 #if (defined(__GNUC__) && !defined(__ARMCC_VERSION))
@@ -31,11 +31,11 @@ int32_t FlashAccess_OnSRAM(void)
     u32Addr = APROM_TEST_BASE;
     FMC_Erase(u32Addr); /* Erase page */
 
-    for (u32Cnt = 0; u32Cnt < FMC_FLASH_PAGE_SIZE; u32Cnt += 8)
+    for (u32Cnt = 0; u32Cnt < FMC_FLASH_PAGE_SIZE; u32Cnt += 4)
     {
         /* Write Demo */
         u32Data = u32Cnt + 0x12345678;
-        FMC_Write8(u32Addr + u32Cnt, u32Data, u32Data + 4 );
+        FMC_Write(u32Addr + u32Cnt, u32Data);
 
         if ((u32Cnt/4 & 0xf) == 0)
             printf(".");
@@ -44,15 +44,6 @@ int32_t FlashAccess_OnSRAM(void)
         u32RData = FMC_Read(u32Addr + u32Cnt);
 
         if (u32Data != u32RData)
-        {
-            printf("[Read/Write FAIL]\n");
-
-            return -1;
-        }
-
-        u32RData = FMC_Read(u32Addr + u32Cnt + 4);
-
-        if ( (u32Data + 4) != u32RData)
         {
             printf("[Read/Write FAIL]\n");
 

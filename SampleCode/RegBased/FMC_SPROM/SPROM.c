@@ -1,13 +1,11 @@
-/*************************************************************************//**
+/****************************************************************************
+ * @file     sprom.c
+ * @version  V3.00
+ * @brief    This sample code simulate how to execute code in SPROM area, its obj file should be placed on SPROM_BASE.
  *
- * Copyright(c) 2024 Nuvoton Technology Corp. All rights reserved.
- * SPDX-License-Identifier: Apache-2.0
- *
- * This sample code simulate how to execute code in SPROM area, its obj file
- * should be placed on SPROM_BASE.
- * User can refer to scatter file(option->linker) to see how it works in KEIL project.
- *
-*****************************************************************************/
+ * @copyright SPDX-License-Identifier: Apache-2.0
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
+ ******************************************************************************/
 #include <stdio.h>
 #include "nuc1264.h"
 

@@ -1,12 +1,10 @@
 /******************************************************************************
  * @file     main.c
  * @version  V3.00
- * $Revision: 1 $
- * $Date: 20/11/27 $
  * @brief    Show how to read/program embedded flash by ISP function.
- * @note
+ *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
 *****************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -32,13 +30,13 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
-    /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    /* Select HCLK clock source as HIRC */
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
 
-    /* Select UART0 module clock source as HIRC/2 and UART0 module clock divider as 1 */
+    /* Select UART0 module clock source and UART0 module clock divider */
     CLK_SetModuleClock(UART0_MODULE, CLK_CLKSEL1_UART0SEL_HIRC_DIV2, CLK_CLKDIV0_UART0(1));
 
     /*---------------------------------------------------------------------------------------------------------*/

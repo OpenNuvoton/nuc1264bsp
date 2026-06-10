@@ -27,7 +27,7 @@ project:
         - file: ../../../../../Library/StdDriver/src/fmc.c
     - group: User
       files:
-        - file: ../../LDROM_main.c
+        - file: ../../ldrom_main.c
   # The execute: node is processed only for an application build when no --context option is specified.
   executes:
     - execute: CoCopy_Bin_File

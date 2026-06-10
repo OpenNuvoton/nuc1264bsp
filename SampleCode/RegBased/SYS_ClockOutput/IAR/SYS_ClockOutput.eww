@@ -2,7 +2,7 @@
 
 <workspace>
   <project>
-    <path>$WS_DIR$\SYS_PLLClockOutput.ewp</path>
+    <path>$WS_DIR$\SYS_ClockOutput.ewp</path>
   </project>
   <batchBuild/>
 </workspace>

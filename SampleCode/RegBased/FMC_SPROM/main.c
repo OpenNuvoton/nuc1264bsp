@@ -5,7 +5,7 @@
  *           When SPROM is in security mode, user only can see zero data in SPROM area.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2024 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "nuc1264.h"
@@ -23,8 +23,7 @@ int32_t g_FMC_i32ErrCode;
 
 void SYS_Init(void)
 {
-	uint32_t u32TimeOutCnt;
-
+    uint32_t u32TimeOutCnt;
 
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init System Clock                                                                                       */
@@ -36,25 +35,10 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     u32TimeOutCnt = __HIRC;
     while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
+        if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
+    /* Select HCLK clock source as HIRC */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-
-    /* Disable PLL clock before setting PLL frequency */
-    CLK->PLLCTL |= CLK_PLLCTL_PD_Msk;
-
-    /* Set PLL clock as 144MHz from HIRC/2 */
-    CLK->PLLCTL = CLK_PLLCTL_144MHz_HIRC_DIV2;
-
-    /* Wait for PLL clock ready */
-    u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_PLLSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
-
-    /* Select HCLK clock source as PLL/2 and HCLK source divider as 1 */
-    CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_PLL_DIV2;
 
     /* Update System Core Clock */
     SystemCoreClockUpdate();
@@ -62,7 +46,7 @@ void SYS_Init(void)
     /* Enable UART0 module clock */
     CLK->APBCLK0 |= CLK_APBCLK0_UART0CKEN_Msk;
 
-    /* Select UART0 module clock source as HIRC/2 and UART0 module clock divider as 1 */
+    /* Select UART0 module clock source and UART0 module clock divider */
     CLK->CLKSEL1 = (CLK->CLKSEL1 & (~CLK_CLKSEL1_UART0SEL_Msk)) | CLK_CLKSEL1_UART0SEL_HIRC_DIV2;
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_UART0DIV_Msk)) | CLK_CLKDIV0_UART0(1);
 

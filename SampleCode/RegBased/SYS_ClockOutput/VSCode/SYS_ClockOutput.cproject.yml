@@ -37,7 +37,4 @@ project:
         - file: ../main.c
     - group: Library
       files:
-        - file: ../../../../Library/StdDriver/src/clk.c
         - file: ../../../../Library/StdDriver/src/retarget.c
-        - file: ../../../../Library/StdDriver/src/sys.c
-        - file: ../../../../Library/StdDriver/src/uart.c

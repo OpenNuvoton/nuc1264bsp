@@ -4,7 +4,7 @@
  * @brief    Show how to use auto baud rate detection function.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -35,23 +35,8 @@ void SYS_Init(void)
     while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
         if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
+    /* Select HCLK clock source as HIRC */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-
-    /* Disable PLL clock before setting PLL frequency */
-    CLK->PLLCTL |= CLK_PLLCTL_PD_Msk;
-
-    /* Set PLL clock as 144MHz from HIRC/2 */
-    CLK->PLLCTL = CLK_PLLCTL_144MHz_HIRC_DIV2;
-
-    /* Wait for PLL clock ready */
-    u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_PLLSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
-
-    /* Select HCLK clock source as PLL/2 and HCLK source divider as 1 */
-    CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_PLL_DIV2;
 
     /* Update System Core Clock */
     SystemCoreClockUpdate();
@@ -122,10 +107,10 @@ int32_t main(void)
     /* Lock protected registers */
     SYS_LockReg();
 
-    /* Init UART0 for printf */
+    /* Init UART0 */
     UART0_Init();
 
-    /* Init UART1 for testing */
+    /* Init UART1 */
     UART1_Init();
 
     /*---------------------------------------------------------------------------------------------------------*/
@@ -240,7 +225,7 @@ void AutoBaudRate_TxTest(void)
 uint32_t GetUartBaudrate(UART_T* uart)
 {
     uint8_t u8UartClkSrcSel, u8UartClkDivNum;
-    uint32_t au32ClkTbl[4] = {__HXT, 0, __LXT, (__HIRC >> 1)};
+    uint32_t au32ClkTbl[4] = { 0, 0, 0, (__HIRC >> 1)};
     uint32_t u32Baud_Div;
 
     /* Get UART clock source selection and UART clock divider number */
@@ -264,10 +249,6 @@ uint32_t GetUartBaudrate(UART_T* uart)
         default:
             return 0;
     }
-
-    /* Get PLL clock frequency if UART clock source selection is PLL/2 */
-    if(u8UartClkSrcSel == 1)
-        au32ClkTbl[u8UartClkSrcSel] = (CLK_GetPLLClockFreq() >> 1);
 
     /* Get UART baud rate divider */
     u32Baud_Div = (uart->BAUD & UART_BAUD_BRD_Msk) >> UART_BAUD_BRD_Pos;

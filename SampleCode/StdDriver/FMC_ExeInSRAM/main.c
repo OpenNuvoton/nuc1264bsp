@@ -4,14 +4,14 @@
  * @brief    Implement a code and execute in SRAM to program embedded Flash.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2025 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
 *****************************************************************************/
 #include <stdio.h>
 #include <string.h>
 #include "NuMicro.h"
 
-#define TOTAL_VECTORS   (144)                               /* Total vector numbers */
-__ALIGNED(256) uint32_t g_au32Vector[TOTAL_VECTORS] = {0};  /* Vector space in SRAM */
+#define TOTAL_VECTORS   (65)                                /* Total vector numbers */
+__ALIGNED(512) uint32_t g_au32Vector[TOTAL_VECTORS] = {0};  /* Vector space in SRAM */
 
 extern int32_t FlashAccess_OnSRAM(void);
 
@@ -38,13 +38,13 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
-    /* Set core clock to 40MHz */
-    CLK_SetCoreClock(4000000);
+    /* Select HCLK clock source as HIRC */
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
 
-    /* Select UART0 module clock source as HIRC and UART0 module clock divider as 1 */
+    /* Select UART0 module clock source and UART0 module clock divider */
     CLK_SetModuleClock(UART0_MODULE, CLK_CLKSEL1_UART0SEL_HIRC_DIV2, CLK_CLKDIV0_UART0(1));
 
     /*---------------------------------------------------------------------------------------------------------*/

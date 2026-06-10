@@ -4,7 +4,7 @@
  * @brief    Demonstrate how to minimize power consumption when entering power down mode.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2023 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include "stdio.h"
 #include "NuMicro.h"
@@ -36,13 +36,6 @@
 */
 #define SET_LIRC      0
 
-/*
-// <o0> LXT
-//      <0=> Disable
-//      <1=> Enable
-*/
-#define SET_LXT       0
-
 
 #define GPIO_P0_TO_P15      0xFFFF
 
@@ -52,7 +45,6 @@ void GPAB_IRQHandler(void);
 void LvrSetting(void);
 void PorSetting(void);
 int32_t LircSetting(void);
-int32_t LxtSetting(void);
 void SYS_Init(void);
 void UART0_Init(void);
 
@@ -163,37 +155,6 @@ int32_t LircSetting(void)
     return 0;
 }
 
-int32_t LxtSetting(void)
-{
-    uint32_t u32TimeOutCnt;
-
-    if(SET_LXT == 0)
-    {
-        /* Disable LXT and wait for LXT stable flag is cleared */
-        CLK_DisableXtalRC(CLK_PWRCTL_LXTEN_Msk);
-        u32TimeOutCnt = SystemCoreClock; /* 1 second time-out */
-        while( CLK->STATUS & CLK_STATUS_LXTSTB_Msk )
-        {
-            if(--u32TimeOutCnt == 0)
-            {
-                printf("Wait for LXT disable time-out!\n");
-                return -1;
-            }
-        }
-    }
-    else
-    {
-        /* Enable LXT and wait for LXT stable flag is set */
-        CLK_EnableXtalRC(CLK_PWRCTL_LXTEN_Msk);
-        if( CLK_WaitClockReady(CLK_STATUS_LXTSTB_Msk) == 0)
-        {
-            printf("Wait for LXT enable time-out!\n");
-            return -1;
-        }
-    }
-
-    return 0;
-}
 
 void SYS_Init(void)
 {
@@ -208,8 +169,8 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
-    /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    /* Select HCLK clock source as HIRC */
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -252,7 +213,7 @@ int32_t main(void)
     /* Lock protected registers */
     SYS_LockReg();
 
-    /* Init UART0 for printf */
+    /* Init UART0 */
     UART0_Init();
 
     printf("\n\nCPU @ %d Hz\n", SystemCoreClock);
@@ -270,21 +231,12 @@ int32_t main(void)
     printf("|  6. Wait for PB.3 falling-edge interrupt event to wake-up the MCU |\n");
     printf("+-------------------------------------------------------------------+\n\n");
 
-    /*
-        To measure Power-down current:
-        On NuMaker-NUC1264SD V1.0 board, remove components, e.g. Nu-Link2-Me and R7.
-        Remove R16 and then user can measure target chip power consumption by AMMETER connector.
-    */
-
     /* Set function pin to GPIO mode except UART pin to print message */
     SYS->GPA_MFPL = 0;
-    SYS->GPA_MFPH = 0;
     SYS->GPB_MFPL = 0;
     SYS->GPB_MFPH = UART0_TXD_PB13;
     SYS->GPC_MFPL = 0;
-    SYS->GPC_MFPH = 0;
     SYS->GPD_MFPL = 0;
-    SYS->GPD_MFPH = 0;
     SYS->GPF_MFPL = 0;
 
     /* Configure all GPIO as Quasi-bidirectional Mode. They are default output high. */
@@ -305,9 +257,6 @@ int32_t main(void)
 
     /* LIRC setting */
     if( LircSetting() < 0 ) goto lexit;
-
-    /* LXT setting */
-    if( LxtSetting() < 0 ) goto lexit;
 
     /* Wake-up source configuration */
     /* Configure PB.3 as Quasi mode and enable interrupt by falling edge trigger */

@@ -2,7 +2,7 @@
 
 <workspace>
   <project>
-    <path>$WS_DIR$\fmc_rw.ewp</path>
+    <path>$WS_DIR$\FMC_RW.ewp</path>
   </project>
   <batchBuild/>
 </workspace>

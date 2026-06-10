@@ -17,4 +17,4 @@ solution:
       compiler: GCC
       device: Nuvoton::NUC1264SD4AE
   projects:
-    - project: fmc_rw.cproject.yml
+    - project: FMC_RW.cproject.yml

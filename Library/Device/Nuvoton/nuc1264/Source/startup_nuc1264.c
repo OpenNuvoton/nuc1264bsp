@@ -58,6 +58,13 @@ extern uint64_t __STACK_SEAL;
 
 extern __NO_RETURN void __PROGRAM_START(void);
 
+#if defined( __ICCARM__ )
+__WEAK
+#else
+__attribute__((weak))
+#endif
+uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp);
+
 /*---------------------------------------------------------------------------
   Internal References
  *---------------------------------------------------------------------------*/
@@ -224,9 +231,16 @@ __NO_RETURN void Reset_Handler(void)
 /*---------------------------------------------------------------------------
   Hard Fault Handler
  *---------------------------------------------------------------------------*/
-void HardFault_Handler(void)
+__WEAK void HardFault_Handler(void)
 {
-  while(1);
+    __ASM(
+        "MOV     R0, LR  \n"
+        "MRS     R1, MSP \n"
+        "MRS     R2, PSP \n"
+        "LDR     R3, =ProcessHardFault \n"
+        "BLX     R3 \n"
+        "BX      R0 \n"
+    );
 }
 
 /*---------------------------------------------------------------------------

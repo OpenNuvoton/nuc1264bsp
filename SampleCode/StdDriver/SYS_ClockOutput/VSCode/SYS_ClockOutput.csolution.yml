@@ -17,4 +17,4 @@ solution:
       compiler: GCC
       device: Nuvoton::NUC1264SD4AE
   projects:
-    - project: SYS_PLLClockOutput.cproject.yml
+    - project: SYS_ClockOutput.cproject.yml

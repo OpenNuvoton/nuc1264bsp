@@ -1,15 +1,12 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * $Revision: 1 $
- * $Date: 20/11/27 $
  * @brief
  *           Show how to call LDROM functions from APROM.
  *           The code in APROM will look up the table at 0x100E00 to get the address of function of LDROM and call the function.
  *
- * @note
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -29,8 +26,7 @@ uint32_t *g_au32funcTable; /* The location of function table */
 
 void SYS_Init(void)
 {
-	uint32_t u32TimeOutCnt;
-
+    uint32_t u32TimeOutCnt;
 
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init System Clock                                                                                       */
@@ -42,25 +38,10 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     u32TimeOutCnt = __HIRC;
     while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
+        if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
+    /* Select HCLK clock source as HIRC */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-
-    /* Disable PLL clock before setting PLL frequency */
-    CLK->PLLCTL |= CLK_PLLCTL_PD_Msk;
-
-    /* Set PLL clock as 144MHz from HIRC/2 */
-    CLK->PLLCTL = CLK_PLLCTL_144MHz_HIRC_DIV2;
-
-    /* Wait for PLL clock ready */
-    u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_PLLSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
-
-    /* Select HCLK clock source as PLL/2 and HCLK source divider as 1 */
-    CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_PLL_DIV2;
 
     /* Update System Core Clock */
     SystemCoreClockUpdate();
@@ -68,7 +49,7 @@ void SYS_Init(void)
     /* Enable UART0 module clock */
     CLK->APBCLK0 |= CLK_APBCLK0_UART0CKEN_Msk;
 
-    /* Select UART0 module clock source as HIRC/2 and UART0 module clock divider as 1 */
+    /* Select UART0 module clock source and UART0 module clock divider */
     CLK->CLKSEL1 = (CLK->CLKSEL1 & (~CLK_CLKSEL1_UART0SEL_Msk)) | CLK_CLKSEL1_UART0SEL_HIRC_DIV2;
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_UART0DIV_Msk)) | CLK_CLKDIV0_UART0(1);
 
@@ -212,7 +193,7 @@ int32_t main(void)
     /* Init System, IP clock and multi-function I/O */
     SYS_Init();
 
-    /* Init UART0 for printf */
+    /* Init UART0 */
     UART0_Init();
 
     printf("+------------------------------------------------------------------+\n");
@@ -220,7 +201,6 @@ int32_t main(void)
     printf("+------------------------------------------------------------------+\n");
 
     printf("\nCPU @ %dHz\n\n", SystemCoreClock);
-
 
     /* Enable ISP function */
     FMC->ISPCTL |= FMC_ISPCTL_ISPEN_Msk;
@@ -284,7 +264,7 @@ int32_t main(void)
         goto lexit;
     }
 
-    /* Seek funciton table */
+    /* Seek function table */
     for(u32Addr = FMC_LDROM_BASE + g_u32ImageSize - 4; u32Addr >= FMC_LDROM_BASE; u32Addr -= 4)
     {
         if(M32(u32Addr) == FUNCT_SIGN)
