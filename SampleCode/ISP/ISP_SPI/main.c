@@ -10,8 +10,12 @@
 #include "targetdev.h"
 #include "spi_transfer.h"
 
-void ProcessHardFault(void){}
+
 void SH_Return(void){}
+
+/* Stub implementations for ARM runtime InRoot sections */
+__attribute__((used)) void ProcessHardFault(void) {}
+int fputc(int c, FILE *pStream) { return c; }
 
 /* Add implementations to fix linker warnings from the newlib-nano C library in VSCode-GCC14.3.1 */
 void _close(void) {}
@@ -78,23 +82,20 @@ int32_t SYS_Init(void)
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Disable PLL clock before setting PLL frequency */
-    CLK->PLLCTL |= CLK_PLLCTL_PD_Msk;
+    /* Note: NUC1264 does not have PLL, skip this step */
 
     /* Set PLL clock as 144MHz from HIRC/2 */
-    CLK->PLLCTL = CLK_PLLCTL_144MHz_HIRC_DIV2;
+    /* Note: NUC1264 does not have PLL, use HIRC clock directly */
 
     /* Wait for PLL clock ready */
-    u32TimeOutCnt = SystemCoreClock; /* 1 second time-out */
-    while (!(CLK->STATUS & CLK_STATUS_PLLSTB_Msk))
-        if(--u32TimeOutCnt == 0) return -1;
+    /* Note: NUC1264 does not have PLL, skip this step */
 
-    /* Select HCLK clock source as PLL/2 and HCLK source divider as 1 */
-    CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_PLL_DIV2;
+    /* Select HCLK clock source as HIRC */
+    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Update System Core Clock */
-    PllClock        = 144000000;
-    SystemCoreClock = 144000000 / 2;
+    /* NUC1264 uses HIRC (40 MHz) as the system clock */
+    SystemCoreClock = __HIRC;
     CyclesPerUs     = SystemCoreClock / 1000000;  /* For CLK_SysTickDelay() */
 
     /* Enable SPI1 module clock */

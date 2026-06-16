@@ -136,7 +136,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -158,8 +158,8 @@ void SYS_Init(void)
     /* Set multi-function pins for BPWM */
     SYS->GPA_MFPL &= ~(SYS_GPA_MFPL_PA0MFP_Msk);
     SYS->GPA_MFPL |= SYS_GPA_MFPL_PA0MFP_BPWM0_CH0;
-    SYS->GPB_MFPH &= ~(SYS_GPB_MFPH_PB11MFP_Msk);
-    SYS->GPB_MFPH |= SYS_GPB_MFPH_PB11MFP_BPWM1_CH0;
+    SYS->GPF_MFPL &= ~(SYS_GPF_MFPL_PF0MFP_Msk);
+    SYS->GPF_MFPL |= (12UL << SYS_GPF_MFPL_PF0MFP_Pos);
 
 }
 
@@ -201,15 +201,15 @@ int32_t main(void)
     /* Init UART to 115200-8n1 for print message */
     UART0_Init();
 
-    printf("\n\nCPU @ %dHz(PLL@ %dHz)\n", SystemCoreClock, PllClock);
+    printf("\n\nCPU @ %dHz\n", SystemCoreClock);
     printf("+------------------------------------------------------------------------+\n");
     printf("|                          BPWM Driver Sample Code                       |\n");
     printf("|                                                                        |\n");
     printf("+------------------------------------------------------------------------+\n");
     printf("  This sample code will use BPWM0 channel 0 to capture\n  the signal from BPWM1 channel 0.\n");
     printf("  I/O configuration:\n");
-    printf("    BPWM0 channel 0(PA.0) <--> BPWM1 channel 0(PB.11)\n\n");
-    printf("Use BPWM0 Channel 0(PA.0) to capture the BPWM1 Channel 0(PB.11) Waveform\n");
+    printf("    BPWM0 channel 0(PA.0) <--> BPWM1 channel 0(PF.0)\n\n");
+    printf("Use BPWM0 Channel 0(PA.0) to capture the BPWM1 Channel 0(PF.0) Waveform\n");
 
     while(1)
     {

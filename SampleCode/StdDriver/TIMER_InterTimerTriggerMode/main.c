@@ -23,7 +23,7 @@ int volatile complete = 0;
  */
 void TMR1_IRQHandler(void)
 {
-    printf("Event frequency is %d Hz\n", ((12000000 * 100) / TIMER_GetCounter(TIMER1)));
+    printf("Event frequency is %d Hz\n", ((CLK_GetPCLK0Freq() * 100) / TIMER_GetCounter(TIMER1)));
     TIMER_ClearCaptureIntFlag(TIMER1);
     complete = 1;
 }
@@ -40,7 +40,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -64,19 +64,13 @@ void SYS_Init(void)
     /* Set XT1_OUT(PF.2) and XT1_IN(PF.3) as input mode to use HXT */
     PF->MODE &= ~(GPIO_MODE_MODE2_Msk | GPIO_MODE_MODE3_Msk);
 
-    /* Enable HXT clock */
-    CLK_EnableXtalRC(CLK_PWRCTL_HXTEN_Msk);
-
-    /* Wait for HXT clock ready */
-    CLK_WaitClockReady(CLK_STATUS_HXTSTB_Msk);
-
     /* Enable peripheral clock */
     CLK_EnableModuleClock(TMR0_MODULE);
     CLK_EnableModuleClock(TMR1_MODULE);
 
     /* Peripheral clock source */
     CLK_SetModuleClock(TMR0_MODULE, CLK_CLKSEL1_TMR0SEL_PCLK0, 0);
-    CLK_SetModuleClock(TMR1_MODULE, CLK_CLKSEL1_TMR1SEL_HXT, 0);
+    CLK_SetModuleClock(TMR1_MODULE, CLK_CLKSEL1_TMR1SEL_PCLK0, 0);
 
     /* Set Timer0 event counting pin PB.5 */
     SYS->GPB_MFPL = (SYS->GPB_MFPL & (~TM0_PB5_Msk)) | TM0_PB5;

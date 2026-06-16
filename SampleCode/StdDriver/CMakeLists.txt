@@ -12,7 +12,7 @@ create_project(BPWM_DutySwitch ${CMAKE_CURRENT_LIST_DIR}/BPWM_DutySwitch/main.c)
 create_project(BPWM_OutputWaveform ${CMAKE_CURRENT_LIST_DIR}/BPWM_OutputWaveform/main.c)
 create_project(BPWM_SyncStart ${CMAKE_CURRENT_LIST_DIR}/BPWM_SyncStart/main.c)
 
-create_project(CLK_ClockDetector ${CMAKE_CURRENT_LIST_DIR}/CLK_ClockDetector/main.c)
+# create_project(CLK_ClockDetector ${CMAKE_CURRENT_LIST_DIR}/CLK_ClockDetector/main.c)  # Missing sample code
 
 create_project(CRC_CCITT ${CMAKE_CURRENT_LIST_DIR}/CRC_CCITT/main.c)
 create_project(CRC_CRC32 ${CMAKE_CURRENT_LIST_DIR}/CRC_CRC32/main.c)
@@ -96,10 +96,10 @@ create_project(SPI_PDMA_LoopTest ${CMAKE_CURRENT_LIST_DIR}/SPI_PDMA_LoopTest/mai
 create_project(SPI_SlaveFIFOMode ${CMAKE_CURRENT_LIST_DIR}/SPI_SlaveFIFOMode/main.c)
 
 create_project(SYS_BODWakeup ${CMAKE_CURRENT_LIST_DIR}/SYS_BODWakeup/main.c)
-create_project(SYS_PLLClockOutput ${CMAKE_CURRENT_LIST_DIR}/SYS_PLLClockOutput/main.c)
+# create_project(SYS_PLLClockOutput ${CMAKE_CURRENT_LIST_DIR}/SYS_PLLClockOutput/main.c)  # Missing sample code
 create_project(SYS_PowerDown_MinCurrent ${CMAKE_CURRENT_LIST_DIR}/SYS_PowerDown_MinCurrent/main.c)
-create_project(SYS_TrimHIRC ${CMAKE_CURRENT_LIST_DIR}/SYS_TrimHIRC/main.c)
-create_project(SYS_VoltageDetector ${CMAKE_CURRENT_LIST_DIR}/SYS_VoltageDetector/main.c)
+# create_project(SYS_TrimHIRC ${CMAKE_CURRENT_LIST_DIR}/SYS_TrimHIRC/main.c)  # Missing sample code
+# create_project(SYS_VoltageDetector ${CMAKE_CURRENT_LIST_DIR}/SYS_VoltageDetector/main.c)  # Missing sample code
 
 create_project(TIMER_CaptureCounter ${CMAKE_CURRENT_LIST_DIR}/TIMER_CaptureCounter/main.c)
 create_project(TIMER_Delay ${CMAKE_CURRENT_LIST_DIR}/TIMER_Delay/main.c)
@@ -109,7 +109,7 @@ create_project(TIMER_PeriodicINT ${CMAKE_CURRENT_LIST_DIR}/TIMER_PeriodicINT/mai
 create_project(TIMER_TimeoutWakeup ${CMAKE_CURRENT_LIST_DIR}/TIMER_TimeoutWakeup/main.c)
 create_project(TIMER_ToggleOut ${CMAKE_CURRENT_LIST_DIR}/TIMER_ToggleOut/main.c)
 
-create_project(TS_TemperatureMeasure ${CMAKE_CURRENT_LIST_DIR}/TS_TemperatureMeasure/main.c)
+# create_project(TS_TemperatureMeasure ${CMAKE_CURRENT_LIST_DIR}/TS_TemperatureMeasure/main.c)  # Missing sample code
 
 create_project(UART_AutoBaudRate ${CMAKE_CURRENT_LIST_DIR}/UART_AutoBaudRate/main.c)
 create_project(UART_AutoFlow ${CMAKE_CURRENT_LIST_DIR}/UART_AutoFlow/main.c)

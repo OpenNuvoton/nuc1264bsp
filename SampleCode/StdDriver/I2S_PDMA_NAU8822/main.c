@@ -125,13 +125,13 @@ void SYS_Init(void)
     GPIO_SetMode(PF, BIT2|BIT3, GPIO_MODE_INPUT);
 
     /* Enable HIRC and HXT clock */
-    CLK_EnableXtalRC(CLK_PWRCTL_HIRCEN_Msk | CLK_PWRCTL_HXTEN_Msk);
+    CLK_EnableXtalRC(CLK_PWRCTL_HIRCEN_Msk);
 
     /* Wait for HIRC and HXT clock ready */
-    CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk | CLK_STATUS_HXTSTB_Msk);
+    CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -262,7 +262,7 @@ int32_t main(void)
 #endif
 
     /* Select SPI0 module clock source as HXT */
-    CLK_SetModuleClock(SPI0_MODULE, CLK_CLKSEL2_SPI0SEL_HXT, 0);
+    CLK_SetModuleClock(SPI0_MODULE, CLK_CLKSEL2_SPI0SEL_HIRC_DIV2, 0);
 
     /* Initialize NAU8822 codec */
     NAU8822_Setup();

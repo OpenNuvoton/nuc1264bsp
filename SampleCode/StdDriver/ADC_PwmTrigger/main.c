@@ -34,7 +34,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -46,7 +46,7 @@ void SYS_Init(void)
     CLK_EnableModuleClock(ADC_MODULE);
 
     /* Select ADC module clock source as HIRC/2 and ADC module clock divider as 7 */
-    CLK_SetModuleClock(ADC_MODULE, CLK_CLKSEL1_ADCSEL_HIRC_DIV2, CLK_CLKDIV0_ADC(7));
+    CLK_SetModuleClock(ADC_MODULE, CLK_CLKSEL1_ADCSEL_HIRC, CLK_CLKDIV0_ADC(7));
 
     /* Enable BPWM0 module clock */
     CLK_EnableModuleClock(BPWM0_MODULE);

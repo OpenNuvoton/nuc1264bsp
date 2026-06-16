@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>DEBUG_ENABLE_SEMIHOST=1</Define>
               <Undefine></Undefine>
-              <IncludePath>..\..\..\Library\Device\Nuvoton\NUC1263\Include;..\..\..\Library\StdDriver\inc;..\..\..\Library\CMSIS\Include</IncludePath>
+              <IncludePath>..\..\..\Library\Device\Nuvoton\nuc1264\Include;..\..\..\Library\StdDriver\inc;..\..\..\Library\CMSIS\Core\Include</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -371,10 +371,10 @@
             <TextAddressRange>0x00000000</TextAddressRange>
             <DataAddressRange>0x20000000</DataAddressRange>
             <pXoBase></pXoBase>
-            <ScatterFile></ScatterFile>
+            <ScatterFile>..\..\..\Library\Device\Nuvoton\nuc1264\Config\nuc1264_ac6.sct</ScatterFile>
             <IncludeLibs></IncludeLibs>
             <IncludeLibsPath></IncludeLibsPath>
-            <Misc>--map --first='startup_NUC1263.o(RESET)' --datacompressor=off --info=inline --entry Reset_Handler</Misc>
+            <Misc>--map --datacompressor=off --info=inline --entry Reset_Handler</Misc>
             <LinkerInputFile></LinkerInputFile>
             <DisabledWarnings></DisabledWarnings>
           </LDads>
@@ -385,14 +385,14 @@
           <GroupName>CMSIS</GroupName>
           <Files>
             <File>
-              <FileName>startup_NUC1263.S</FileName>
-              <FileType>2</FileType>
-              <FilePath>..\..\..\Library\Device\Nuvoton\NUC1263\Source\ARM\startup_NUC1263.S</FilePath>
+              <FileName>startup_nuc1264.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\..\Library\Device\Nuvoton\nuc1264\Source\startup_nuc1264.c</FilePath>
             </File>
             <File>
-              <FileName>system_NUC1263.c</FileName>
+              <FileName>system_nuc1264.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\Library\Device\Nuvoton\NUC1263\Source\system_NUC1263.c</FilePath>
+              <FilePath>..\..\..\Library\Device\Nuvoton\nuc1264\Source\system_nuc1264.c</FilePath>
             </File>
           </Files>
         </Group>

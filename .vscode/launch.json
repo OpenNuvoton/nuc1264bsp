@@ -3,28 +3,35 @@
     "configurations": [
         {
             "name": "CMSIS_DAP@pyOCD (launch)",
-            "type": "cortex-debug",
-            "request": "launch",
-            "cwd": "${workspaceFolder}",
-            "executable": "${command:embedded-debug.getApplicationFile}",
-            "servertype": "openocd",
-            "serverpath": "${command:openocd-helper.getOpenOcdPath}",
-            "svdFile": "${command:openocd-helper.getSvdPath}",
-            "configFiles": [
-                "interface/cmsis-dap.cfg",
-                "${command:openocd-helper.getOpenOcdConfigPath}"
+            "type": "gdbtarget",
+            "request": "attach",
+            "cwd": "${workspaceFolder}/",
+            "program": "${command:embedded-debug.getApplicationFile}",
+            "gdb": "arm-none-eabi-gdb",
+            "preLaunchTask": "LaunchpyOCDServer",
+            "initCommands": [
+                "monitor reset halt",
+                "set breakpoint pending on",
+                "tbreak main"
             ],
-            "runToEntryPoint": "main",
-            "overrideLaunchCommands": [
-                "monitor reset halt"
-            ]
+            "customResetCommands": [
+                "monitor reset halt",
+                "tbreak main"
+            ],
+            "target": {
+                "port": "3333"
+            },
+            "cmsis": {
+                "cbuildRunFile": "${command:cmsis-csolution.getCbuildRunFile}",
+                "updateConfiguration": "auto"
+            }
         },
         {
             "name": "CMSIS_DAP@pyOCD (attach)",
             "type": "gdbtarget",
             "request": "attach",
-            "cwd": "${workspaceFolder}/SampleCode\\Hard_Fault_Sample\\VSCode",
-            "program": "out/Hard_Fault_Sample/GNUC/debug/Hard_Fault_Sample.elf",
+            "cwd": "${workspaceFolder}/SampleCode\\RegBased\\TIMER_PeriodicINT\\VSCode",
+            "program": "out/TIMER_PeriodicINT/ARMCLANG/debug/TIMER_PeriodicINT.axf",
             "gdb": "arm-none-eabi-gdb",
             "initCommands": [
                 ""

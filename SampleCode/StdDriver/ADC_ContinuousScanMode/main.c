@@ -34,7 +34,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -46,7 +46,7 @@ void SYS_Init(void)
     CLK_EnableModuleClock(ADC_MODULE);
 
     /* Select ADC module clock source as HIRC/2 and ADC module clock divider as 7 */
-    CLK_SetModuleClock(ADC_MODULE, CLK_CLKSEL1_ADCSEL_HIRC_DIV2, CLK_CLKDIV0_ADC(7));
+    CLK_SetModuleClock(ADC_MODULE, CLK_CLKSEL1_ADCSEL_HIRC, CLK_CLKDIV0_ADC(7));
 
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init I/O Multi-function                                                                                 */
@@ -92,12 +92,8 @@ void UART0_Init()
 static __INLINE uint32_t ADC_GetConversionRate()
 {
     uint32_t u32AdcClkSrcSel;
-    uint32_t u32ClkTbl[4] = {__HXT, 0, 0, __HIRC>>1};
+    uint32_t u32ClkTbl[4] = {0, 0, SystemCoreClock, __HIRC};
 
-    /* Set the PLL clock frequency */
-    u32ClkTbl[1] = PllClock;
-    /* Set the system core clock frequency */
-    u32ClkTbl[2] = SystemCoreClock;
     /* Get the clock source setting */
     u32AdcClkSrcSel = ((CLK->CLKSEL1 & CLK_CLKSEL1_ADCSEL_Msk) >> CLK_CLKSEL1_ADCSEL_Pos);
     /* Return the ADC conversion rate */

@@ -19,10 +19,15 @@
 /*---------------------------------------------------------------------------------------------------------*/
 int32_t main(void);
 int32_t SYS_Init(void);
-void ProcessHardFault(void);
+uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp);
 void SH_Return(void);
 
-void ProcessHardFault(void){}
+__attribute__((used)) uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
+{
+    (void)msp;
+    (void)psp;
+    return lr;
+}
 void SH_Return(void){}
 
 /* Add implementations to fix linker warnings from the newlib-nano C library in VSCode-GCC14.3.1 */

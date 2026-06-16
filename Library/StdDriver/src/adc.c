@@ -50,29 +50,6 @@ void ADC_Open(ADC_T *adc,
 
     (adc)->ADCHER = ((adc)->ADCHER & ~ADC_ADCHER_CHEN_Msk) | (u32ChMask);
 
-    if ((adc)->ADCHER & BIT29)
-    {
-        /* Enable VBG gain buffer */
-        SYS->IVSCTL |= SYS_IVSCTL_VBGUGEN_Msk;
-    }
-
-    if ((adc)->ADCHER & BIT30)
-    {
-        uint32_t u32RegLockState = SYS_IsRegLocked();
-        if (u32RegLockState)
-        {
-            SYS_UnlockReg();
-        }
-        /* Enable HSA Resistor */
-        //outpw(SYS_BASE + 0x150, inpw(SYS_BASE + 0x150) | BIT30);
-        SYS->SPDHCTL &= (~SYS_SPDHCTL_HSADIS_Msk);
-
-        if (u32RegLockState)
-        {
-            SYS_LockReg();
-        }
-    }
-
     return;
 }
 
@@ -83,24 +60,13 @@ void ADC_Open(ADC_T *adc,
   */
 void ADC_Close(ADC_T *adc)
 {
-    uint32_t u32RegLockState = SYS_IsRegLocked();
+
     (void) adc;
     SYS->IPRST1 |= SYS_IPRST1_ADCRST_Msk;
     SYS->IPRST1 &= ~SYS_IPRST1_ADCRST_Msk;
-    /* Disable VBG gain buffer and disable temperature sensor */
-    SYS->IVSCTL &= ~(SYS_IVSCTL_VBGUGEN_Msk);
+    /* Disable temperature sensor */
+    SYS->IVSCTL &= ~(SYS_IVSCTL_VTEMPEN_Msk);
 
-    if (u32RegLockState)
-    {
-        SYS_UnlockReg();
-    }
-    /* Disable HSA Resistor */
-    outpw(SYS_BASE + 0x150, inpw(SYS_BASE + 0x150) & ~BIT30);
-
-    if (u32RegLockState)
-    {
-        SYS_LockReg();
-    }
     return;
 }
 

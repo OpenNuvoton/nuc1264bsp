@@ -35,7 +35,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -58,37 +58,35 @@ void SYS_Init(void)
 
     /* Set multi-function pins for BPWM0 */
     SYS->GPA_MFPL &= ~(SYS_GPA_MFPL_PA0MFP_Msk | SYS_GPA_MFPL_PA1MFP_Msk |
-                       SYS_GPA_MFPL_PA2MFP_Msk | SYS_GPA_MFPL_PA3MFP_Msk |
-                       SYS_GPA_MFPL_PA5MFP_Msk);
-    SYS->GPA_MFPL |= (SYS_GPA_MFPL_PA0MFP_BPWM0_CH0 | SYS_GPA_MFPL_PA1MFP_BPWM0_CH1 |
-                      SYS_GPA_MFPL_PA2MFP_BPWM0_CH2 | SYS_GPA_MFPL_PA3MFP_BPWM0_CH3 |
-                      SYS_GPA_MFPL_PA5MFP_BPWM0_CH5);
-    SYS->GPF_MFPL &= ~(SYS_GPF_MFPL_PF5MFP_Msk);
-    SYS->GPF_MFPL |= (SYS_GPF_MFPL_PF5MFP_BPWM0_CH4);
+                       SYS_GPA_MFPL_PA2MFP_Msk | SYS_GPA_MFPL_PA3MFP_Msk);
+    SYS->GPA_MFPL |= ((12UL << SYS_GPA_MFPL_PA0MFP_Pos) | (12UL << SYS_GPA_MFPL_PA1MFP_Pos) |
+                      (12UL << SYS_GPA_MFPL_PA2MFP_Pos) | (12UL << SYS_GPA_MFPL_PA3MFP_Pos));
+    SYS->GPF_MFPL &= ~(SYS_GPF_MFPL_PF5MFP_Msk | SYS_GPF_MFPL_PF4MFP_Msk);
+    SYS->GPF_MFPL |= ((8UL << SYS_GPF_MFPL_PF5MFP_Pos) | (8UL << SYS_GPF_MFPL_PF4MFP_Pos));
 
 	/* Set multi-function pins for BPWM1 */
-    SYS->GPF_MFPL &= ~(SYS_GPF_MFPL_PF3MFP_Msk | SYS_GPF_MFPL_PF2MFP_Msk);
-    SYS->GPF_MFPL |= (SYS_GPF_MFPL_PF3MFP_BPWM1_CH0 | SYS_GPF_MFPL_PF2MFP_BPWM1_CH1);
-    SYS->GPA_MFPL &= ~(SYS_GPA_MFPL_PA7MFP_Msk | SYS_GPA_MFPL_PA6MFP_Msk);
-    SYS->GPA_MFPL |= (SYS_GPA_MFPL_PA7MFP_BPWM1_CH2 | SYS_GPA_MFPL_PA6MFP_BPWM1_CH3);
-    SYS->GPB_MFPL &= ~(SYS_GPB_MFPL_PB7MFP_Msk | SYS_GPB_MFPL_PB6MFP_Msk);
-    SYS->GPB_MFPL |= (SYS_GPB_MFPL_PB7MFP_BPWM1_CH4 | SYS_GPB_MFPL_PB6MFP_BPWM1_CH5);
+    SYS->GPF_MFPL &= ~(SYS_GPF_MFPL_PF0MFP_Msk | SYS_GPF_MFPL_PF1MFP_Msk);
+    SYS->GPF_MFPL |= ((12UL << SYS_GPF_MFPL_PF0MFP_Pos) | (12UL << SYS_GPF_MFPL_PF1MFP_Pos));
+    SYS->GPD_MFPL &= ~(SYS_GPD_MFPL_PD2MFP_Msk | SYS_GPD_MFPL_PD3MFP_Msk);
+    SYS->GPD_MFPL |= ((12UL << SYS_GPD_MFPL_PD2MFP_Pos) | (12UL << SYS_GPD_MFPL_PD3MFP_Pos));
+    SYS->GPB_MFPL &= ~(SYS_GPB_MFPL_PB1MFP_Msk | SYS_GPB_MFPL_PB0MFP_Msk);
+    SYS->GPB_MFPL |= ((14UL << SYS_GPB_MFPL_PB1MFP_Pos) | (14UL << SYS_GPB_MFPL_PB0MFP_Pos));
 
 	/* Set multi-function pins for BPWM2 */
     SYS->GPB_MFPL &= ~(SYS_GPB_MFPL_PB5MFP_Msk | SYS_GPB_MFPL_PB4MFP_Msk |
                        SYS_GPB_MFPL_PB3MFP_Msk | SYS_GPB_MFPL_PB2MFP_Msk |
                        SYS_GPB_MFPL_PB1MFP_Msk | SYS_GPB_MFPL_PB0MFP_Msk);
-    SYS->GPB_MFPL |= (SYS_GPB_MFPL_PB5MFP_BPWM2_CH0 | SYS_GPB_MFPL_PB4MFP_BPWM2_CH1 |
-                      SYS_GPB_MFPL_PB3MFP_BPWM2_CH2 | SYS_GPB_MFPL_PB2MFP_BPWM2_CH3 |
-                      SYS_GPB_MFPL_PB1MFP_BPWM2_CH4 | SYS_GPB_MFPL_PB0MFP_BPWM2_CH5);
+    SYS->GPB_MFPL |= ((11UL << SYS_GPB_MFPL_PB5MFP_Pos) | (11UL << SYS_GPB_MFPL_PB4MFP_Pos) |
+                      (11UL << SYS_GPB_MFPL_PB3MFP_Pos) | (11UL << SYS_GPB_MFPL_PB2MFP_Pos) |
+                      (11UL << SYS_GPB_MFPL_PB1MFP_Pos) | (11UL << SYS_GPB_MFPL_PB0MFP_Pos));
 
 	/* Set multi-function pins for BPWM3 */
     SYS->GPB_MFPH &= ~(SYS_GPB_MFPH_PB15MFP_Msk | SYS_GPB_MFPH_PB14MFP_Msk);
-    SYS->GPB_MFPH |= (SYS_GPB_MFPH_PB15MFP_BPWM3_CH0 | SYS_GPB_MFPH_PB14MFP_BPWM3_CH1);
+    SYS->GPB_MFPH |= ((11UL << SYS_GPB_MFPH_PB15MFP_Pos) | (11UL << SYS_GPB_MFPH_PB14MFP_Pos));
     SYS->GPC_MFPL &= ~(SYS_GPC_MFPL_PC3MFP_Msk | SYS_GPC_MFPL_PC2MFP_Msk |
                        SYS_GPC_MFPL_PC1MFP_Msk | SYS_GPC_MFPL_PC0MFP_Msk);
-    SYS->GPC_MFPL |= (SYS_GPC_MFPL_PC3MFP_BPWM3_CH2 | SYS_GPC_MFPL_PC2MFP_BPWM3_CH3 |
-                      SYS_GPC_MFPL_PC1MFP_BPWM3_CH4 | SYS_GPC_MFPL_PC0MFP_BPWM3_CH5);
+    SYS->GPC_MFPL |= ((12UL << SYS_GPC_MFPL_PC3MFP_Pos) | (12UL << SYS_GPC_MFPL_PC2MFP_Pos) |
+                      (12UL << SYS_GPC_MFPL_PC1MFP_Pos) | (12UL << SYS_GPC_MFPL_PC0MFP_Pos));
 
 }
 
@@ -128,7 +126,7 @@ int32_t main(void)
     /* Init UART to 115200-8n1 for print message */
     UART0_Init();
 
-    printf("\n\nCPU @ %dHz(PLL@ %dHz)\n", SystemCoreClock, PllClock);
+    printf("\n\nCPU @ %dHz\n", SystemCoreClock);
     printf("+------------------------------------------------------------------------+\n");
     printf("|                          BPWM Driver Sample Code                       |\n");
     printf("|                                                                        |\n");

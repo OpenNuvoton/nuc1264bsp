@@ -40,9 +40,6 @@
   */
 void I3CS_Open(I3CS_T *i3cs, uint8_t u8StaticAddr, uint32_t u32ModeSel)
 {
-    /* Enable chip's I3CS function */
-    SYS->SPDHCTL &= ~SYS_SPDHCTL_SPDHEN_Msk;
-
     if(u8StaticAddr == 0)
     {
         i3cs->DEVADDR &= ~I3CS_DEVADDR_SAVALID_Msk;

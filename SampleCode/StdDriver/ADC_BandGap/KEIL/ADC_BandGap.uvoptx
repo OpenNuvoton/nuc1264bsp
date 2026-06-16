@@ -10,7 +10,7 @@
     <aExt>*.s*; *.src; *.a*</aExt>
     <oExt>*.obj</oExt>
     <lExt>*.lib</lExt>
-    <tExt>*.txt; *.h; *.inc</tExt>
+    <tExt>*.txt; *.h; *.inc; *.md</tExt>
     <pExt>*.plm</pExt>
     <CppX>*.cpp</CppX>
     <nMigrate>0</nMigrate>
@@ -103,7 +103,7 @@
         <bEvRecOn>1</bEvRecOn>
         <bSchkAxf>0</bSchkAxf>
         <bTchkAxf>0</bTchkAxf>
-        <nTsel>20</nTsel>
+        <nTsel>19</nTsel>
         <sDll></sDll>
         <sDllPa></sDllPa>
         <sDlgDll></sDlgDll>
@@ -151,7 +151,7 @@
           <SizeOfObject>0</SizeOfObject>
           <BreakByAccess>0</BreakByAccess>
           <BreakIfRCount>1</BreakIfRCount>
-          <Filename>..\..\..\..\Library\StdDriver\src\adc.c</Filename>
+          <Filename>&lt;2&gt;..\..\..\..\Library\StdDriver\src\adc.c</Filename>
           <ExecCommand></ExecCommand>
           <Expression>\\ADC_BandGap\../../../../Library/StdDriver/src/adc.c\53</Expression>
         </Bp>
@@ -167,7 +167,7 @@
           <SizeOfObject>0</SizeOfObject>
           <BreakByAccess>0</BreakByAccess>
           <BreakIfRCount>1</BreakIfRCount>
-          <Filename>..\main.c</Filename>
+          <Filename>&lt;2&gt;..\main.c</Filename>
           <ExecCommand></ExecCommand>
           <Expression>\\ADC_BandGap\../main.c\140</Expression>
         </Bp>
@@ -183,7 +183,7 @@
           <SizeOfObject>0</SizeOfObject>
           <BreakByAccess>0</BreakByAccess>
           <BreakIfRCount>1</BreakIfRCount>
-          <Filename>..\main.c</Filename>
+          <Filename>&lt;2&gt;..\main.c</Filename>
           <ExecCommand></ExecCommand>
           <Expression>\\ADC_BandGap\../main.c\117</Expression>
         </Bp>
@@ -199,7 +199,7 @@
           <SizeOfObject>0</SizeOfObject>
           <BreakByAccess>0</BreakByAccess>
           <BreakIfRCount>1</BreakIfRCount>
-          <Filename>..\main.c</Filename>
+          <Filename>&lt;2&gt;..\main.c</Filename>
           <ExecCommand></ExecCommand>
           <Expression>\\ADC_BandGap\../main.c\128</Expression>
         </Bp>
@@ -286,20 +286,20 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\Library\Device\Nuvoton\NUC1263\Source\system_NUC1263.c</PathWithFileName>
-      <FilenameWithoutPath>system_NUC1263.c</FilenameWithoutPath>
+      <PathWithFileName>..\..\..\..\Library\Device\Nuvoton\nuc1264\Source\system_nuc1264.c</PathWithFileName>
+      <FilenameWithoutPath>system_nuc1264.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
     <File>
       <GroupNumber>1</GroupNumber>
       <FileNumber>2</FileNumber>
-      <FileType>2</FileType>
+      <FileType>1</FileType>
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\Library\Device\Nuvoton\NUC1263\Source\ARM\startup_NUC1263.S</PathWithFileName>
-      <FilenameWithoutPath>startup_NUC1263.S</FilenameWithoutPath>
+      <PathWithFileName>..\..\..\..\Library\Device\Nuvoton\nuc1264\Source\startup_nuc1264.c</PathWithFileName>
+      <FilenameWithoutPath>startup_nuc1264.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>

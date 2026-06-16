@@ -56,11 +56,11 @@ void GPCDF_IRQHandler(void)
 {
     uint32_t u32PCINTSRC, u32PDINTSRC, u32PFINTSRC;
 
-    /* To check if PC.4 interrupt occurred */
+    /* To check if PA.2 interrupt occurred */
     if(PC->INTSRC & BIT4)
     {
         PC->INTSRC = BIT4;
-        printf("PC.4 INT occurred.\n");
+        printf("PA.2 INT occurred.\n");
     }
     else
     {
@@ -94,21 +94,9 @@ void SYS_Init(void)
 
     /* Select HCLK clock source as HIRC first */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-
-    /* Disable PLL clock before setting PLL frequency */
-    CLK->PLLCTL |= CLK_PLLCTL_PD_Msk;
-
-    /* Set PLL clock as 144MHz from HIRC/2 */
-    CLK->PLLCTL = CLK_PLLCTL_144MHz_HIRC_DIV2;
-
-    /* Wait for PLL clock ready */
-    u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_PLLSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
-
-    /* Select HCLK clock source as PLL/2 and HCLK source divider as 1 */
+    /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_PLL_DIV2;
+    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Update System Core Clock */
     SystemCoreClockUpdate();
@@ -162,13 +150,13 @@ int main(void)
 
     printf("\n\nCPU @ %d Hz\n", SystemCoreClock);
     printf("+------------------------------------------------+\n");
-    printf("|    GPIO PB.3 and PC.4 Interrupt Sample Code    |\n");
+    printf("|    GPIO PB.3 and PA.2 Interrupt Sample Code    |\n");
     printf("+------------------------------------------------+\n\n");
 
     /*-----------------------------------------------------------------------------------------------------*/
     /* GPIO Interrupt Function Test                                                                        */
     /*-----------------------------------------------------------------------------------------------------*/
-    printf("PB.3 and PC.4 are used to test interrupt ......\n");
+    printf("PB.3 and PA.2 are used to test interrupt ......\n");
 
     /* Configure PB.3 as Input mode and enable interrupt by rising edge trigger */
     PB->MODE = (PB->MODE & (~GPIO_MODE_MODE3_Msk)) | (GPIO_MODE_INPUT << GPIO_MODE_MODE3_Pos);
@@ -176,7 +164,7 @@ int main(void)
     PB->INTEN |= GPIO_INTEN_RHIEN3_Msk;
     NVIC_EnableIRQ(GPAB_IRQn);
 
-    /*  Configure PC.4 as Quasi-bidirection mode and enable interrupt by falling edge trigger */
+    /*  Configure PA.2 as Quasi-bidirection mode and enable interrupt by falling edge trigger */
     PC->MODE = (PC->MODE & (~GPIO_MODE_MODE4_Msk)) | (GPIO_MODE_QUASI << GPIO_MODE_MODE4_Pos);
     PC->INTTYPE |= (GPIO_INTTYPE_EDGE << GPIO_INTTYPE_TYPE4_Pos);
     PC->INTEN |= GPIO_INTEN_FLIEN4_Msk;

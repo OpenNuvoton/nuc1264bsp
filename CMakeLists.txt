@@ -176,7 +176,6 @@ function(create_project_no_startup PRJ)
             --lto
             --scatter ${BSP_DIR}/Library/Device/Nuvoton/nuc1264/Config/nuc1264_ac6.sct
             --entry Reset_Handler
-            --strict
             --map
             --datacompressor=off
             --info=inline
@@ -275,6 +274,7 @@ add_subdirectory(${BSP_DIR}/Library/LlsiYcableLib)
 
 # Build sample code
 add_subdirectory(${BSP_DIR}/SampleCode/StdDriver)
+add_subdirectory(${BSP_DIR}/SampleCode/RegBased)
 add_subdirectory(${BSP_DIR}/SampleCode/ISP)
 create_project(Hard_Fault_Sample ${BSP_DIR}/SampleCode/Hard_Fault_Sample/main.c)
 create_project(Template ${BSP_DIR}/SampleCode/Template/main.c)

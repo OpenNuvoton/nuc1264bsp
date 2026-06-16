@@ -108,7 +108,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -126,18 +126,6 @@ void SYS_Init(void)
     /*---------------------------------------------------------------------------------------------------------*/
     /* Initialization for sample code                                                                          */
     /*---------------------------------------------------------------------------------------------------------*/
-    /* Enable GPIO Port F module clock */
-    CLK->AHBCLK |= CLK_AHBCLK_GPIOFCKEN_Msk;
-
-    /* Set XT1_OUT(PF.2) and XT1_IN(PF.3) as input mode to use HXT */
-    PF->MODE &= ~(GPIO_MODE_MODE2_Msk | GPIO_MODE_MODE3_Msk);
-
-    /* Enable HXT clock */
-    CLK_EnableXtalRC(CLK_PWRCTL_HXTEN_Msk);
-
-    /* Wait for HXT clock ready */
-    CLK_WaitClockReady(CLK_STATUS_HXTSTB_Msk);
-
     /* Enable peripheral clock */
     CLK_EnableModuleClock(TMR0_MODULE);
     CLK_EnableModuleClock(TMR1_MODULE);
@@ -145,10 +133,10 @@ void SYS_Init(void)
     CLK_EnableModuleClock(TMR3_MODULE);
 
     /* Peripheral clock source */
-    CLK_SetModuleClock(TMR0_MODULE, CLK_CLKSEL1_TMR0SEL_HXT, 0);
+    CLK_SetModuleClock(TMR0_MODULE, CLK_CLKSEL1_TMR0SEL_HIRC_DIV2, 0);
     CLK_SetModuleClock(TMR1_MODULE, CLK_CLKSEL1_TMR1SEL_PCLK0, 0);
     CLK_SetModuleClock(TMR2_MODULE, CLK_CLKSEL1_TMR2SEL_HIRC_DIV2, 0);
-    CLK_SetModuleClock(TMR3_MODULE, CLK_CLKSEL1_TMR3SEL_HXT, 0);
+    CLK_SetModuleClock(TMR3_MODULE, CLK_CLKSEL1_TMR3SEL_PCLK1, 0);
 }
 
 void UART0_Init(void)
@@ -188,12 +176,12 @@ int main(void)
     printf("+--------------------------------------------+\n\n");
 
     printf("# Timer0 Settings:\n");
-    printf("    - Clock source is HXT       \n");
+    printf("    - Clock source is HIRC/2    \n");
     printf("    - Time-out frequency is 1 Hz\n");
     printf("    - Periodic mode             \n");
     printf("    - Interrupt enable          \n");
     printf("# Timer1 Settings:\n");
-    printf("    - Clock source is HCLK      \n");
+    printf("    - Clock source is PCLK0     \n");
     printf("    - Time-out frequency is 2 Hz\n");
     printf("    - Periodic mode             \n");
     printf("    - Interrupt enable          \n");
@@ -203,7 +191,7 @@ int main(void)
     printf("    - Periodic mode             \n");
     printf("    - Interrupt enable          \n");
     printf("# Timer3 Settings:\n");
-    printf("    - Clock source is HXT       \n");
+    printf("    - Clock source is PCLK1     \n");
     printf("    - Time-out frequency is 8 Hz\n");
     printf("    - Periodic mode             \n");
     printf("    - Interrupt enable          \n");

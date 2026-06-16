@@ -18,7 +18,12 @@
 uint32_t u32Pclk0;
 uint32_t u32Pclk1;
 
-void ProcessHardFault(void) {}
+__attribute__((used)) uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
+{
+    (void)msp;
+    (void)psp;
+    return lr;
+}
 void SH_Return(void) {}
 
 /* Add implementations to fix linker warnings from the newlib-nano C library in VSCode-GCC14.3.1 */
@@ -43,26 +48,14 @@ int32_t SYS_Init(void)
         if (--u32TimeOutCnt == 0)
             return -1;
 
-    /* Disable PLL clock before setting PLL frequency */
-    CLK->PLLCTL |= CLK_PLLCTL_PD_Msk;
-
-    /* Set PLL clock as 144MHz from HIRC/2 */
-    CLK->PLLCTL = CLK_PLLCTL_144MHz_HIRC_DIV2;
-
-    /* Wait for PLL clock ready */
-    u32TimeOutCnt = SystemCoreClock; /* 1 second time-out */
-    while (!(CLK->STATUS & CLK_STATUS_PLLSTB_Msk))
-        if (--u32TimeOutCnt == 0)
-            return -1;
-
-    /* Select HCLK clock source as PLL/2 and HCLK source divider as 1 */
+    /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_PLL_DIV2;
+    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Update System Core Clock */
-    PllClock = 144000000;
-    SystemCoreClock = 144000000 / 2;
-    CyclesPerUs = SystemCoreClock / 1000000; /* For CLK_SysTickDelay() */
+    SystemCoreClockUpdate();
+    u32Pclk0 = CLK_GetPCLK0Freq();
+    u32Pclk1 = CLK_GetPCLK1Freq();
 
     /* Enable I2C1 peripheral clock */
     CLK->APBCLK0 |= CLK_APBCLK0_I2C1CKEN_Msk;
@@ -70,12 +63,12 @@ int32_t SYS_Init(void)
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init I/O Multi-function                                                                                 */
     /*---------------------------------------------------------------------------------------------------------*/
-    /* Set PC multi-function pins for I2C1 SDA and SCL */
-    SET_I2C1_SDA_PC4();
-    SET_I2C1_SCL_PC5();
-    
-    /* I2C clock pin enable schmitt trigger */
-    PC->SMTEN |= GPIO_SMTEN_SMTEN4_Msk | GPIO_SMTEN_SMTEN5_Msk;
+    /* Set PA multi-function pins for I2C1 SDA and SCL */
+    SYS->GPA_MFPL = (SYS->GPA_MFPL & ~SYS_GPA_MFPL_PA2MFP_Msk) | (9UL << SYS_GPA_MFPL_PA2MFP_Pos);
+    SYS->GPA_MFPL = (SYS->GPA_MFPL & ~SYS_GPA_MFPL_PA3MFP_Msk) | (9UL << SYS_GPA_MFPL_PA3MFP_Pos);
+
+    /* I2C pins enable schmitt trigger */
+    PA->SMTEN |= GPIO_SMTEN_SMTEN2_Msk | GPIO_SMTEN_SMTEN3_Msk;
 
     return 0;
 }
@@ -161,3 +154,4 @@ _APROM:
     while (1)
         ;
 }
+

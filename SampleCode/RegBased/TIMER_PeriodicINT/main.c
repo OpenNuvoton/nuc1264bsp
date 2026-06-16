@@ -112,21 +112,9 @@ void SYS_Init(void)
 
     /* Select HCLK clock source as HIRC first */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-
-    /* Disable PLL clock before setting PLL frequency */
-    CLK->PLLCTL |= CLK_PLLCTL_PD_Msk;
-
-    /* Set PLL clock as 144MHz from HIRC/2 */
-    CLK->PLLCTL = CLK_PLLCTL_144MHz_HIRC_DIV2;
-
-    /* Wait for PLL clock ready */
-    u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_PLLSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
-
-    /* Select HCLK clock source as PLL/2 and HCLK source divider as 1 */
+    /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_PLL_DIV2;
+    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Update System Core Clock */
     SystemCoreClockUpdate();
@@ -148,26 +136,12 @@ void SYS_Init(void)
     /*---------------------------------------------------------------------------------------------------------*/
     /* Initialization for sample code                                                                          */
     /*---------------------------------------------------------------------------------------------------------*/
-    /* Enable GPIO Port F module clock */
-    CLK->AHBCLK |= CLK_AHBCLK_GPIOFCKEN_Msk;
-
-    /* Set XT1_OUT(PF.2) and XT1_IN(PF.3) as input mode to use HXT */
-    PF->MODE &= ~(GPIO_MODE_MODE2_Msk | GPIO_MODE_MODE3_Msk);
-
-    /* Enable HXT clock */
-    CLK->PWRCTL |= CLK_PWRCTL_HXTEN_Msk;
-
-    /* Wait for HXT clock ready */
-    u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_HXTSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
-
     /* Enable peripheral clock */
     CLK->APBCLK0 |= (CLK_APBCLK0_TMR0CKEN_Msk | CLK_APBCLK0_TMR1CKEN_Msk | CLK_APBCLK0_TMR2CKEN_Msk | CLK_APBCLK0_TMR3CKEN_Msk);
 
     /* Peripheral clock source */
     CLK->CLKSEL1 = (CLK->CLKSEL1 & (~(CLK_CLKSEL1_TMR0SEL_Msk | CLK_CLKSEL1_TMR1SEL_Msk | CLK_CLKSEL1_TMR2SEL_Msk | CLK_CLKSEL1_TMR3SEL_Msk))) |
-                   (CLK_CLKSEL1_TMR0SEL_HXT | CLK_CLKSEL1_TMR1SEL_PCLK0 | CLK_CLKSEL1_TMR2SEL_HIRC_DIV2 | CLK_CLKSEL1_TMR3SEL_HXT);
+                   (CLK_CLKSEL1_TMR0SEL_HIRC_DIV2 | CLK_CLKSEL1_TMR1SEL_PCLK0 | CLK_CLKSEL1_TMR2SEL_HIRC_DIV2 | CLK_CLKSEL1_TMR3SEL_PCLK1);
 
 }
 
@@ -210,7 +184,7 @@ int main(void)
     printf("+--------------------------------------------+\n\n");
 
     printf("# Timer0 Settings:\n");
-    printf("    - Clock source is HXT       \n");
+    printf("    - Clock source is HIRC/2    \n");
     printf("    - Time-out frequency is 1 Hz\n");
     printf("    - Periodic mode             \n");
     printf("    - Interrupt enable          \n");
@@ -225,14 +199,14 @@ int main(void)
     printf("    - Periodic mode             \n");
     printf("    - Interrupt enable          \n");
     printf("# Timer3 Settings:\n");
-    printf("    - Clock source is HXT       \n");
+    printf("    - Clock source is PCLK1     \n");
     printf("    - Time-out frequency is 8 Hz\n");
     printf("    - Periodic mode             \n");
     printf("    - Interrupt enable          \n");
     printf("# Check Timer0 ~ Timer3 interrupt counts are reasonable or not.\n\n");
 
     /* Open Timer0 in periodic mode, enable interrupt and 1 interrupt tick per second */
-    TIMER0->CMP = __HXT;
+    TIMER0->CMP = __HIRC;
     TIMER0->CTL = TIMER_CTL_INTEN_Msk | TIMER_PERIODIC_MODE;
     TIMER_SET_PRESCALE_VALUE(TIMER0, 0);
 
@@ -247,7 +221,7 @@ int main(void)
     TIMER_SET_PRESCALE_VALUE(TIMER2, 0);
 
     /* Open Timer3 in periodic mode, enable interrupt and 8 interrupt ticks per second */
-    TIMER3->CMP = ((__HXT / 1) / 8);
+    TIMER3->CMP = ((__HIRC / 1) / 8);
     TIMER3->CTL = TIMER_CTL_INTEN_Msk | TIMER_PERIODIC_MODE;
     TIMER_SET_PRESCALE_VALUE(TIMER3, 0);
 

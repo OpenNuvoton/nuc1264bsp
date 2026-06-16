@@ -54,11 +54,11 @@ void GPCDF_IRQHandler(void)
 {
     uint32_t u32PCINTSRC, u32PDINTSRC, u32PFINTSRC;
 
-    /* To check if PC.4 interrupt occurred */
+    /* To check if PA.2 interrupt occurred */
     if(GPIO_GET_INT_FLAG(PC, BIT4))
     {
         GPIO_CLR_INT_FLAG(PC, BIT4);
-        printf("PC.4 INT occurred.\n");
+        printf("PA.2 INT occurred.\n");
     }
     else
     {
@@ -87,7 +87,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -135,20 +135,20 @@ int main(void)
 
     printf("\n\nCPU @ %d Hz\n", SystemCoreClock);
     printf("+------------------------------------------------+\n");
-    printf("|    GPIO PB.3 and PC.4 Interrupt Sample Code    |\n");
+    printf("|    GPIO PB.3 and PA.2 Interrupt Sample Code    |\n");
     printf("+------------------------------------------------+\n\n");
 
     /*-----------------------------------------------------------------------------------------------------*/
     /* GPIO Interrupt Function Test                                                                        */
     /*-----------------------------------------------------------------------------------------------------*/
-    printf("PB.3 and PC.4 are used to test interrupt ......\n");
+    printf("PB.3 and PA.2 are used to test interrupt ......\n");
 
     /* Configure PB.3 as Input mode and enable interrupt by rising edge trigger */
     GPIO_SetMode(PB, BIT3, GPIO_MODE_INPUT);
     GPIO_EnableInt(PB, 3, GPIO_INT_RISING);
     NVIC_EnableIRQ(GPAB_IRQn);
 
-    /*  Configure PC.4 as Quasi-bidirection mode and enable interrupt by falling edge trigger */
+    /*  Configure PA.2 as Quasi-bidirection mode and enable interrupt by falling edge trigger */
     GPIO_SetMode(PC, BIT4, GPIO_MODE_QUASI);
     GPIO_EnableInt(PC, 4, GPIO_INT_FALLING);
     NVIC_EnableIRQ(GPCDF_IRQn);

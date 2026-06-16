@@ -253,7 +253,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -281,32 +281,32 @@ void SYS_Init(void)
     SYS->GPB_MFPH = (SYS->GPB_MFPH & (~(UART0_RXD_PB12_Msk | UART0_TXD_PB13_Msk))) | UART0_RXD_PB12 | UART0_TXD_PB13;
 
     /* Setup SPI1 multi-function pins */
-    SET_SPI1_SS_PA8();
-    SET_SPI1_CLK_PA9();
-    SET_SPI1_MISO_PA10();
-    SET_SPI1_MOSI_PA11();
+    SET_SPI1_SS_PC0();
+    SET_SPI1_CLK_PC1();
+    SET_SPI1_MISO_PC3();
+    SET_SPI1_MOSI_PC2();
 
     /* Setup SPI_MUX multi-function pins */
-    SET_SPI_SS_MUX_PA3();
-    SET_SPI_CLK_MUX_PA2();
-    SET_SPI_MISO_MUX_PA1();
-    SET_SPI_MOSI_MUX_PA0();
+    SET_SPI0_SS_PA3();
+    SET_SPI0_CLK_PA2();
+    SET_SPI0_MISO_PA1();
+    SET_SPI0_MOSI_PA0();
 
 #if (SlewRateMode == 0)
     /* Enable SPI1 I/O basic slew rate */
-    GPIO_SetSlewCtl(PA, BIT8 | BIT9 | BIT10 | BIT11, GPIO_SLEWCTL_NORMAL);
+    GPIO_SetSlewCtl(PC, BIT0 | BIT1 | BIT2 | BIT3, GPIO_SLEWCTL_NORMAL);
 
     /* Enable SPI_MUX I/O basic slew rate */
     GPIO_SetSlewCtl(PA, BIT0 | BIT1 | BIT2 | BIT3, GPIO_SLEWCTL_NORMAL);
 #elif (SlewRateMode == 1)
     /* Enable SPI1 I/O higher slew rate */
-    GPIO_SetSlewCtl(PA, BIT8 | BIT9 | BIT10 | BIT11, GPIO_SLEWCTL_HIGH);
+    GPIO_SetSlewCtl(PC, BIT0 | BIT1 | BIT2 | BIT3, GPIO_SLEWCTL_HIGH);
 
     /* Enable SPI_MUX I/O higher slew rate */
     GPIO_SetSlewCtl(PA, BIT0 | BIT1 | BIT2 | BIT3, GPIO_SLEWCTL_HIGH);
 #elif (SlewRateMode == 2)
     /* Enable SPI1 I/O ultra higher slew rate */
-    GPIO_SetSlewCtl(PA, BIT8 | BIT9 | BIT10 | BIT11, GPIO_SLEWCTL_ULTRA_HIGH);
+    GPIO_SetSlewCtl(PC, BIT0 | BIT1 | BIT2 | BIT3, GPIO_SLEWCTL_ULTRA_HIGH);
 
     /* Enable SPI_MUX I/O ultra higher slew rate */
     GPIO_SetSlewCtl(PA, BIT0 | BIT1 | BIT2 | BIT3, GPIO_SLEWCTL_ULTRA_HIGH);

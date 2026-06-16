@@ -278,7 +278,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -307,8 +307,8 @@ void SYS_Init(void)
     SET_I2C0_SDA_PC0();
     SET_I2C0_SCL_PC1();
 
-    SET_I2C1_SDA_PC4();
-    SET_I2C1_SCL_PC5();
+    SYS->GPA_MFPL = (SYS->GPA_MFPL & ~SYS_GPA_MFPL_PA2MFP_Msk) | (9UL << SYS_GPA_MFPL_PA2MFP_Pos);
+    SYS->GPA_MFPL = (SYS->GPA_MFPL & ~SYS_GPA_MFPL_PA3MFP_Msk) | (9UL << SYS_GPA_MFPL_PA3MFP_Pos);
 
     /* I2C pins enable schmitt trigger */
     PC->SMTEN |= GPIO_SMTEN_SMTEN0_Msk | GPIO_SMTEN_SMTEN1_Msk | GPIO_SMTEN_SMTEN4_Msk | GPIO_SMTEN_SMTEN5_Msk;
@@ -483,7 +483,7 @@ int32_t main(void)
     printf("Configure I2C0 as Master, and I2C1 as a Slave.\n");
     printf("The I/O connection I2C0 to I2C1:\n");
     printf("I2C0_SDA(PC0), I2C0_SCL(PC1)\n");
-    printf("I2C1_SDA(PC4), I2C1_SCL(PC5)\n\n");
+    printf("I2C1_SDA(PA2), I2C1_SCL(PA3)\n\n");
 
     /* Init I2C0 */
     I2C0_Init();

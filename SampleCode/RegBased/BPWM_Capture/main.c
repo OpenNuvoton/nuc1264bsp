@@ -141,21 +141,9 @@ void SYS_Init(void)
 
     /* Select HCLK clock source as HIRC first */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-
-    /* Disable PLL clock before setting PLL frequency */
-    CLK->PLLCTL |= CLK_PLLCTL_PD_Msk;
-
-    /* Set PLL clock as 144MHz from HIRC/2 */
-    CLK->PLLCTL = CLK_PLLCTL_144MHz_HIRC_DIV2;
-
-    /* Wait for PLL clock ready */
-    u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_PLLSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
-
-    /* Select HCLK clock source as PLL/2 and HCLK source divider as 1 */
+    /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_PLL_DIV2;
+    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Update System Core Clock */
     SystemCoreClockUpdate();
@@ -180,8 +168,8 @@ void SYS_Init(void)
     /* Set multi-function pins for BPWM */
     SYS->GPA_MFPL &= ~(SYS_GPA_MFPL_PA0MFP_Msk);
     SYS->GPA_MFPL |= SYS_GPA_MFPL_PA0MFP_BPWM0_CH0;
-    SYS->GPB_MFPH &= ~(SYS_GPB_MFPH_PB11MFP_Msk);
-    SYS->GPB_MFPH |= SYS_GPB_MFPH_PB11MFP_BPWM1_CH0;
+    SYS->GPF_MFPL &= ~(SYS_GPF_MFPL_PF0MFP_Msk);
+    SYS->GPF_MFPL |= (12UL << SYS_GPF_MFPL_PF0MFP_Pos);
 
 }
 
@@ -225,7 +213,7 @@ int32_t main(void)
     /* Init UART to 115200-8n1 for print message */
     UART0_Init();
 
-    printf("\n\nCPU @ %dHz(PLL@ %dHz)\n", SystemCoreClock, PllClock);
+    printf("\n\nCPU @ %dHz\n", SystemCoreClock);
     printf("+------------------------------------------------------------------------+\n");
     printf("|                          BPWM Driver Sample Code                       |\n");
     printf("|                                                                        |\n");

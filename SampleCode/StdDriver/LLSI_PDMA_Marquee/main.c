@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include "NuMicro.h"
 
-#define HCLK_CLK    72000000
+#define HCLK_CLK    40000000
 #define TEST_COUNT  5
 
 volatile uint32_t g_au32RED_Marquee0[TEST_COUNT] = {0x000000FF, 0x00000000, 0x00000000, 0x00000000, 0x00000000};
@@ -34,7 +34,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to HCLK_CLK Hz */
-    CLK_SetCoreClock(HCLK_CLK);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);

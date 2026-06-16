@@ -22,9 +22,9 @@
     ADAPTIVE_HOT_JOIN 0: Initiate a Hot-Join request immediately after I3C Slave enabled
 */
 #define ADAPTIVE_HOT_JOIN   (0)
-#define I3CS0_SA            (0x68)
-#define I3CS0_MID           (0x8123UL)
-#define I3CS0_PID           (0xA13573C0UL)
+#define I3CS1_SA            (0x68)
+#define I3CS1_MID           (0x8123UL)
+#define I3CS1_PID           (0xA13573C0UL)
 
 volatile uint32_t   g_RespQ[I3CS_DEVICE_RESP_QUEUE_CNT];
 volatile uint32_t   g_RxBuf[I3CS_DEVICE_RX_BUF_CNT], g_TxBuf[I3CS_DEVICE_RX_BUF_CNT];
@@ -33,7 +33,7 @@ volatile uint32_t   g_u32RespStatus = I3CS_STS_NO_ERR;
 
 int32_t I3CS_ProcessNoneRespInt(I3CS_T *i3cs, uint32_t i32IntMask);
 int32_t I3CS_ProcessRespError(I3CS_T *i3cs, uint32_t u32RespStatus);
-void I3CS0_IRQHandler(void);
+void I3CS1_IRQHandler(void);
 void SYS_Init(void);
 void UART_Init(void);
 
@@ -118,15 +118,15 @@ int32_t I3CS_ProcessRespError(I3CS_T *i3cs, uint32_t u32RespStatus)
 }
 
 /**
-  * @brief  The I3CS0 default IRQ, declared in startup_nuc1264.s.
+  * @brief  The I3CS1 default IRQ, declared in startup_nuc1264.s.
   */
-void I3CS0_IRQHandler(void)
+void I3CS1_IRQHandler(void)
 {
     DGBINT("\n");
 
     if(g_u32IntSelMask & I3CS_INTEN_TX_EMPTY_THLD)
     {
-        if(I3CS_IS_INT_STATUS(I3CS0, I3CS_INTSTS_TX_EMPTY_THLD))
+        if(I3CS_IS_INT_STATUS(I3CS1, I3CS_INTSTS_TX_EMPTY_THLD))
         {
             DGBINT("[ INT ] TX_EMPTY_THLD\n");
             g_u32IntOccurredMask |= I3CS_INTSTS_TX_EMPTY_THLD;
@@ -135,7 +135,7 @@ void I3CS0_IRQHandler(void)
 
     if(g_u32IntSelMask & I3CS_INTEN_RX_THLD)
     {
-        if(I3CS_IS_INT_STATUS(I3CS0, I3CS_INTSTS_RX_THLD))
+        if(I3CS_IS_INT_STATUS(I3CS1, I3CS_INTSTS_RX_THLD))
         {
             DGBINT("[ INT ] INTSTS_RX_THLD\n");
             g_u32IntOccurredMask |= I3CS_INTSTS_RX_THLD;
@@ -144,7 +144,7 @@ void I3CS0_IRQHandler(void)
 
     if(g_u32IntSelMask & I3CS_INTEN_CMDQ_EMPTY_THLD)
     {
-        if(I3CS_IS_INT_STATUS(I3CS0, I3CS_INTSTS_CMDQ_EMPTY_THLD))
+        if(I3CS_IS_INT_STATUS(I3CS1, I3CS_INTSTS_CMDQ_EMPTY_THLD))
         {
             DGBINT("[ INT ] CMDQ_EMPTY_THLD\n");
             g_u32IntOccurredMask |= I3CS_INTSTS_CMDQ_EMPTY_THLD;
@@ -153,7 +153,7 @@ void I3CS0_IRQHandler(void)
 
     if(g_u32IntSelMask & I3CS_INTEN_RESPQ_READY)
     {
-        if(I3CS_IS_INT_STATUS(I3CS0, I3CS_INTSTS_RESPQ_READY))
+        if(I3CS_IS_INT_STATUS(I3CS1, I3CS_INTSTS_RESPQ_READY))
         {
             DGBINT("[ INT ] RESPQ_READY\n");
             g_u32IntOccurredMask |= I3CS_INTSTS_RESPQ_READY;
@@ -162,60 +162,60 @@ void I3CS0_IRQHandler(void)
 
     if(g_u32IntSelMask & I3CS_INTEN_CCC_UPDATED)
     {
-        if(I3CS_IS_INT_STATUS(I3CS0, I3CS_INTSTS_CCC_UPDATED))
+        if(I3CS_IS_INT_STATUS(I3CS1, I3CS_INTSTS_CCC_UPDATED))
         {
             DGBINT("[ INT ] CCC_UPDATED\n");
-            I3CS_CLEAR_CCC_UPDATED_STATUS(I3CS0);
+            I3CS_CLEAR_CCC_UPDATED_STATUS(I3CS1);
             g_u32IntOccurredMask |= I3CS_INTSTS_CCC_UPDATED;
         }
     }
 
     if(g_u32IntSelMask & I3CS_INTEN_DA_ASSIGNED)
     {
-        if(I3CS_IS_INT_STATUS(I3CS0, I3CS_INTSTS_DA_ASSIGNED))
+        if(I3CS_IS_INT_STATUS(I3CS1, I3CS_INTSTS_DA_ASSIGNED))
         {
             DGBINT("[ INT ] DA_ASSIGNED\n");
-            I3CS_CLEAR_DA_ASSIGNED_STATUS(I3CS0);
+            I3CS_CLEAR_DA_ASSIGNED_STATUS(I3CS1);
             g_u32IntOccurredMask |= I3CS_INTSTS_DA_ASSIGNED;
         }
     }
 
     if(g_u32IntSelMask & I3CS_INTEN_TRANSFER_ERR)
     {
-        if(I3CS_IS_INT_STATUS(I3CS0, I3CS_INTSTS_TRANSFER_ERR))
+        if(I3CS_IS_INT_STATUS(I3CS1, I3CS_INTSTS_TRANSFER_ERR))
         {
             DGBINT("[ INT ] TRANSFER_ERR\n");
-            I3CS_CLEAR_TRANSFER_ERR_STATUS(I3CS0);
+            I3CS_CLEAR_TRANSFER_ERR_STATUS(I3CS1);
             g_u32IntOccurredMask |= I3CS_INTSTS_TRANSFER_ERR;
         }
     }
 
     if(g_u32IntSelMask & I3CS_INTEN_READ_REQUEST)
     {
-        if(I3CS_IS_INT_STATUS(I3CS0, I3CS_INTSTS_READ_REQUEST))
+        if(I3CS_IS_INT_STATUS(I3CS1, I3CS_INTSTS_READ_REQUEST))
         {
             DGBINT("[ INT ] READ_REQUEST\n");
-            I3CS_CLEAR_READ_REQUEST_STATUS(I3CS0);
+            I3CS_CLEAR_READ_REQUEST_STATUS(I3CS1);
             g_u32IntOccurredMask |= I3CS_INTSTS_READ_REQUEST;
         }
     }
 
     if(g_u32IntSelMask & I3CS_INTEN_IBI_UPDATED)
     {
-        if(I3CS_IS_INT_STATUS(I3CS0, I3CS_INTSTS_IBI_UPDATED))
+        if(I3CS_IS_INT_STATUS(I3CS1, I3CS_INTSTS_IBI_UPDATED))
         {
             DGBINT("[ INT ] IBI_UPDATED\n");
-            I3CS_CLEAR_IBI_UPDATED_STATUS(I3CS0);
+            I3CS_CLEAR_IBI_UPDATED_STATUS(I3CS1);
             g_u32IntOccurredMask |= I3CS_INTSTS_IBI_UPDATED;
         }
     }
 
     if(g_u32IntOccurredMask & I3CS_INTSTS_RESPQ_READY)
     {
-        g_u32RespStatus = (uint32_t)I3CS_ParseRespQueue(I3CS0, (uint32_t *)(&g_RespQ[0]));
+        g_u32RespStatus = (uint32_t)I3CS_ParseRespQueue(I3CS1, (uint32_t *)(&g_RespQ[0]));
     }
 
-    DGBINT("[ INT EXIT ] INTSTS: 0x%08x. Occurred: 0x%08x.\n\n", I3CS0->INTSTS, g_u32IntOccurredMask);
+    DGBINT("[ INT EXIT ] INTSTS: 0x%08x. Occurred: 0x%08x.\n\n", I3CS1->INTSTS, g_u32IntOccurredMask);
 }
 
 void SYS_Init(void)
@@ -230,7 +230,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -249,11 +249,11 @@ void SYS_Init(void)
     /* Initialization for sample code                                                                          */
     /*---------------------------------------------------------------------------------------------------------*/
     /* Enable peripheral clock */
-    CLK_EnableModuleClock(I3CS0_MODULE);
+    CLK_EnableModuleClock(I3CS1_MODULE);
 
-    /* Set multi-function pins for I3CS0 pin */
-    SET_I3CS0_SDA_PA0();
-    SET_I3CS0_SCL_PA1();
+    /* Set multi-function pins for I3CS1 pin */
+    SYS->GPA_MFPL = (SYS->GPA_MFPL & ~SYS_GPA_MFPL_PA2MFP_Msk) | (6UL << SYS_GPA_MFPL_PA2MFP_Pos);
+    SYS->GPA_MFPL = (SYS->GPA_MFPL & ~SYS_GPA_MFPL_PA3MFP_Msk) | (6UL << SYS_GPA_MFPL_PA3MFP_Pos);
 }
 
 void UART_Init(void)
@@ -295,32 +295,32 @@ int main(void)
 #if (ADAPTIVE_HOT_JOIN == 1)
     printf("# Initiate a Hot-Join request when a 7'h7E header on the bus.\n\n");
 #else
-    printf("# Initiate a Hot-Join request immediately after I3CS0 enabled.\n\n");
+    printf("# Initiate a Hot-Join request immediately after I3CS1 enabled.\n\n");
 #endif
 
-    /* Reset I3CS0 module */
-    SYS_ResetModule(I3CS0_RST);
+    /* Reset I3CS1 module */
+    SYS_ResetModule(I3CS1_RST);
 
-    /* Initial I3CS0 default settings */
-    I3CS0->SLVMID = I3CS0_MID;
-    I3CS0->SLVPID = I3CS0_PID;
+    /* Initial I3CS1 default settings */
+    I3CS1->SLVMID = I3CS1_MID;
+    I3CS1->SLVPID = I3CS1_PID;
 #if (ADAPTIVE_HOT_JOIN == 1)
-    I3CS_Open(I3CS0, I3CS0_SA, I3CS_SUPPORT_ADAPTIVE_HJ);
+    I3CS_Open(I3CS1, I3CS1_SA, I3CS_SUPPORT_ADAPTIVE_HJ);
 #else
-    I3CS_Open(I3CS0, I3CS0_SA, I3CS_SUPPORT_IMMEDIATE_HJ);
+    I3CS_Open(I3CS1, I3CS1_SA, I3CS_SUPPORT_IMMEDIATE_HJ);
 #endif
 
-    /* Enable I3CS0 interrupts */
+    /* Enable I3CS1 interrupts */
     g_u32IntSelMask = (I3CS_INTEN_RESPQ_READY | I3CS_INTEN_CCC_UPDATED | I3CS_INTEN_DA_ASSIGNED |
                         I3CS_INTEN_TRANSFER_ERR | I3CS_INTEN_READ_REQUEST);
-    I3CS_ENABLE_INT(I3CS0, g_u32IntSelMask);
-    NVIC_EnableIRQ(I3CS0_IRQn);
+    I3CS_ENABLE_INT(I3CS1, g_u32IntSelMask);
+    NVIC_EnableIRQ(I3CS1_IRQn);
 
     printf("# I3C0 Slave settings:\n");
     printf("    - SDA on PA.0\n");
     printf("    - SCL on PA.1\n");
-    printf("    - I2C Static Address 0x%02x\n", I3CS0_SA);
-    printf("    - RespQ interrupt threshold %d\n", (uint32_t)(I3CS_GET_RESPQ_THLD(I3CS0) + 1));
+    printf("    - I2C Static Address 0x%02x\n", I3CS1_SA);
+    printf("    - RespQ interrupt threshold %d\n", (uint32_t)(I3CS_GET_RESPQ_THLD(I3CS1) + 1));
     printf("    - The first operation of the I3CS enable bit requires at least bus SCLx4 to become active\n");
     printf("# An I3C Master can write N-bytes data to Slave,\n");
     printf("  then perform a read request to receive the N-bytes data from Slave.\n");
@@ -338,8 +338,8 @@ int main(void)
 #endif
     getchar();
 
-    /* Enable I3CS0 controller */
-    I3CS_Enable(I3CS0);
+    /* Enable I3CS1 controller */
+    I3CS_Enable(I3CS1);
     printf("[ Wait for the I3C Slave to issue a Hot-Join request ]\n\n");
 
     while(1)
@@ -358,7 +358,7 @@ int main(void)
                 {
                     /* Response no error */
 
-                    u8RespQCnt = I3CS_GET_RESPQ_THLD(I3CS0) + 1;
+                    u8RespQCnt = I3CS_GET_RESPQ_THLD(I3CS1) + 1;
 
                     qn = 0; // Queue number
                     do {
@@ -370,19 +370,19 @@ int main(void)
                             printf("Slave receives %d-bytes:\n\thex: ", u16Len);
                             /* Read Rx data from data port */
                             for(i=0; i<((u16Len+3)/4); i++)
-                                g_RxBuf[i] = I3CS0->TXRXDAT;
+                                g_RxBuf[i] = I3CS1->TXRXDAT;
                             pu8Data = (uint8_t *)(&g_RxBuf[0]);
                             for(i=0; i<u16Len; i++)
                                 printf("%02x ", pu8Data[i]);
                             printf("\n\n");
 
                             /* Clear CmdQ and Tx data for new transmit data */
-                            I3CS_ResetAndResume(I3CS0, (I3CS_RESET_CMD_QUEUE | I3CS_RESET_TX_BUF), FALSE);
+                            I3CS_ResetAndResume(I3CS1, (I3CS_RESET_CMD_QUEUE | I3CS_RESET_TX_BUF), FALSE);
 
                             /* Set CmdQ and response data for a Master read request */
                             memcpy((uint8_t *)(&g_TxBuf[0]), (uint8_t *)(&g_RxBuf[0]), u16Len);
                             u8TID = (pu8Data[0] % 8);
-                            iErrCode = I3CS_SetCmdQueueAndData(I3CS0, u8TID, (uint32_t *)&g_TxBuf[0], u16Len);
+                            iErrCode = I3CS_SetCmdQueueAndData(I3CS1, u8TID, (uint32_t *)&g_TxBuf[0], u16Len);
                             if(iErrCode != I3CS_STS_NO_ERR)
                                 printf("\tSet TX data error, %d.\n\n", iErrCode);
                             else
@@ -402,7 +402,7 @@ int main(void)
                 {
                     /* Response has error */
 
-                    I3CS_ProcessRespError(I3CS0, g_u32RespStatus);
+                    I3CS_ProcessRespError(I3CS1, g_u32RespStatus);
                 }
 
                 g_u32RespStatus = I3CS_STS_NO_ERR;
@@ -411,7 +411,7 @@ int main(void)
             {
                 /* Process others interrupt event */
 
-                I3CS_ProcessNoneRespInt(I3CS0, u32ActiveIntMask);
+                I3CS_ProcessNoneRespInt(I3CS1, u32ActiveIntMask);
             }
         }
     }

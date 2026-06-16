@@ -163,7 +163,41 @@ struct __FILE
 
 
 #if (defined(__ARMCC_VERSION) || defined(__ICCARM__))
-extern int32_t SH_DoCommand(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0);
+/* Forward declaration: SH_Return is defined later in this file */
+int32_t SH_Return(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0);
+
+#if defined(__ARMCC_VERSION) && (__ARMCC_VERSION < 6000000)
+/* ARMCC v5: inline assembly function */
+__asm int32_t SH_DoCommand(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
+{
+    IMPORT SH_Return
+    BKPT    0xAB
+    LDR     R3, =SH_Return
+    MOV     R4, lr
+    BLX     R3
+    BX      R4
+}
+#elif defined(__ARMCC_VERSION)
+/* ARMCC v6+ (armclang): naked function with inline assembly */
+__attribute__((naked))
+int32_t SH_DoCommand(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
+{
+    __asm(
+        "BKPT   0xAB\n\t"
+        "LDR    R3, =SH_Return\n\t"
+        "MOV    R4, lr\n\t"
+        "BLX    R3\n\t"
+        "BX     R4\n\t"
+    );
+}
+#else
+/* IAR: trigger BKPT then call SH_Return with original arguments */
+int32_t SH_DoCommand(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
+{
+    __asm volatile("BKPT 0xAB");
+    return SH_Return(n32In_R0, n32In_R1, pn32Out_R0);
+}
+#endif
 
 #if defined( __ICCARM__ )
 __WEAK
@@ -688,33 +722,33 @@ int _read (int fd, char *ptr, int len)
 
 }
 /* Add implementations to fix linker warnings from the newlib-nano C library in VSCode-GCC14.3.1 */
-int _close(int file) 
+int _close(int file)
 {
     return -1;
 }
 
-int _lseek(int file, int ptr, int dir) 
+int _lseek(int file, int ptr, int dir)
 {
     return 0;
 }
 
-int _fstat(int file, struct stat *st) 
+int _fstat(int file, struct stat *st)
 {
     st->st_mode = S_IFCHR;
     return 0;
 }
 
-int _isatty(int file) 
+int _isatty(int file)
 {
     return 1;
 }
 
-int _kill(int pid, int sig) 
+int _kill(int pid, int sig)
 {
     return -1;
 }
 
-int _getpid(void) 
+int _getpid(void)
 {
     return 1;
 }
@@ -726,7 +760,7 @@ int _open(const char *path, int flags, int mode)
 
 int _unlink(const char *path)
 {
-    return -1; 
+    return -1;
 }
 #endif
 
@@ -799,4 +833,3 @@ label:
 }
 # endif
 #endif
-

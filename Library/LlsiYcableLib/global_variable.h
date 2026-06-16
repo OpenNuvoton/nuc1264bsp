@@ -12,7 +12,7 @@
 #include <stdint.h>
 #include "NuMicro.h"
 
-#define HCLK_CLK 72000000
+#define HCLK_CLK 40000000
 
 enum eLEDType
 {

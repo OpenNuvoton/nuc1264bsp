@@ -22,7 +22,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -40,25 +40,13 @@ void SYS_Init(void)
     /*---------------------------------------------------------------------------------------------------------*/
     /* Initialization for sample code                                                                          */
     /*---------------------------------------------------------------------------------------------------------*/
-    /* Enable GPIO Port F module clock */
-    CLK->AHBCLK |= CLK_AHBCLK_GPIOFCKEN_Msk;
-
-    /* Set XT1_OUT(PF.2) and XT1_IN(PF.3) as input mode to use HXT */
-    PF->MODE &= ~(GPIO_MODE_MODE2_Msk | GPIO_MODE_MODE3_Msk);
-
-    /* Enable HXT clock */
-    CLK_EnableXtalRC(CLK_PWRCTL_HXTEN_Msk);
-
-    /* Wait for HXT clock ready */
-    CLK_WaitClockReady(CLK_STATUS_HXTSTB_Msk);
-
     /* Enable peripheral clock */
     CLK_EnableModuleClock(TMR0_MODULE);
     CLK_EnableModuleClock(TMR1_MODULE);
 
     /* Peripheral clock source */
     CLK_SetModuleClock(TMR0_MODULE, CLK_CLKSEL1_TMR0SEL_PCLK0, 0);
-    CLK_SetModuleClock(TMR1_MODULE, CLK_CLKSEL1_TMR1SEL_HXT, 0);
+    CLK_SetModuleClock(TMR1_MODULE, CLK_CLKSEL1_TMR1SEL_HIRC_DIV2, 0);
 }
 
 void UART0_Init(void)
@@ -101,7 +89,8 @@ int main(void)
     printf("# Delay time includes 100 ms, 200 ms, 300 ms, 400 ms and 500 ms.\n\n");
 
     /* Start Timer1 to measure delay period of TIMER_Delay API is reasonable or not */
-    TIMER1->CTL = TIMER_PERIODIC_MODE | (12 - 1);
+    /* HIRC/2 = 20MHz, prescaler = 20-1 => timer ticks at 1MHz (1 tick = 1us) */
+    TIMER1->CTL = TIMER_PERIODIC_MODE | (20 - 1);
     TIMER_ResetCounter(TIMER1);
     TIMER_Start(TIMER1);
 

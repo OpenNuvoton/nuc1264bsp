@@ -279,7 +279,7 @@ void TIMER_DisableEventCounter(TIMER_T *timer)
 uint32_t TIMER_GetModuleClock(TIMER_T *timer)
 {
     uint32_t u32Src, u32Clk;
-    const uint32_t au32Clk[] = {__HXT, __LXT, 0, 0, 0, __LIRC, 0, (__HIRC>>1)};
+    const uint32_t au32Clk[] = {0, 0, 0, 0, 0, __LIRC, 0, (__HIRC>>1)};
 
     if(timer == TIMER0)
         u32Src = (CLK->CLKSEL1 & CLK_CLKSEL1_TMR0SEL_Msk) >> CLK_CLKSEL1_TMR0SEL_Pos;

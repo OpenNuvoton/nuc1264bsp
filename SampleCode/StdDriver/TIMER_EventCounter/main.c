@@ -60,7 +60,7 @@ void SYS_Init(void)
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
     /* Set core clock to 72MHz */
-    CLK_SetCoreClock(72000000);
+    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -85,7 +85,7 @@ void SYS_Init(void)
     CLK_SetModuleClock(TMR2_MODULE, CLK_CLKSEL1_TMR2SEL_PCLK1, 0);
 
     /* Set Timer2 event counter pin */
-    SYS->GPD_MFPL = (SYS->GPD_MFPL & (~TM2_PD0_Msk)) | TM2_PD0;
+    SET_TM2_PB3();
 }
 
 void UART0_Init(void)
@@ -130,7 +130,7 @@ int main(void)
     printf("    - Interrupt enable          \n");
     printf("    - Event counter mode enable \n");
     printf("    - Compared value is 56789   \n");
-    printf("# Connect PD.3 pin to event counter pin TM2(PD.0) and pull PD.3 High/Low to generate TM2 event input source.\n\n");
+    printf("# Connect PD.3 pin to event counter pin TM2(PB.3) and pull PD.3 High/Low to generate TM2 event input source.\n\n");
 
     /* Configure PD.3 as GPIO output pin and pull initial pin status to Low */
     PD->MODE = 0xFFFFFF7F;
