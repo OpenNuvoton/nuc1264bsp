@@ -1,12 +1,11 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * @brief
- *           Show how to use I2C Signle byte API Read and Write data to Slave
+ * @brief    Show how to use I2C Signle byte API Read and Write data to Slave
  *           Needs to work with I2C_Slave sample code.
- * @note
+ *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -22,7 +21,6 @@ volatile uint8_t g_u8DeviceAddr;
 /*---------------------------------------------------------------------------------------------------------*/
 void SYS_Init(void)
 {
-
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init System Clock                                                                                       */
     /*---------------------------------------------------------------------------------------------------------*/
@@ -32,9 +30,6 @@ void SYS_Init(void)
 
     /* Wait for HIRC clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
-
-    /* Set core clock to 72MHz */
-    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -59,7 +54,6 @@ void SYS_Init(void)
 
     /* I2C pins enable schmitt trigger */
     PC->SMTEN |= GPIO_SMTEN_SMTEN0_Msk | GPIO_SMTEN_SMTEN1_Msk;
-    
 }
 
 void UART0_Init()
@@ -151,26 +145,29 @@ int32_t main(void)
 
     err = 0;
 
-    for(i = 0; i < 256; i++)
+    for (i = 0; i < 256; i++)
     {
         u8tmp = (uint8_t)i + 3;
 
         /* Single Byte Write (Two Registers) */
         u32TimeOutCnt = I2C_TIMEOUT;
-        while(I2C_WriteByteTwoRegs(I2C0, g_u8DeviceAddr, i, u8tmp))
+
+        while (I2C_WriteByteTwoRegs(I2C0, g_u8DeviceAddr, i, u8tmp))
         {
-            if(--u32TimeOutCnt == 0)
+            if (--u32TimeOutCnt == 0)
             {
                 err = 1;
                 printf("Wait for I2C Tx time-out!\n");
                 break;
             }
         }
-        if(u32TimeOutCnt == 0) break;
+
+        if (u32TimeOutCnt == 0) break;
 
         /* Single Byte Read (Two Registers) */
         u8data = I2C_ReadByteTwoRegs(I2C0, g_u8DeviceAddr, i);
-        if(u8data != u8tmp)
+
+        if (u8data != u8tmp)
         {
             err = 1;
             printf("%03d: Single byte write data fail,  W(0x%X)/R(0x%X) \n", i, u8tmp, u8data);
@@ -179,16 +176,14 @@ int32_t main(void)
 
     printf("\n");
 
-    if(err)
+    if (err)
         printf("Single byte Read/Write access Fail.....\n");
     else
         printf("Single byte Read/Write access Pass.....\n");
 
-    
+
     printf("Test done\n");
-    
-    while(1);
+
+    while (1);
 }
-
-
-
+/*** (C) COPYRIGHT 2026 Nuvoton Technology Corp. ***/

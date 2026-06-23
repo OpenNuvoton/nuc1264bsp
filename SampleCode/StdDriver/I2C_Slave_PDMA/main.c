@@ -1,11 +1,10 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * @brief
- *           Demonstrate how a Slave use PDMA Rx mode receive data from a Master(Loopback).
- * @note
+ * @brief    Demonstrate how a Slave use PDMA Rx mode receive data from a Master(Loopback).
+ *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -44,19 +43,21 @@ void PDMA_IRQHandler(void)
 {
     uint32_t status = PDMA_GET_INT_STATUS();
 
-    if(status & PDMA_INTSTS_ABTIF_Msk)    /* abort */
+    if (status & PDMA_INTSTS_ABTIF_Msk)   /* abort */
     {
         /* Check if channel 1 has abort error */
-        if(PDMA_GET_ABORT_STS() & PDMA_ABTSTS_ABTIF1_Msk)
+        if (PDMA_GET_ABORT_STS() & PDMA_ABTSTS_ABTIF1_Msk)
             g_u32IsTestOver = 2;
+
         /* Clear abort flag of channel 1 */
         PDMA_CLR_ABORT_FLAG(PDMA_ABTSTS_ABTIF1_Msk);
     }
-    else if(status & PDMA_INTSTS_TDIF_Msk)      /* done */
+    else if (status & PDMA_INTSTS_TDIF_Msk)     /* done */
     {
         /* Check transmission of channel 1 has been transfer done */
-        if(PDMA_GET_TD_STS() & PDMA_TDSTS_TDIF1_Msk)
+        if (PDMA_GET_TD_STS() & PDMA_TDSTS_TDIF1_Msk)
             g_u32IsTestOver = 1;
+
         /* Clear transfer done flag of channel 1 */
         PDMA_CLR_TD_FLAG(PDMA_TDSTS_TDIF1_Msk);
     }
@@ -73,14 +74,14 @@ void I2C0_IRQHandler(void)
 
     u32Status = I2C_GET_STATUS(I2C0);
 
-    if(I2C_GET_TIMEOUT_FLAG(I2C0))
+    if (I2C_GET_TIMEOUT_FLAG(I2C0))
     {
         /* Clear I2C0 Timeout Flag */
         I2C_ClearTimeoutFlag(I2C0);
     }
     else
     {
-        if(s_I2C0HandlerFn != NULL)
+        if (s_I2C0HandlerFn != NULL)
             s_I2C0HandlerFn(u32Status);
     }
 }
@@ -94,14 +95,14 @@ void I2C1_IRQHandler(void)
 
     u32Status = I2C_GET_STATUS(I2C1);
 
-    if(I2C_GET_TIMEOUT_FLAG(I2C1))
+    if (I2C_GET_TIMEOUT_FLAG(I2C1))
     {
         /* Clear I2C1 Timeout Flag */
         I2C_ClearTimeoutFlag(I2C1);
     }
     else
     {
-        if(s_I2C1HandlerFn != NULL)
+        if (s_I2C1HandlerFn != NULL)
             s_I2C1HandlerFn(u32Status);
     }
 }
@@ -111,25 +112,25 @@ void I2C1_IRQHandler(void)
 /*---------------------------------------------------------------------------------------------------------*/
 void I2C_MasterTx(uint32_t u32Status)
 {
-    if(u32Status == 0x08)                           /* START has been transmitted */
+    if (u32Status == 0x08)                          /* START has been transmitted */
     {
         I2C_SET_DATA(I2C0, g_u8DeviceAddr << 1);    /* Write SLA+W to Register I2CDAT */
         I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
         g_u8MstDataLen++;
     }
-    else if(u32Status == 0x18)                  /* SLA+W has been transmitted and ACK has been received */
+    else if (u32Status == 0x18)                 /* SLA+W has been transmitted and ACK has been received */
     {
         I2C_SET_DATA(I2C0, g_au8MstTxData[g_u8MstDataLen++]);
         I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
     }
-    else if(u32Status == 0x20)                  /* SLA+W has been transmitted and NACK has been received */
+    else if (u32Status == 0x20)                 /* SLA+W has been transmitted and NACK has been received */
     {
         I2C_STOP(I2C0);
         I2C_START(I2C0);
     }
-    else if(u32Status == 0x28)                  /* DATA has been transmitted and ACK has been received */
+    else if (u32Status == 0x28)                 /* DATA has been transmitted and ACK has been received */
     {
-        if(g_u8MstDataLen != I2C_PDMA_RX_LENGTH)
+        if (g_u8MstDataLen != I2C_PDMA_RX_LENGTH)
         {
             I2C_SET_DATA(I2C0, g_au8MstTxData[g_u8MstDataLen++]);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
@@ -144,32 +145,34 @@ void I2C_MasterTx(uint32_t u32Status)
     {
         /* TO DO */
         printf("Status 0x%x is NOT processed\n", u32Status);
-        if(u32Status == 0x38)                   /* Master arbitration lost, stop I2C and clear SI */
+
+        if (u32Status == 0x38)                  /* Master arbitration lost, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
         }
-        else if(u32Status == 0x00)              /* Master bus error, stop I2C and clear SI */
+        else if (u32Status == 0x00)             /* Master bus error, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
         }
-        else if(u32Status == 0x30)              /* Master transmit data NACK, stop I2C and clear SI */
+        else if (u32Status == 0x30)             /* Master transmit data NACK, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
         }
-        else if(u32Status == 0x48)              /* Master receive address NACK, stop I2C and clear SI */
+        else if (u32Status == 0x48)             /* Master receive address NACK, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
-	    }
+        }
         else
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
         }
     }
+
     I2C_WAIT_SI_CLEAR(I2C0);
 }
 
@@ -178,14 +181,14 @@ void I2C_MasterTx(uint32_t u32Status)
 /*---------------------------------------------------------------------------------------------------------*/
 void I2C_PDMA_SlaveRx(uint32_t u32Status)
 {
-    if(u32Status == 0x60)                       /* Own SLA+W has been receive; ACK has been return */
+    if (u32Status == 0x60)                      /* Own SLA+W has been receive; ACK has been return */
     {
         /*
             Note:
             During PDMA operation, I2C controller will not occur receive Address ACK interrupt
         */
     }
-    else if(u32Status == 0x80)                 /* Previously address with own SLA address
+    else if (u32Status == 0x80)                 /* Previously address with own SLA address
                                                   Data has been received; ACK has been returned*/
     {
         /*
@@ -193,13 +196,13 @@ void I2C_PDMA_SlaveRx(uint32_t u32Status)
             During PDMA operation, I2C controller will not occur receive Data ACK interrupt
         */
     }
-    else if(u32Status == 0x88)                 /* Previously addressed with own SLA address; NOT ACK has
+    else if (u32Status == 0x88)                 /* Previously addressed with own SLA address; NOT ACK has
                                                    been returned */
     {
         g_u8SlvDataLen = 0;
         I2C_SET_CONTROL_REG(I2C1, I2C_CTL_SI_AA);
     }
-    else if(u32Status == 0xA0)                 /* A STOP or repeated START has been received while still
+    else if (u32Status == 0xA0)                 /* A STOP or repeated START has been received while still
                                                    addressed as Slave/Receiver*/
     {
         g_u8SlvDataLen = 0;
@@ -209,11 +212,12 @@ void I2C_PDMA_SlaveRx(uint32_t u32Status)
     {
         /* TO DO */
         printf("Status 0x%x is NOT processed\n", u32Status);
-        if(u32Status == 0x68)               /* Slave receive arbitration lost, clear SI */
+
+        if (u32Status == 0x68)              /* Slave receive arbitration lost, clear SI */
         {
             I2C_SET_CONTROL_REG(I2C1, I2C_CTL_SI_AA);
         }
-        else if(u32Status == 0xB0)          /* Address transmit arbitration lost, clear SI  */
+        else if (u32Status == 0xB0)         /* Address transmit arbitration lost, clear SI  */
         {
             I2C_SET_CONTROL_REG(I2C1, I2C_CTL_SI_AA);
         }
@@ -223,6 +227,7 @@ void I2C_PDMA_SlaveRx(uint32_t u32Status)
             I2C_SET_CONTROL_REG(I2C1, I2C_CTL_SI);
         }
     }
+
     I2C_WAIT_SI_CLEAR(I2C1);
 }
 
@@ -277,9 +282,6 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
-    /* Set core clock to 72MHz */
-    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
-
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
 
@@ -307,12 +309,12 @@ void SYS_Init(void)
     SET_I2C0_SDA_PC0();
     SET_I2C0_SCL_PC1();
 
-    SYS->GPA_MFPL = (SYS->GPA_MFPL & ~SYS_GPA_MFPL_PA2MFP_Msk) | (9UL << SYS_GPA_MFPL_PA2MFP_Pos);
-    SYS->GPA_MFPL = (SYS->GPA_MFPL & ~SYS_GPA_MFPL_PA3MFP_Msk) | (9UL << SYS_GPA_MFPL_PA3MFP_Pos);
+    SET_I2C1_SDA_PB0();
+    SET_I2C1_SCL_PB1();
 
     /* I2C pins enable schmitt trigger */
-    PC->SMTEN |= GPIO_SMTEN_SMTEN0_Msk | GPIO_SMTEN_SMTEN1_Msk | GPIO_SMTEN_SMTEN4_Msk | GPIO_SMTEN_SMTEN5_Msk;
-    
+    PC->SMTEN |= GPIO_SMTEN_SMTEN0_Msk | GPIO_SMTEN_SMTEN1_Msk;
+    PB->SMTEN |= GPIO_SMTEN_SMTEN0_Msk | GPIO_SMTEN_SMTEN1_Msk;
 }
 
 void UART0_Init()
@@ -408,7 +410,7 @@ int32_t I2C_Write_to_Slave_PDMA_RX(uint8_t slvaddr)
     g_u8DeviceAddr = slvaddr;
 
     /* I2C0 prepare transmit data bytes */
-    for(i = 1; i < 0x100; i++)
+    for (i = 1; i < 0x100; i++)
     {
         g_au8MstTxData[i] = i;
     }
@@ -424,21 +426,24 @@ int32_t I2C_Write_to_Slave_PDMA_RX(uint8_t slvaddr)
 
     /* Wait I2C0 Tx Finish */
     u32TimeOutCnt = I2C_TIMEOUT;
-    while(g_u8MstEndFlag == 0)
+
+    while (g_u8MstEndFlag == 0)
     {
-        if(--u32TimeOutCnt == 0)
+        if (--u32TimeOutCnt == 0)
         {
             printf("Wait for I2C Tx finish time-out!\n");
             return -1;
         }
     }
+
     g_u8MstEndFlag = 0;
 
     /* Waiting for I2C0 bus become free */
     u32TimeOutCnt = I2C_TIMEOUT;
-    while((I2C0->STATUS1 & I2C_STATUS1_ONBUSY_Msk) ==  I2C_STATUS1_ONBUSY_Msk)
+
+    while ((I2C0->STATUS1 & I2C_STATUS1_ONBUSY_Msk) ==  I2C_STATUS1_ONBUSY_Msk)
     {
-        if(--u32TimeOutCnt == 0)
+        if (--u32TimeOutCnt == 0)
         {
             printf("Wait for I2C bus become free time-out!\n");
             return -1;
@@ -483,7 +488,7 @@ int32_t main(void)
     printf("Configure I2C0 as Master, and I2C1 as a Slave.\n");
     printf("The I/O connection I2C0 to I2C1:\n");
     printf("I2C0_SDA(PC0), I2C0_SCL(PC1)\n");
-    printf("I2C1_SDA(PA2), I2C1_SCL(PA3)\n\n");
+    printf("I2C1_SDA(PB0), I2C1_SCL(PB1)\n\n");
 
     /* Init I2C0 */
     I2C0_Init();
@@ -495,7 +500,7 @@ int32_t main(void)
     I2C_SET_CONTROL_REG(I2C1, I2C_CTL_SI_AA);
 
     /* Clear Slave receive data buffer */
-    for(i = 0; i < 0x100; i++)
+    for (i = 0; i < 0x100; i++)
     {
         g_au8SlvData[i] = 0;
     }
@@ -511,35 +516,38 @@ int32_t main(void)
     printf("\nI2C1 Slave Mode is Running.\n\n");
 
     /* I2C0 access I2C1 */
-    if( I2C_Write_to_Slave_PDMA_RX(0x16) < 0 )
+    if (I2C_Write_to_Slave_PDMA_RX(0x16) < 0)
     {
         goto lexit;
     }
 
     /* Waiting for PDMA channel 1 transfer done */
     u32TimeOutCnt = SystemCoreClock; /* 1 second time-out */
-    while(g_u32IsTestOver == 0)
+
+    while (g_u32IsTestOver == 0)
     {
-        if(--u32TimeOutCnt == 0)
+        if (--u32TimeOutCnt == 0)
         {
             printf("Wait for PDMA transfer done time-out!\n");
             goto lexit;
         }
     }
+
     g_u32IsTestOver = 0;
 
     err = 0;
-    for(i = 0; i < I2C_PDMA_RX_LENGTH; i++)
+
+    for (i = 0; i < I2C_PDMA_RX_LENGTH; i++)
     {
         /* Compare Master Tx data with Slave Rx data */
-        if(g_au8MstTxData[i] != g_au8SlvData[i])
+        if (g_au8MstTxData[i] != g_au8SlvData[i])
         {
             err = 1;
             printf("[%03d]: Tx[0x%X] != Rx[0x%X]\n", i, g_au8MstTxData[i], g_au8SlvData[i]);
         }
     }
 
-    if(err)
+    if (err)
         printf("Master write data to Slave(PDMA RX) fail...\n");
     else
         printf("Master write data to Slave(PDMA RX) pass...\n");
@@ -560,7 +568,6 @@ lexit:
     I2C0_Close();
     I2C1_Close();
 
-    while(1);
+    while (1);
 }
-
-
+/*** (C) COPYRIGHT 2026 Nuvoton Technology Corp. ***/

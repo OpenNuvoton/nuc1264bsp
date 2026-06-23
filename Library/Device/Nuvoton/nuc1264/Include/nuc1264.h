@@ -169,77 +169,77 @@ extern void SystemInit(void);
 #define APB2_BASE           ((     uint32_t)0x40100000)
 
 /* Peripheral memory map */
-#define GPIO_BASE           (AHB_BASE       + 0x4000)                   /*!< GPIO Base Address                                   */
+#define GPIO_BASE           (AHB_BASE     + 0x4000UL)                   /*!< GPIO Base Address                                   */
 #define PA_BASE             (GPIO_BASE              )                   /*!< GPIO PA Base Address                                */
-#define PB_BASE             (GPIO_BASE      + 0x0040)                   /*!< GPIO PB Base Address                                */
-#define PC_BASE             (GPIO_BASE      + 0x0080)                   /*!< GPIO PC Base Address                                */
-#define PD_BASE             (GPIO_BASE      + 0x00C0)                   /*!< GPIO PD Base Address                                */
-#define PF_BASE             (GPIO_BASE      + 0x0140)                   /*!< GPIO PF Base Address                                */
-#define GPIO_DBCTL_BASE     (GPIO_BASE      + 0x0180)                   /*!< GPIO De-bounce Cycle Control Base Address           */
-#define GPIO_PIN_DATA_BASE  (GPIO_BASE      + 0x0200)                   /*!< GPIO Pin Data Input/Output Control Base Address     */
+#define PB_BASE             (GPIO_BASE    + 0x0040UL)                   /*!< GPIO PB Base Address                                */
+#define PC_BASE             (GPIO_BASE    + 0x0080UL)                   /*!< GPIO PC Base Address                                */
+#define PD_BASE             (GPIO_BASE    + 0x00C0UL)                   /*!< GPIO PD Base Address                                */
+#define PF_BASE             (GPIO_BASE    + 0x0140UL)                   /*!< GPIO PF Base Address                                */
+#define GPIO_DBCTL_BASE     (GPIO_BASE    + 0x0180UL)                   /*!< GPIO De-bounce Cycle Control Base Address           */
+#define GPIO_PIN_DATA_BASE  (GPIO_BASE    + 0x0200UL)                   /*!< GPIO Pin Data Input/Output Control Base Address     */
 
-#define UART0_BASE          (APB1_BASE      + 0x50000)                  /*!< UART0 Base Address                               */
-#define UART1_BASE          (APB2_BASE      + 0x50000)                  /*!< UART1 Base Address                               */
-#define UART2_BASE          (APB1_BASE      + 0x80000)                  /*!< UART2 Base Address                               */
+#define UART0_BASE          (APB1_BASE    + 0x50000UL)                  /*!< UART0 Base Address                               */
+#define UART1_BASE          (APB2_BASE    + 0x50000UL)                  /*!< UART1 Base Address                               */
+#define UART2_BASE          (APB1_BASE    + 0x80000UL)                  /*!< UART2 Base Address                               */
 
-#define TIMER0_BASE         (APB1_BASE      + 0x10000)                  /*!< Timer0 Base Address                              */
-#define TIMER1_BASE         (APB1_BASE      + 0x10020)                  /*!< Timer1 Base Address                              */
-#define TIMER2_BASE         (APB2_BASE      + 0x10000)                  /*!< Timer2 Base Address                              */
-#define TIMER3_BASE         (APB2_BASE      + 0x10020)                  /*!< Timer3 Base Address                              */
+#define TIMER0_BASE         (APB1_BASE    + 0x10000UL)                  /*!< Timer0 Base Address                              */
+#define TIMER1_BASE         (APB1_BASE    + 0x10020UL)                  /*!< Timer1 Base Address                              */
+#define TIMER2_BASE         (APB2_BASE    + 0x10000UL)                  /*!< Timer2 Base Address                              */
+#define TIMER3_BASE         (APB2_BASE    + 0x10020UL)                  /*!< Timer3 Base Address                              */
 
-#define WDT_BASE            (APB1_BASE      + 0x4000)                   /*!< Watch Dog Timer Base Address                     */
+#define WDT_BASE            (APB1_BASE    + 0x4000UL)                   /*!< Watch Dog Timer Base Address                     */
 
-#define WWDT_BASE           (APB1_BASE      + 0x4100)                   /*!< Window Watch Dog Timer Base Address              */
+#define WWDT_BASE           (APB1_BASE    + 0x4100UL)                   /*!< Window Watch Dog Timer Base Address              */
 
-#define SPI0_BASE           (APB1_BASE      + 0x30000)                  /*!< SPI0 Base Address                                */
-#define SPI1_BASE           (APB1_BASE      + 0x34000)                  /*!< SPI1 Base Address                                */
-#define SPI2_BASE           (APB2_BASE      + 0x30000)                  /*!< SPI2 Base Address                                */
+#define SPI0_BASE           (APB1_BASE    + 0x30000UL)                  /*!< SPI0 Base Address                                */
+#define SPI1_BASE           (APB1_BASE    + 0x34000UL)                  /*!< SPI1 Base Address                                */
+#define SPI2_BASE           (APB2_BASE    + 0x30000UL)                  /*!< SPI2 Base Address                                */
 
-#define I2C0_BASE           (APB1_BASE      + 0x20000)                  /*!< I2C0 Base Address                                */
-#define I2C1_BASE           (APB2_BASE      + 0x20000)                  /*!< I2C1 Base Address                                */
-#define I2C2_BASE           (APB1_BASE      + 0x24000)                  /*!< I2C2 Base Address                                */
+#define I2C0_BASE           (APB1_BASE    + 0x20000UL)                  /*!< I2C0 Base Address                                */
+#define I2C1_BASE           (APB2_BASE    + 0x20000UL)                  /*!< I2C1 Base Address                                */
+#define I2C2_BASE           (APB1_BASE    + 0x24000UL)                  /*!< I2C2 Base Address                                */
 
-#define ADC_BASE            (APB1_BASE      + 0xE0000)                  /*!< ADC Base Address                                 */
+#define ADC_BASE            (APB1_BASE    + 0xE0000UL)                  /*!< ADC Base Address                                 */
 
-#define CLK_BASE            (AHB_BASE       + 0x00200)                  /*!< System Clock Controller Base Address             */
+#define CLK_BASE            (AHB_BASE     + 0x00200UL)                  /*!< System Clock Controller Base Address             */
 
-#define SYS_BASE            (AHB_BASE       + 0x00000)                  /*!< System Global Controller Base Address            */
+#define SYS_BASE            (AHB_BASE     + 0x00000UL)                  /*!< System Global Controller Base Address            */
 
-#define INT_BASE            (AHB_BASE       + 0x00300)                  /*!< Interrupt Source Controller Base Address         */
+#define INT_BASE            (AHB_BASE     + 0x00300UL)                  /*!< Interrupt Source Controller Base Address         */
 
-#define FMC_BASE            (AHB_BASE       + 0x0C000)                  /*!< Flash Memory Controller Base Address             */
+#define FMC_BASE            (AHB_BASE     + 0x0C000UL)                  /*!< Flash Memory Controller Base Address             */
 
-#define BPWM0_BASE          (APB1_BASE      + 0x40000)                  /*!< BPWM0 Base Address                               */
-#define BPWM1_BASE          (APB2_BASE      + 0x40000)                  /*!< BPWM1 Base Address                               */
-#define BPWM2_BASE          (APB1_BASE      + 0x44000)                  /*!< BPWM2 Base Address                               */
-#define BPWM3_BASE          (APB2_BASE      + 0x44000)                  /*!< BPWM3 Base Address                               */
+#define BPWM0_BASE          (APB1_BASE    + 0x40000UL)                  /*!< BPWM0 Base Address                               */
+#define BPWM1_BASE          (APB2_BASE    + 0x40000UL)                  /*!< BPWM1 Base Address                               */
+#define BPWM2_BASE          (APB1_BASE    + 0x44000UL)                  /*!< BPWM2 Base Address                               */
+#define BPWM3_BASE          (APB2_BASE    + 0x44000UL)                  /*!< BPWM3 Base Address                               */
 
-#define CRC_BASE            (AHB_BASE       + 0x18000)                  /*!< CRC Base Address                                 */
+#define CRC_BASE            (AHB_BASE     + 0x18000UL)                  /*!< CRC Base Address                                 */
 
-#define USBD_BASE           (APB1_BASE      + 0x60000)                  /*!< USB Device Base Address                          */
+#define USBD_BASE           (APB1_BASE    + 0x60000UL)                  /*!< USB Device Base Address                          */
 
-#define PDMA_BASE           (AHB_BASE       + 0x08000)                  /*!< PDMA Base Address                                */
+#define PDMA_BASE           (AHB_BASE     + 0x08000UL)                  /*!< PDMA Base Address                                */
 
-#define LLSI0_BASE          (APB1_BASE      + 0x54000)                  /*!< LLSI0 Base Address                               */
-#define LLSI1_BASE          (APB2_BASE      + 0x54000)                  /*!< LLSI1 Base Address                               */
-#define LLSI2_BASE          (APB1_BASE      + 0x54200)                  /*!< LLSI2 Base Address                               */
-#define LLSI3_BASE          (APB2_BASE      + 0x54200)                  /*!< LLSI3 Base Address                               */
-#define LLSI4_BASE          (APB1_BASE      + 0x54400)                  /*!< LLSI4 Base Address                               */
-#define LLSI5_BASE          (APB2_BASE      + 0x54400)                  /*!< LLSI5 Base Address                               */
+#define LLSI0_BASE          (APB1_BASE    + 0x54000UL)                  /*!< LLSI0 Base Address                               */
+#define LLSI1_BASE          (APB2_BASE    + 0x54000UL)                  /*!< LLSI1 Base Address                               */
+#define LLSI2_BASE          (APB1_BASE    + 0x54200UL)                  /*!< LLSI2 Base Address                               */
+#define LLSI3_BASE          (APB2_BASE    + 0x54200UL)                  /*!< LLSI3 Base Address                               */
+#define LLSI4_BASE          (APB1_BASE    + 0x54400UL)                  /*!< LLSI4 Base Address                               */
+#define LLSI5_BASE          (APB2_BASE    + 0x54400UL)                  /*!< LLSI5 Base Address                               */
 
-#define ACMP01_BASE         (APB1_BASE      + 0xD0000)                  /*!< ACMP01 Base Address                              */
-#define ACMP23_BASE         (APB2_BASE      + 0xD0000)                  /*!< ACMP23 Base Address                              */
+#define ACMP01_BASE         (APB1_BASE    + 0xD0000UL)                  /*!< ACMP01 Base Address                              */
+#define ACMP23_BASE         (APB2_BASE    + 0xD0000UL)                  /*!< ACMP23 Base Address                              */
 
 
-#define DAC0_BASE            (APB1_BASE     + 0xF0000UL)                 /*!< DAC0 Base Address                                */
-#define DAC1_BASE            (APB1_BASE     + 0xF0040UL)                 /*!< DAC1 Base Address                                */
-#define DAC2_BASE            (APB1_BASE     + 0xF0080UL)                 /*!< DAC2 Base Address                                */
-#define DAC3_BASE            (APB1_BASE     + 0xF00C0UL)                 /*!< DAC3 Base Address                                */
+#define DAC0_BASE           (APB1_BASE    + 0xF0000UL)                  /*!< DAC0 Base Address                                */
+#define DAC1_BASE           (APB1_BASE    + 0xF0040UL)                  /*!< DAC1 Base Address                                */
+#define DAC2_BASE           (APB1_BASE    + 0xF0080UL)                  /*!< DAC2 Base Address                                */
+#define DAC3_BASE           (APB1_BASE    + 0xF00C0UL)                  /*!< DAC3 Base Address                                */
 
-#define I3CS0_BASE       	(APB1_BASE      + 0x70000)                   /*!< I3CS0 Base Address                               */
-#define I3CS1_BASE       	(APB2_BASE      + 0x70000)                   /*!< I3CS1 Base Address                               */
+#define I3CS0_BASE       	(APB1_BASE    + 0x70000UL)                  /*!< I3CS0 Base Address                               */
+#define I3CS1_BASE       	(APB2_BASE    + 0x70000UL)                  /*!< I3CS1 Base Address                               */
 
-#define SPDH_BASE            (APB1_BASE      + 0x90000)                  /*!< SPDH Base Address                               */
+#define SPDH_BASE           (APB1_BASE    + 0x90000UL)                  /*!< SPDH Base Address                               */
 
 /**@}*/ /* PERIPHERAL_BASE */
 

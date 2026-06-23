@@ -1,13 +1,10 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * $Revision: 2 $
- * $Date: 16/10/25 4:27p $
- * @brief
- *           Change duty cycle of output waveform by configured period.
+ * @brief    Change duty cycle of output waveform by configured period.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -40,7 +37,7 @@ void BPWM0_IRQHandler(void)
 
 void SYS_Init(void)
 {
-	uint32_t u32TimeOutCnt;
+    uint32_t u32TimeOutCnt;
 
 
     /*---------------------------------------------------------------------------------------------------------*/
@@ -52,13 +49,11 @@ void SYS_Init(void)
 
     /* Wait for HIRC clock ready */
     u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-    /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
-    CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
+    while (!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
+        if (--u32TimeOutCnt == 0) break;
+
+    /* Select HCLK clock source as HIRC */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Update System Core Clock */
@@ -154,14 +149,14 @@ int32_t main(void)
     printf("  This sample code will use BPWM0 channel 0 to output waveform, and switch duty cycle.\n");
     printf("  I/O configuration:\n");
     printf("    waveform output pin: BPWM0 channel 0(PA.0)\n");
-    printf("\nOutput waveform is 1800000Hz and it's duty is 50%%. \n");
+    printf("\nOutput waveform is 2000000Hz and it's duty is 50%%. \n");
 
     /*
       Configure BPWM0 channel 0 init period and duty(up counter type).
-      Period is PLL / (prescaler * (CNR + 1))
+      Period is HIRC / (prescaler * (CNR + 1))
       Duty ratio = (CMR) / (CNR + 1)
-      Period = 72 MHz / (1 * (39 + 1)) = 1800000 Hz
-      Duty ratio = (100) / (39 + 1) = 50%
+      Period = 40 MHz / (1 * (19 + 1)) = 2000000 Hz
+      Duty ratio = (10) / (19 + 1) = 50%
     */
     /* Set BPWM to up counter type(edge aligned) */
     BPWM0->CTL1 &= ~BPWM_CTL1_CNTTYPE0_Msk;
@@ -170,10 +165,10 @@ int32_t main(void)
     BPWM_SET_PRESCALER(BPWM0, 0, 0); /* Divided by 1 */
 
     /* Set BPWM Timer duty */
-    BPWM_SET_CMR(BPWM0, 0, 20);
+    BPWM_SET_CMR(BPWM0, 0, 10);
 
     /* Set BPWM Timer period */
-    BPWM_SET_CNR(BPWM0, 0, 39);
+    BPWM_SET_CNR(BPWM0, 0, 19);
 
     /* Set waveform generation */
     BPWM_SET_OUTPUT_LEVEL(BPWM0, BPWM_CH_0_MASK, BPWM_OUTPUT_HIGH, BPWM_OUTPUT_LOW, BPWM_OUTPUT_NOTHING, BPWM_OUTPUT_NOTHING);
@@ -184,7 +179,7 @@ int32_t main(void)
     /* Start */
     BPWM0->CNTEN |= BPWM_CNTEN_CNTEN0_Msk;
 
-    while(1)
+    while (1)
     {
         printf("\nSelect new duty: \n");
         printf("[1] 100%% \n");
@@ -194,19 +189,19 @@ int32_t main(void)
         printf("[Other] Exit \n");
         u8Option = getchar();
 
-        if(u8Option == '1')
+        if (u8Option == '1')
         {
             u32NewDutyCycle = 100;
         }
-        else if(u8Option == '2')
+        else if (u8Option == '2')
         {
             u32NewDutyCycle = 75;
         }
-        else if(u8Option == '3')
+        else if (u8Option == '3')
         {
             u32NewDutyCycle = 25;
         }
-        else if(u8Option == '4')
+        else if (u8Option == '4')
         {
             u32NewDutyCycle = 0;
         }
@@ -215,6 +210,7 @@ int32_t main(void)
             printf("Exit\n");
             break;
         }
+
         /* Get new comparator value by call CalNewDutyCMR() */
         u32NewCMR = CalNewDutyCMR(BPWM0, 0, u32NewDutyCycle, 100);
         /* Set new comparator value to register */
@@ -226,5 +222,6 @@ int32_t main(void)
     /* Disable output of BPWM0 channel 0 */
     BPWM0->POEN &= ~BPWM_POEN_POEN0_Msk;
 
-    while(1);
+    while (1);
 }
+/*** (C) COPYRIGHT 2026 Nuvoton Technology Corp. ***/

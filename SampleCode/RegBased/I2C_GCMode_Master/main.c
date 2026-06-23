@@ -1,14 +1,11 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * $Revision: 1 $
- * $Date: 20/11/27 $
- * @brief
- *           Show how a Master uses I2C address 0x0 to write data to Slave.
+ * @brief    Show how a Master uses I2C address 0x0 to write data to Slave.
  *           This sample code needs to work with I2C_GCMode_Slave.
- * @note
+ *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -36,14 +33,14 @@ void I2C0_IRQHandler(void)
 
     u32Status = I2C0->STATUS0;
 
-    if(I2C0->TOCTL & I2C_TOCTL_TOIF_Msk)
+    if (I2C0->TOCTL & I2C_TOCTL_TOIF_Msk)
     {
         /* Clear I2C0 Timeout Flag */
         I2C0->TOCTL |= I2C_TOCTL_TOIF_Msk;
     }
     else
     {
-        if(s_I2C0HandlerFn != NULL)
+        if (s_I2C0HandlerFn != NULL)
             s_I2C0HandlerFn(u32Status);
     }
 }
@@ -53,24 +50,24 @@ void I2C0_IRQHandler(void)
 /*---------------------------------------------------------------------------------------------------------*/
 void I2C_MasterTx(uint32_t u32Status)
 {
-    if(u32Status == 0x08)                       /* START has been transmitted */
+    if (u32Status == 0x08)                      /* START has been transmitted */
     {
         I2C0->DAT = g_u8DeviceAddr << 1;     /* Write SLA+W to Register I2CDAT */
         I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
     }
-    else if(u32Status == 0x18)                  /* SLA+W has been transmitted and ACK has been received */
+    else if (u32Status == 0x18)                 /* SLA+W has been transmitted and ACK has been received */
     {
         I2C0->DAT = g_au8MstTxData[g_u8MstDataLen++];
         I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
     }
-    else if(u32Status == 0x20)                  /* SLA+W has been transmitted and NACK has been received */
+    else if (u32Status == 0x20)                 /* SLA+W has been transmitted and NACK has been received */
     {
         I2C_STOP(I2C0);
         I2C_START(I2C0);
     }
-    else if(u32Status == 0x28)                  /* DATA has been transmitted and ACK has been received */
+    else if (u32Status == 0x28)                 /* DATA has been transmitted and ACK has been received */
     {
-        if(g_u8MstDataLen != 3)
+        if (g_u8MstDataLen != 3)
         {
             I2C0->DAT = g_au8MstTxData[g_u8MstDataLen++];
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
@@ -85,27 +82,28 @@ void I2C_MasterTx(uint32_t u32Status)
     {
         /* TO DO */
         printf("Status 0x%x is NOT processed\n", u32Status);
-        if(u32Status == 0x38)                   /* Master arbitration lost, stop I2C and clear SI */
+
+        if (u32Status == 0x38)                  /* Master arbitration lost, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
         }
-        else if(u32Status == 0x00)              /* Master bus error, stop I2C and clear SI */
+        else if (u32Status == 0x00)             /* Master bus error, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
         }
-        else if(u32Status == 0x10)              /* Master repeat start, clear SI */
+        else if (u32Status == 0x10)             /* Master repeat start, clear SI */
         {
             I2C0->DAT = ((g_u8DeviceAddr << 1) | 0x01);   /* Write SLA+R to Register I2CDAT */
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
-	    }
-        else if(u32Status == 0x30)              /* Master transmit data NACK, stop I2C and clear SI */
+        }
+        else if (u32Status == 0x30)             /* Master transmit data NACK, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
-	    }
-        else if(u32Status == 0x48)              /* Master receive address NACK, stop I2C and clear SI */
+        }
+        else if (u32Status == 0x48)             /* Master receive address NACK, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
@@ -116,12 +114,13 @@ void I2C_MasterTx(uint32_t u32Status)
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
         }
     }
+
     I2C_WAIT_SI_CLEAR(I2C0);
 }
 
 void SYS_Init(void)
 {
-	uint32_t u32TimeOutCnt;
+    uint32_t u32TimeOutCnt;
 
 
     /*---------------------------------------------------------------------------------------------------------*/
@@ -133,13 +132,11 @@ void SYS_Init(void)
 
     /* Wait for HIRC clock ready */
     u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-    /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
-    CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
+    while (!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
+        if (--u32TimeOutCnt == 0) break;
+
+    /* Select HCLK clock source as HIRC */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Update System Core Clock */
@@ -275,7 +272,7 @@ int32_t main(void)
     printf("Press any key to continue.\n");
     getchar();
 
-    for(i = 0; i < 0x100; i++)
+    for (i = 0; i < 0x100; i++)
     {
         g_au8MstTxData[0] = (uint8_t)((i & 0xFF00) >> 8);
         g_au8MstTxData[1] = (uint8_t)(i & 0x00FF);
@@ -292,15 +289,17 @@ int32_t main(void)
 
         /* Wait I2C Tx Finish */
         u32TimeOutCnt = I2C_TIMEOUT;
-        while(g_u8MstEndFlag == 0)
+
+        while (g_u8MstEndFlag == 0)
         {
-            if(--u32TimeOutCnt == 0)
+            if (--u32TimeOutCnt == 0)
             {
                 printf("Wait for I2C Tx finish time-out!\n");
                 goto lexit;
             }
         }
     }
+
     printf("Master Access Slave(0x%X) at GC Mode Test OK\n", g_u8DeviceAddr);
 
 lexit:
@@ -309,5 +308,6 @@ lexit:
     /* Close I2C0 */
     I2C0_Close();
 
-    while(1);
+    while (1);
 }
+/*** (C) COPYRIGHT 2026 Nuvoton Technology Corp. ***/

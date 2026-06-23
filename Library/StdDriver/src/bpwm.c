@@ -1,12 +1,14 @@
 /**************************************************************************//**
  * @file     bpwm.c
- * @version  V3.00
- * @brief    BPWM driver source file
+ * @version  V1.00
+ * @brief    NUC1264 series BPWM driver source file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
 *****************************************************************************/
 #include "NuMicro.h"
+
+#define BPWM_MODULE_NULL ((BPWM_T *)0)
 
 /** @addtogroup Standard_Driver Standard Driver
   @{
@@ -34,57 +36,66 @@
  */
 uint32_t BPWM_ConfigCaptureChannel(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32UnitTimeNsec, uint32_t u32CaptureEdge)
 {
-    uint32_t u32PWMClockSrc;
-    uint32_t u32NearestUnitTimeNsec = 0U;
-    uint32_t u32Prescale = 1U, u32CNR = 0xFFFFU;
-    uint8_t u8BreakLoop = 0U;
+    uint32_t u32BPWMClockSrc;
+    uint32_t u32NearestUnitTimeNsec = 0UL;
+    uint32_t u32Prescale = 1UL;
+    uint32_t u32CNR = 0xFFFFUL;
+
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return 0UL;
+    }
 
     (void)u32ChannelNum;
     (void)u32CaptureEdge;
 
     /* clock source is from PCLK */
-    if((((uint32_t)bpwm) == BPWM0_BASE) || (((uint32_t)bpwm) == BPWM2_BASE))
+    if ((bpwm == BPWM0) || (bpwm == BPWM2))
     {
-        u32PWMClockSrc = CLK_GetPCLK0Freq();
+        u32BPWMClockSrc = CLK_GetPCLK0Freq();
     }
-    else/* if((bpwm == BPWM1_BASE)||(bpwm == BPWM3_BASE)) */
+    else/* if BPWM1 or BPWM3 */
     {
-        u32PWMClockSrc = CLK_GetPCLK1Freq();
+        u32BPWMClockSrc = CLK_GetPCLK1Freq();
     }
 
-    u32PWMClockSrc /= 1000UL;
-    for(u32Prescale = 1U; u32Prescale <= 0x1000UL; u32Prescale++)
+    u32BPWMClockSrc /= 1000UL;
+
+    for (u32Prescale = 1UL; u32Prescale <= 0x1000UL; u32Prescale++)
     {
-        u32NearestUnitTimeNsec = (1000000UL * u32Prescale) / u32PWMClockSrc;
-        if(u32NearestUnitTimeNsec < u32UnitTimeNsec)
+        uint32_t u32Exit = 0UL;
+        u32NearestUnitTimeNsec = (1000000UL * u32Prescale) / u32BPWMClockSrc;
+
+        if (u32NearestUnitTimeNsec < u32UnitTimeNsec)
         {
-            if(u32Prescale == 0x1000U)
+            if (u32Prescale == 0x1000UL)    /* limit to the maximum unit time(nano second) */
             {
-                /* limit to the maximum unit time(nano second) */
-                u8BreakLoop = 1U;
+                u32Exit = 1UL;
             }
-            if(!((1000000UL * (u32Prescale + 1UL) > (u32NearestUnitTimeNsec * u32PWMClockSrc))))
+
+            if (!(1000000UL * (u32Prescale + 1UL) > (u32NearestUnitTimeNsec * u32BPWMClockSrc)))
             {
-                u8BreakLoop = 1U;
+                u32Exit = 1UL;
             }
         }
         else
         {
-            u8BreakLoop = 1U;
+            u32Exit = 1UL;
         }
-        if(u8BreakLoop)
+
+        if (u32Exit)
         {
             break;
         }
     }
 
     /* convert to real register value */
-    u32Prescale = u32Prescale - 1U;
     /* all channels share a prescaler */
+    u32Prescale -= 1U;
     BPWM_SET_PRESCALER(bpwm, u32ChannelNum, u32Prescale);
 
     /* set BPWM to down count type(edge aligned) */
-    (bpwm)->CTL1 = (1UL);
+    (bpwm)->CTL1 = BPWM_DOWN_COUNTER;
 
     BPWM_SET_CNR(bpwm, u32ChannelNum, u32CNR);
 
@@ -107,51 +118,72 @@ uint32_t BPWM_ConfigCaptureChannel(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_
  */
 uint32_t BPWM_ConfigOutputChannel(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32Frequency, uint32_t u32DutyCycle)
 {
-    uint32_t u32PWMClockSrc;
-    uint32_t i;
-    uint32_t u32Prescale = 1U, u32CNR = 0xFFFFU;
+    uint32_t u32BPWMClockSrc;
+    uint32_t u32NearestFrequency;
+    uint32_t u32Prescale = 1UL;
+    uint32_t u32CNR = 0xFFFFU;
 
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return 0UL;
+    }
+
+    if (u32Frequency == 0UL)
+    {
+        return u32Frequency;
+    }
     /* clock source is from PCLK */
-    if((((uint32_t)bpwm) == BPWM0_BASE) || (((uint32_t)bpwm) == BPWM2_BASE))
+    if ((bpwm == BPWM0) || (bpwm == BPWM2))
     {
-        u32PWMClockSrc = CLK_GetPCLK0Freq();
+        u32BPWMClockSrc = CLK_GetPCLK0Freq();
     }
-    else/* if((bpwm == BPWM1_BASE)||(bpwm == BPWM3_BASE)) */
+    else/* if BPWM1 or BPWM3 */
     {
-        u32PWMClockSrc = CLK_GetPCLK1Freq();
+        u32BPWMClockSrc = CLK_GetPCLK1Freq();
     }
 
-    for(u32Prescale = 1U; u32Prescale < 0xFFFU; u32Prescale++)/* prescale could be 0~0xFFF */
+    if (u32Frequency > u32BPWMClockSrc)
     {
-        i = (u32PWMClockSrc / u32Frequency) / u32Prescale;
+        return 0UL;
+    }
+
+    for (u32Prescale = 1UL; u32Prescale <= 0x1000UL; u32Prescale++)  /* prescale could be 0~0xFFF */
+    {
+        uint32_t u32NearestCNR = (u32BPWMClockSrc / u32Frequency) / u32Prescale;
+
         /* If target value is larger than CNR, need to use a larger prescaler */
-        if(i <= (0x10000U))
+        if (u32NearestCNR <= (0x10000UL))
         {
-            u32CNR = i;
+            u32CNR = u32NearestCNR;
             break;
         }
     }
+
+    if (u32Prescale > 0x1000UL)
+    {
+        return 0UL;
+    }
+
     /* Store return value here 'cos we're gonna change u32Prescale & u32CNR to the real value to fill into register */
-    i = u32PWMClockSrc / (u32Prescale * u32CNR);
+    u32NearestFrequency = u32BPWMClockSrc / (u32Prescale * u32CNR);
 
     /* convert to real register value */
-    u32Prescale = u32Prescale - 1U;
     /* all channels share a prescaler */
+    u32Prescale -= 1UL;
     BPWM_SET_PRESCALER(bpwm, u32ChannelNum, u32Prescale);
-    /* set BPWM to up counter type(edge aligned) */
+    /* set BPWM to up counter type */
     (bpwm)->CTL1 = BPWM_UP_COUNTER;
 
-    u32CNR = u32CNR - 1U;
+    u32CNR -= 1UL;
     BPWM_SET_CNR(bpwm, u32ChannelNum, u32CNR);
     BPWM_SET_CMR(bpwm, u32ChannelNum, u32DutyCycle * (u32CNR + 1UL) / 100UL);
-
 
     (bpwm)->WGCTL0 = ((bpwm)->WGCTL0 & ~((BPWM_WGCTL0_PRDPCTL0_Msk | BPWM_WGCTL0_ZPCTL0_Msk) << (u32ChannelNum << 1))) | \
                      (BPWM_OUTPUT_HIGH << (u32ChannelNum << 1UL << BPWM_WGCTL0_ZPCTL0_Pos));
     (bpwm)->WGCTL1 = ((bpwm)->WGCTL1 & ~((BPWM_WGCTL1_CMPDCTL0_Msk | BPWM_WGCTL1_CMPUCTL0_Msk) << (u32ChannelNum << 1))) | \
                      (BPWM_OUTPUT_LOW << (u32ChannelNum << 1UL << BPWM_WGCTL1_CMPUCTL0_Pos));
 
-    return(i);
+    return (u32NearestFrequency);
 }
 
 /**
@@ -166,6 +198,11 @@ uint32_t BPWM_ConfigOutputChannel(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t
  */
 void BPWM_Start(BPWM_T *bpwm, uint32_t u32ChannelMask)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (void)u32ChannelMask;
     (bpwm)->CNTEN = BPWM_CNTEN_CNTEN0_Msk;
 }
@@ -198,6 +235,11 @@ void BPWM_Stop(BPWM_T *bpwm, uint32_t u32ChannelMask)
  */
 void BPWM_ForceStop(BPWM_T *bpwm, uint32_t u32ChannelMask)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (void)u32ChannelMask;
     (bpwm)->CNTEN &= ~BPWM_CNTEN_CNTEN0_Msk;
 }
@@ -221,7 +263,12 @@ void BPWM_ForceStop(BPWM_T *bpwm, uint32_t u32ChannelMask)
  */
 void BPWM_EnableADCTrigger(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32Condition)
 {
-    if(u32ChannelNum < 4UL)
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
+    if (u32ChannelNum < 4UL)
     {
         (bpwm)->ADCTS0 &= ~((BPWM_ADCTS0_TRGSEL0_Msk) << (u32ChannelNum << 3));
         (bpwm)->ADCTS0 |= ((BPWM_ADCTS0_TRGEN0_Msk | u32Condition) << (u32ChannelNum << 3));
@@ -244,7 +291,12 @@ void BPWM_EnableADCTrigger(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32Con
  */
 void BPWM_DisableADCTrigger(BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
-    if(u32ChannelNum < 4UL)
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
+    if (u32ChannelNum < 4UL)
     {
         (bpwm)->ADCTS0 &= ~(BPWM_ADCTS0_TRGEN0_Msk << (u32ChannelNum << 3));
     }
@@ -280,7 +332,7 @@ void BPWM_ClearADCTriggerFlag(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32
  * @retval 1 The specified channel trigger ADC to start of conversion flag is set
  * @details This function is used to get BPWM trigger ADC to start of conversion flag for specified channel
  */
-uint32_t BPWM_GetADCTriggerFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
+uint32_t BPWM_GetADCTriggerFlag(const BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
     return (((bpwm)->STATUS & (BPWM_STATUS_ADCTRG0_Msk << u32ChannelNum)) ? 1UL : 0UL);
 }
@@ -313,6 +365,11 @@ void BPWM_EnableCapture(BPWM_T *bpwm, uint32_t u32ChannelMask)
  */
 void BPWM_DisableCapture(BPWM_T *bpwm, uint32_t u32ChannelMask)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (bpwm)->CAPINEN &= ~u32ChannelMask;
     (bpwm)->CAPCTL &= ~u32ChannelMask;
 }
@@ -329,6 +386,11 @@ void BPWM_DisableCapture(BPWM_T *bpwm, uint32_t u32ChannelMask)
  */
 void BPWM_EnableOutput(BPWM_T *bpwm, uint32_t u32ChannelMask)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (bpwm)->POEN |= u32ChannelMask;
 }
 
@@ -344,6 +406,11 @@ void BPWM_EnableOutput(BPWM_T *bpwm, uint32_t u32ChannelMask)
  */
 void BPWM_DisableOutput(BPWM_T *bpwm, uint32_t u32ChannelMask)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (bpwm)->POEN &= ~u32ChannelMask;
 }
 
@@ -361,6 +428,11 @@ void BPWM_DisableOutput(BPWM_T *bpwm, uint32_t u32ChannelMask)
  */
 void BPWM_EnableCaptureInt(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32Edge)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (bpwm)->CAPIEN |= (u32Edge << u32ChannelNum);
 }
 
@@ -378,6 +450,11 @@ void BPWM_EnableCaptureInt(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32Edg
  */
 void BPWM_DisableCaptureInt(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32Edge)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (bpwm)->CAPIEN &= ~(u32Edge << u32ChannelNum);
 }
 
@@ -395,6 +472,11 @@ void BPWM_DisableCaptureInt(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32Ed
  */
 void BPWM_ClearCaptureIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32Edge)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (bpwm)->CAPIF = (u32Edge << u32ChannelNum);
 }
 
@@ -410,9 +492,14 @@ void BPWM_ClearCaptureIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32
  * @retval 3 Rising and falling latch interrupt
  * @details This function is used to get capture interrupt of selected channel.
  */
-uint32_t BPWM_GetCaptureIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
+uint32_t BPWM_GetCaptureIntFlag(const BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
     uint32_t u32CapIf = 0UL;
+
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return 0UL;
+    }
 
     u32CapIf = ((((bpwm)->CAPIF & (BPWM_CAPIF_CAPFIF0_Msk << u32ChannelNum)) ? 1UL : 0UL) << 1);
     u32CapIf |= (((bpwm)->CAPIF & (BPWM_CAPIF_CAPRIF0_Msk << u32ChannelNum)) ? 1UL : 0UL);
@@ -433,6 +520,11 @@ uint32_t BPWM_GetCaptureIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
  */
 void BPWM_EnableDutyInt(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32IntDutyType)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (bpwm)->INTEN |= (u32IntDutyType << u32ChannelNum);
 }
 
@@ -447,6 +539,11 @@ void BPWM_EnableDutyInt(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32IntDut
  */
 void BPWM_DisableDutyInt(BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (bpwm)->INTEN &= (uint32_t)(~((BPWM_DUTY_INT_DOWN_COUNT_MATCH_CMP | BPWM_DUTY_INT_UP_COUNT_MATCH_CMP) << u32ChannelNum));
 }
 
@@ -461,6 +558,11 @@ void BPWM_DisableDutyInt(BPWM_T *bpwm, uint32_t u32ChannelNum)
  */
 void BPWM_ClearDutyIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (bpwm)->INTSTS = (BPWM_INTSTS_CMPUIF0_Msk | BPWM_INTSTS_CMPDIF0_Msk) << u32ChannelNum;
 }
 
@@ -475,8 +577,13 @@ void BPWM_ClearDutyIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
  * @retval 1 Duty interrupt occurred
  * @details This function is used to get duty interrupt flag of selected channel
  */
-uint32_t BPWM_GetDutyIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
+uint32_t BPWM_GetDutyIntFlag(const BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return 0UL;
+    }
+
     return ((((bpwm)->INTSTS & ((BPWM_INTSTS_CMPDIF0_Msk | BPWM_INTSTS_CMPUIF0_Msk) << u32ChannelNum))) ? 1UL : 0UL);
 }
 
@@ -493,6 +600,11 @@ uint32_t BPWM_GetDutyIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
  */
 void BPWM_EnablePeriodInt(BPWM_T *bpwm, uint32_t u32ChannelNum,  uint32_t u32IntPeriodType)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (void)u32ChannelNum;
     (void)u32IntPeriodType;
     (bpwm)->INTEN |= BPWM_INTEN_PIEN0_Msk;
@@ -510,6 +622,11 @@ void BPWM_EnablePeriodInt(BPWM_T *bpwm, uint32_t u32ChannelNum,  uint32_t u32Int
  */
 void BPWM_DisablePeriodInt(BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (void)u32ChannelNum;
     (bpwm)->INTEN &= ~BPWM_INTEN_PIEN0_Msk;
 }
@@ -526,6 +643,11 @@ void BPWM_DisablePeriodInt(BPWM_T *bpwm, uint32_t u32ChannelNum)
  */
 void BPWM_ClearPeriodIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (void)u32ChannelNum;
     (bpwm)->INTSTS = BPWM_INTSTS_PIF0_Msk;
 }
@@ -542,8 +664,13 @@ void BPWM_ClearPeriodIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
  * @details This function is used to get period interrupt of selected channel
  * @note All channels share channel 0's setting.
  */
-uint32_t BPWM_GetPeriodIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
+uint32_t BPWM_GetPeriodIntFlag(const BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return 0UL;
+    }
+
     (void)u32ChannelNum;
     return (((bpwm)->INTSTS & BPWM_INTSTS_PIF0_Msk) ? 1UL : 0UL);
 }
@@ -560,6 +687,11 @@ uint32_t BPWM_GetPeriodIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
  */
 void BPWM_EnableZeroInt(BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (void)u32ChannelNum;
     (bpwm)->INTEN |= BPWM_INTEN_ZIEN0_Msk;
 }
@@ -576,6 +708,11 @@ void BPWM_EnableZeroInt(BPWM_T *bpwm, uint32_t u32ChannelNum)
  */
 void BPWM_DisableZeroInt(BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (void)u32ChannelNum;
     (bpwm)->INTEN &= ~BPWM_INTEN_ZIEN0_Msk;
 }
@@ -592,6 +729,11 @@ void BPWM_DisableZeroInt(BPWM_T *bpwm, uint32_t u32ChannelNum)
  */
 void BPWM_ClearZeroIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (void)u32ChannelNum;
     (bpwm)->INTSTS = BPWM_INTSTS_ZIF0_Msk;
 }
@@ -608,8 +750,13 @@ void BPWM_ClearZeroIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
  * @details This function is used to get zero interrupt of selected channel.
  * @note All channels share channel 0's setting.
  */
-uint32_t BPWM_GetZeroIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
+uint32_t BPWM_GetZeroIntFlag(const BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return 0UL;
+    }
+
     (void)u32ChannelNum;
     return (((bpwm)->INTSTS & BPWM_INTSTS_ZIF0_Msk) ? 1UL : 0UL);
 }
@@ -628,6 +775,11 @@ uint32_t BPWM_GetZeroIntFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
  */
 void BPWM_EnableLoadMode(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32LoadMode)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (bpwm)->CTL0 |= (u32LoadMode << u32ChannelNum);
 }
 
@@ -645,6 +797,11 @@ void BPWM_EnableLoadMode(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32LoadM
  */
 void BPWM_DisableLoadMode(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32LoadMode)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (bpwm)->CTL0 &= ~(u32LoadMode << u32ChannelNum);
 }
 
@@ -666,6 +823,11 @@ void BPWM_DisableLoadMode(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32Load
  */
 void BPWM_SetClockSource(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32ClkSrcSel)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (void)u32ChannelNum;
     (bpwm)->CLKSRC = (u32ClkSrcSel);
 }
@@ -682,8 +844,13 @@ void BPWM_SetClockSource(BPWM_T *bpwm, uint32_t u32ChannelNum, uint32_t u32ClkSr
  * @details This function is used to get the time-base counter reached its maximum value flag of selected channel.
  * @note All channels share channel 0's setting.
  */
-uint32_t BPWM_GetWrapAroundFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
+uint32_t BPWM_GetWrapAroundFlag(const BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return 0UL;
+    }
+
     (void)u32ChannelNum;
     return (((bpwm)->STATUS & BPWM_STATUS_CNTMAX0_Msk) ? 1UL : 0UL);
 }
@@ -700,6 +867,11 @@ uint32_t BPWM_GetWrapAroundFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
  */
 void BPWM_ClearWrapAroundFlag(BPWM_T *bpwm, uint32_t u32ChannelNum)
 {
+    if (bpwm == BPWM_MODULE_NULL)
+    {
+        return;
+    }
+
     (void)u32ChannelNum;
     (bpwm)->STATUS = BPWM_STATUS_CNTMAX0_Msk;
 }

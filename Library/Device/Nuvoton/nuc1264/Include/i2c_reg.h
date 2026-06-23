@@ -1,35 +1,37 @@
 /**************************************************************************//**
  * @file     i2c_reg.h
- * @version  V1.00
+ * @version  V3.00
  * @brief    I2C register definition header file
  *
- * SPDX-License-Identifier: Apache-2.0
- * @copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright SPDX-License-Identifier: Apache-2.0
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #ifndef __I2C_REG_H__
 #define __I2C_REG_H__
 
 #if defined ( __CC_ARM   )
-#pragma anon_unions
+    #pragma anon_unions
 #endif
 
 
- /******************************************************************************/
- /*                Device Specific Peripheral registers structures             */
- /******************************************************************************/
+/******************************************************************************/
+/*                Device Specific Peripheral registers structures             */
+/******************************************************************************/
 
- /** @addtogroup REGISTER Control Register
+/** @addtogroup REGISTER Control Register
 
-   @{
+  @{
 
- */
+*/
 
 
- /*---------------------- Inter-IC Bus Controller -------------------------*/
- /**
-     @addtogroup I2C Inter-IC Bus Controller(I2C)
-     Memory Mapped Structure for I2C Controller
- @{ */
+/*---------------------- Inter-IC Bus Controller -------------------------*/
+/**
+    @addtogroup I2C Inter-IC Bus Controller(I2C)
+    Memory Mapped Structure for I2C Controller
+  @{
+
+*/
 
 typedef struct
 {
@@ -74,9 +76,9 @@ typedef struct
      * |        |          |1 = General Call Function Enabled.
      * |[10:1]  |ADDR      |I2C Address
      * |        |          |The content of this register is irrelevant when I2C is in Master mode
-     * |        |          |In the slave mode, the seven most significant bits must be loaded with the chipu2019s own address
+     * |        |          |In the slave mode, the seven most significant bits must be loaded with the chip's own address
      * |        |          |The I2C hardware will react if either of the address is matched.
-     * |        |          |Note: When software sets 10u2019h000, the address cannot be used.
+     * |        |          |Note: When software set 10'h000, the address can not be used.
      * @var I2C_T::DAT
      * Offset: 0x08  I2C Data Register
      * ---------------------------------------------------------------------------------------------------
@@ -93,10 +95,10 @@ typedef struct
      * |        |          |The three least significant bits are always 0
      * |        |          |The five most significant bits contain the status code
      * |        |          |There are 28 possible status codes
-     * |        |          |When the content of I2C_STATUS0 is F8H, no serial interrupt is requested
-     * |        |          |Others I2C_STATUS0 values correspond to defined I2C states
+     * |        |          |When the content of I2C_STATUS is F8H, no serial interrupt is requested
+     * |        |          |Others I2C_STATUS values correspond to defined I2C states
      * |        |          |When each of these states is entered, a status interrupt is requested (SI = 1)
-     * |        |          |A valid status code is present in I2C_STATUS0 one cycle after SI is set by hardware and is still present one cycle after SI has been reset by software
+     * |        |          |A valid status code is present in I2C_STATUS one cycle after SI is set by hardware and is still present one cycle after SI has been reset by software
      * |        |          |In addition, states 00H stands for a Bus Error
      * |        |          |A Bus Error occurs when a START or STOP condition is present at an illegal position in the formation frame
      * |        |          |Example of illegal position are during the serial transfer of an address byte, a data byte or an acknowledge bit.
@@ -110,9 +112,9 @@ typedef struct
      * |        |          |Note: The minimum value of I2C_CLKDIV is 4.
      * |[15:12] |NFCNT     |Noise Filter Count
      * |        |          |The register bits control the input filter width.
-     * |        |          |0 = Filter width 3*PCLK.
-     * |        |          |1 = Filter width 4*PCLK.
-     * |        |          |N = Filter width (3+N)*PCKL.
+     * |        |          |0 = filter width 3*PCLK
+     * |        |          |1 = filter width 4*PCLK
+     * |        |          |N = filter width (3+N)*PCKL
      * |        |          |Note: Filter width Min :3*PCLK, Max : 18*PCLK
      * @var I2C_T::TOCTL
      * Offset: 0x14  I2C Time-out Control Register
@@ -123,12 +125,12 @@ typedef struct
      * |        |          |This bit is set by hardware when I2C time-out happened and it can interrupt CPU if I2C interrupt enable bit (INTEN) is set to 1.
      * |        |          |Note: Software can write 1 to clear this bit.
      * |[1]     |TOCDIV4   |Time-out Counter Input Clock Divided by 4
-     * |        |          |When enabled, the time-out period is extended 4 times.
+     * |        |          |When Enabled, The time-out period is extend 4 times.
      * |        |          |0 = Time-out period is extend 4 times Disabled.
      * |        |          |1 = Time-out period is extend 4 times Enabled.
      * |[2]     |TOCEN     |Time-out Counter Enable Bit
-     * |        |          |When enabled, the 14-bit time-out counter will start counting when SI is cleared
-     * |        |          |Setting flag SI to u20181u2019 will reset counter and re-start up counting after SI is cleared.
+     * |        |          |When Enabled, the 14-bit time-out counter will start counting when SI is clear
+     * |        |          |Setting flag SI to '1' will reset counter and re-start up counting after SI is cleared.
      * |        |          |0 = Time-out counter Disabled.
      * |        |          |1 = Time-out counter Enabled.
      * @var I2C_T::ADDR1
@@ -141,9 +143,9 @@ typedef struct
      * |        |          |1 = General Call Function Enabled.
      * |[10:1]  |ADDR      |I2C Address
      * |        |          |The content of this register is irrelevant when I2C is in Master mode
-     * |        |          |In the slave mode, the seven most significant bits must be loaded with the chipu2019s own address
+     * |        |          |In the slave mode, the seven most significant bits must be loaded with the chip's own address
      * |        |          |The I2C hardware will react if either of the address is matched.
-     * |        |          |Note: When software sets 10u2019h000, the address cannot be used.
+     * |        |          |Note: When software set 10'h000, the address can not be used.
      * @var I2C_T::ADDR2
      * Offset: 0x1C  I2C Slave Address Register2
      * ---------------------------------------------------------------------------------------------------
@@ -154,9 +156,9 @@ typedef struct
      * |        |          |1 = General Call Function Enabled.
      * |[10:1]  |ADDR      |I2C Address
      * |        |          |The content of this register is irrelevant when I2C is in Master mode
-     * |        |          |In the slave mode, the seven most significant bits must be loaded with the chipu2019s own address
+     * |        |          |In the slave mode, the seven most significant bits must be loaded with the chip's own address
      * |        |          |The I2C hardware will react if either of the address is matched.
-     * |        |          |Note: When software sets 10u2019h000, the address cannot be used.
+     * |        |          |Note: When software set 10'h000, the address can not be used.
      * @var I2C_T::ADDR3
      * Offset: 0x20  I2C Slave Address Register3
      * ---------------------------------------------------------------------------------------------------
@@ -167,9 +169,9 @@ typedef struct
      * |        |          |1 = General Call Function Enabled.
      * |[10:1]  |ADDR      |I2C Address
      * |        |          |The content of this register is irrelevant when I2C is in Master mode
-     * |        |          |In the slave mode, the seven most significant bits must be loaded with the chipu2019s own address
+     * |        |          |In the slave mode, the seven most significant bits must be loaded with the chip's own address
      * |        |          |The I2C hardware will react if either of the address is matched.
-     * |        |          |Note: When software sets 10u2019h000, the address cannot be used.
+     * |        |          |Note: When software set 10'h000, the address can not be used.
      * @var I2C_T::ADDRMSK0
      * Offset: 0x24  I2C Slave Address Mask Register0
      * ---------------------------------------------------------------------------------------------------
@@ -177,11 +179,11 @@ typedef struct
      * | :----: | :----:   | :---- |
      * |[10:1]  |ADDRMSK   |I2C Address Mask
      * |        |          |0 = Mask Disabled (the received corresponding register bit should be exact the same as address register.).
-     * |        |          |1 = Mask Enabled (the received corresponding address bit is donu2019t care.).
+     * |        |          |1 = Mask Enabled (the received corresponding address bit is don't care.).
      * |        |          |I2C bus controllers support multiple address recognition with four address mask register
-     * |        |          |When the bit in the address mask register is set to one, it means the received corresponding address bit is donu2019t-care
+     * |        |          |When the bit in the address mask register is set to one, it means the received corresponding address bit is don't-care
      * |        |          |If the bit is set to zero, that means the received corresponding register bit should be exact the same as address register.
-     * |        |          |Note: The wake-up function cannot use address mask.
+     * |        |          |Note: The wake-up function can not use address mask.
      * @var I2C_T::ADDRMSK1
      * Offset: 0x28  I2C Slave Address Mask Register1
      * ---------------------------------------------------------------------------------------------------
@@ -189,11 +191,11 @@ typedef struct
      * | :----: | :----:   | :---- |
      * |[10:1]  |ADDRMSK   |I2C Address Mask
      * |        |          |0 = Mask Disabled (the received corresponding register bit should be exact the same as address register.).
-     * |        |          |1 = Mask Enabled (the received corresponding address bit is donu2019t care.).
+     * |        |          |1 = Mask Enabled (the received corresponding address bit is don't care.).
      * |        |          |I2C bus controllers support multiple address recognition with four address mask register
-     * |        |          |When the bit in the address mask register is set to one, it means the received corresponding address bit is donu2019t-care
+     * |        |          |When the bit in the address mask register is set to one, it means the received corresponding address bit is don't-care
      * |        |          |If the bit is set to zero, that means the received corresponding register bit should be exact the same as address register.
-     * |        |          |Note: The wake-up function cannot use address mask.
+     * |        |          |Note: The wake-up function can not use address mask.
      * @var I2C_T::ADDRMSK2
      * Offset: 0x2C  I2C Slave Address Mask Register2
      * ---------------------------------------------------------------------------------------------------
@@ -201,11 +203,11 @@ typedef struct
      * | :----: | :----:   | :---- |
      * |[10:1]  |ADDRMSK   |I2C Address Mask
      * |        |          |0 = Mask Disabled (the received corresponding register bit should be exact the same as address register.).
-     * |        |          |1 = Mask Enabled (the received corresponding address bit is donu2019t care.).
+     * |        |          |1 = Mask Enabled (the received corresponding address bit is don't care.).
      * |        |          |I2C bus controllers support multiple address recognition with four address mask register
-     * |        |          |When the bit in the address mask register is set to one, it means the received corresponding address bit is donu2019t-care
+     * |        |          |When the bit in the address mask register is set to one, it means the received corresponding address bit is don't-care
      * |        |          |If the bit is set to zero, that means the received corresponding register bit should be exact the same as address register.
-     * |        |          |Note: The wake-up function cannot use address mask.
+     * |        |          |Note: The wake-up function can not use address mask.
      * @var I2C_T::ADDRMSK3
      * Offset: 0x30  I2C Slave Address Mask Register3
      * ---------------------------------------------------------------------------------------------------
@@ -213,11 +215,11 @@ typedef struct
      * | :----: | :----:   | :---- |
      * |[10:1]  |ADDRMSK   |I2C Address Mask
      * |        |          |0 = Mask Disabled (the received corresponding register bit should be exact the same as address register.).
-     * |        |          |1 = Mask Enabled (the received corresponding address bit is donu2019t care.).
+     * |        |          |1 = Mask Enabled (the received corresponding address bit is don't care.).
      * |        |          |I2C bus controllers support multiple address recognition with four address mask register
-     * |        |          |When the bit in the address mask register is set to one, it means the received corresponding address bit is donu2019t-care
+     * |        |          |When the bit in the address mask register is set to one, it means the received corresponding address bit is don't-care
      * |        |          |If the bit is set to zero, that means the received corresponding register bit should be exact the same as address register.
-     * |        |          |Note: The wake-up function cannot use address mask.
+     * |        |          |Note: The wake-up function can not use address mask.
      * @var I2C_T::WKCTL
      * Offset: 0x3C  I2C Wake-up Control Register
      * ---------------------------------------------------------------------------------------------------
@@ -225,11 +227,11 @@ typedef struct
      * | :----: | :----:   | :---- |
      * |[0]     |WKEN      |I2C Wake-up Enable Bit
      * |        |          |0 = I2C wake-up function Disabled.
-     * |        |          |1= I2C wake-up function Enabled.
+     * |        |          |1 = I2C wake-up function Enabled.
      * |[7]     |NHDBUSEN  |I2C No Hold BUS Enable Bit
      * |        |          |0 = I2C hold bus after wake-up.
-     * |        |          |1= I2C donu2019t hold bus after wake-up.
-     * |        |          |Note: The I2C controller could respond when WKIF event is not clear, it may cause error data transmitted or received
+     * |        |          |1 = I2C don't hold bus after wake-up.
+     * |        |          |Note: I2C controller could response when WKIF event is not clear, it may cause error data transmitted or received
      * |        |          |If data transmitted or received when WKIF event is not clear, user must reset I2C controller and execute the original operation again.
      * @var I2C_T::WKSTS
      * Offset: 0x40  I2C Wake-up Status Register
@@ -240,34 +242,51 @@ typedef struct
      * |        |          |When chip is woken up from Power-down mode by I2C, this bit is set to 1
      * |        |          |Software can write 1 to clear this bit.
      * |[1]     |WKAKDONE  |Wakeup Address Frame Acknowledge Bit Done
-     * |        |          |0 = The ACK bit cycle of address match frame isnu2019t done.
+     * |        |          |0 = The ACK bit cycle of address match frame isn't done.
      * |        |          |1 = The ACK bit cycle of address match frame is done in power-down.
-     * |        |          |Note: This bit canu2019t release WKIF. Software can write 1 to clear this bit.
-     * |[2]     |WRSTSWK   |Read/Write Status Bit in Address Wakeup Frame (Read Only)
+     * |        |          |Note: This bit can't release WKIF. Software can write 1 to clear this bit.
+     * |[2]     |WRSTSWK   |Read/Write Status Bit in Address Wakeup Frame
      * |        |          |0 = Write command be record on the address match wakeup frame.
      * |        |          |1 = Read command be record on the address match wakeup frame.
-     * |        |          |Note: This bit will be cleared when software can write 1 to WKAKDONE (I2C_WKSTS[1]) bit.
+     * |        |          |Note: This bit will be cleared when software can write 1 to WKAKDONE bit.
      * @var I2C_T::CTL1
      * Offset: 0x44  I2C Control Register 1
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
      * |[0]     |TXPDMAEN  |PDMA Transmit Channel Available
-     * |        |          |0 = Transmit PDMA function Disabled.
-     * |        |          |1 = Transmit PDMA function Enabled.
+     * |        |          |0 = Transmit PDMA function disable.
+     * |        |          |1 = Transmit PDMA function enable.
      * |[1]     |RXPDMAEN  |PDMA Receive Channel Available
-     * |        |          |0 = Receive PDMA function Disabled.
-     * |        |          |1 = Receive PDMA function Enabled.
+     * |        |          |0 = Receive PDMA function disable.
+     * |        |          |1 = Receive PDMA function enable.
      * |[2]     |PDMARST   |PDMA Reset
      * |        |          |0 = No effect.
      * |        |          |1 = Reset the I2C request to PDMA.
+     * |[3]     |OVRIEN    |I2C over Run Interrupt Control Bit
+     * |        |          |Setting OVRIEN to logic 1 will send a interrupt to system when the TWOFF bit is enabled and there is over run event in received buffer.
+     * |[4]     |UDRIEN    |I2C Under Run Interrupt Control Bit
+     * |        |          |Setting UDRIEN to logic 1 will send a interrupt to system when the TWOFF bit is enabled and there is under run event happened in transmitted buffer.
+     * |[5]     |TWOBUFEN  |Two-level BUFFER Enable Bit
+     * |        |          |0 = Two-level buffer Disabled.
+     * |        |          |1 = Two-level buffer Enabled.
+     * |        |          |Set to enable the two-level buffer for I2C transmitted or received buffer. It is used to improve the performance of the I2C bus.
      * |[8]     |PDMASTR   |PDMA Stretch Bit
      * |        |          |0 = I2C send STOP automatically after PDMA transfer done. (only master TX)
      * |        |          |1 = I2C SCL bus is stretched by hardware after PDMA transfer done if the SI is not cleared
      * |        |          |(only master TX)
-     * |[9]     |ADDR10EN  |Address 10-bit Function Enable Bit
-     * |        |          |0 = Address match 10-bit function Disabled.
-     * |        |          |1 = Address match 10-bit function Enabled.
+     * |[9]     |ADDR10EN  |Address 10-bit Function Enable
+     * |        |          |0 = Address match 10-bit function is disabled.
+     * |        |          |1 = Address match 10-bit function is enabled.
+     * |[17:16] |DPBITSEL  |Data Phase Bit Count Select
+     * |        |          |00 = DPCIF never set by hardware.
+     * |        |          |01 = When I2C is transfer data and bit count equal to 6, DPCIF will be set by hardware.
+     * |        |          |10 = When I2C is transfer data and bit count equal to 7, DPCIF will be set by hardware.
+     * |        |          |11 = When I2C is transfer data and bit count equal to 8, DPCIF will be set by hardware.
+     * |[20]    |DPCINTEN  |Data Phase Count Interrupt Enable Bit
+     * |        |          |0 = Data Phase Count Interrupt Disabled.
+     * |        |          |1 = Data Phase Count Interrupt Enabled.
+     * |[21]    |SRCINTEN  |Slave Read Command Interrupt Enable Bit
      * @var I2C_T::STATUS1
      * Offset: 0x48  I2C Status Register 1
      * ---------------------------------------------------------------------------------------------------
@@ -285,12 +304,33 @@ typedef struct
      * |[3]     |ADMAT3    |I2C Address 3 Match Status
      * |        |          |When address 3 is matched, hardware will inform which address used
      * |        |          |This bit will set to 1, and software can write 1 to clear this bit.
-     * |[8]     |ONBUSY    |On Bus Busy (Read Only)
+     * |[4]     |FULL      |TWO-LEVEL BUFFER FULL
+     * |        |          |This bit indicates two-level buffer TX or RX full or not when the TWOBUFEN = 1.
+     * |        |          |This bit is set when POINTER is equal to 2
+     * |        |          |Note: This bit is read only.
+     * |[5]     |EMPTY     |TWO-LEVEL BUFFER EMPTY
+     * |        |          |This bit indicates two-level buffer TX or RX empty or not when the TWOBUFEN = 1.
+     * |        |          |This bit is set when POINTER is equal to 0.
+     * |        |          |Note: This bit is read only.
+     * |[6]     |OVR       |I2C over Run Status Bit
+     * |        |          |This bit indicates the received two-level buffer TX or RX is over run when the TWOBUFEN = 1.
+     * |        |          |Note: This bit is read only.
+     * |[7]     |UDR       |I2C Under Run Status Bit
+     * |        |          |This bit indicates the transmitted two-level buffer TX or RX is under run when the TWOBUFEN = 1.
+     * |        |          |Note: This bit is read only.
+     * |[8]     |ONBUSY    |On Bus Busy
      * |        |          |Indicates that a communication is in progress on the bus
      * |        |          |It is set by hardware when a START condition is detected
      * |        |          |It is cleared by hardware when a STOP condition is detected.
      * |        |          |0 = The bus is IDLE (both SCL and SDA High).
      * |        |          |1 = The bus is busy.
+     * |        |          |Note:This bit is read only.
+     * |[20]    |DPCIF     |Data Phase Count Interrupt Flag
+     * |        |          |This bit is set by hardware when I2C transfer bit count equal to DPBITSEL setting
+     * |        |          |This bit is cleared by write 1 to it.
+     * |[21]    |SARCIF    |Slave Address Read Command Interrupt Flag
+     * |        |          |This bit is set by hardware when I2C receive address match read command.
+     * |        |          |This bit is cleared by write 1 to it.
      * @var I2C_T::TMCTL
      * Offset: 0x4C  I2C Timing Configure Control Register
      * ---------------------------------------------------------------------------------------------------
@@ -321,9 +361,9 @@ typedef struct
      * |        |          |Note: When I2C enters Power-down mode, the bit should be enabled after wake-up if needed PEC calculation.
      * |[2]     |BMDEN     |Bus Management Device Default Address Enable Bit
      * |        |          |0 = Device default address Disable
-     * |        |          |When the address 0u2019b1100001x comes and either BMDEN or ACKMEN is disabled, the device responses NACK.
+     * |        |          |When the address 0'b1100001x coming and the both of BMDEN and ACKMEN are enabled, the device responses NACKed
      * |        |          |1 = Device default address Enabled
-     * |        |          |When the address 0u2019b1100001x comes and both BMDEN and ACKMEN are enabled, the device responses ACK.
+     * |        |          |When the address 0'b1100001x coming and the both of BMDEN and ACKMEN are enabled, the device responses ACKed.
      * |[3]     |BMHEN     |Bus Management Host Enable Bit
      * |        |          |0 = Host function Disabled.
      * |        |          |1 = Host function Enabled.
@@ -349,16 +389,16 @@ typedef struct
      * |        |          |1 = PEC transmission is requested.
      * |        |          |Note: 1.This bit has no effect in slave mode when ACKMEN =0.
      * |[9]     |TIDLE     |Timer Check in Idle State
-     * |        |          |The TIDLE is used to calculate the time-out of clock low in bus active and the idle period in bus Idle
+     * |        |          |The BUSTOUT is used to calculate the time-out of clock low in bus active and the idle period in bus Idle
      * |        |          |This bit is used to define which condition is enabled.
-     * |        |          |0 = TIDLE is used to calculate the clock low period in bus active.
-     * |        |          |1 = TIDLE is used to calculate the IDLE period in bus Idle.
+     * |        |          |0 = The BUSTOUT is used to calculate the clock low period in bus active.
+     * |        |          |1 = The BUSTOUT is used to calculate the IDLE period in bus Idle.
      * |        |          |Note: The BUSY (I2C_BUSSTS[0]) indicate the current bus state.
-     * |[10]    |PECCLR    |PEC Clear at Repeat
-     * |        |          |The calculation of PEC starts when PECEN is set to 1 and it is cleared when the STA or STO bit is detected
-     * |        |          |This PECCLR bit used to enable the condition of Repeat START can clear the PEC calculation.
-     * |        |          |0 = PEC calculation is cleared by u201CRepeat STARTu201D function Disabled.
-     * |        |          |1 = PEC calculation is cleared by u201CRepeat STARTu201D function Enabled.
+     * |[10]    |PECCLR    |PEC Clear at Repeat Start
+     * |        |          |The calculation of PEC starts when PECEN is set to 1 and it is clear when the STA or STO bit is detected
+     * |        |          |This PECCLR bit is used to enable the condition of REPEAT START can clear the PEC calculation.
+     * |        |          |0 = The PEC calculation is cleared by "Repeat Start" function is Disabled.
+     * |        |          |1 = The PEC calculation is cleared by "Repeat Start"" function is Enabled.
      * |[11]    |ACKM9SI   |Acknowledge Manual Enable Extra SI Interrupt
      * |        |          |0 = There is no SI interrupt in the 9th clock cycle when the BUSEN =1 and ACKMEN =1.
      * |        |          |1 = There is SI interrupt in the 9th clock cycle when the BUSEN =1 and ACKMEN =1.
@@ -401,7 +441,7 @@ typedef struct
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[0]     |BUSY      |Bus Busy (Read Only)
+     * |[0]     |BUSY      |Bus Busy
      * |        |          |Indicates that a communication is in progress on the bus
      * |        |          |It is set by hardware when a START condition is detected
      * |        |          |It is cleared by hardware when a STOP condition is detected
@@ -413,7 +453,7 @@ typedef struct
      * |        |          |Note: Software can write 1 to clear this bit.
      * |[2]     |PECERR    |PEC Error in Reception
      * |        |          |0 = PEC value equal the received PEC data packet.
-     * |        |          |1 = PEC value doesnu2019t match the receive PEC data packet.
+     * |        |          |1 = PEC value doesn't match the receive PEC data packet.
      * |        |          |Note: Software can write 1 to clear this bit.
      * |[3]     |ALERT     |SMBus Alert Status
      * |        |          |Device Mode (BMHEN =0).
@@ -422,11 +462,10 @@ typedef struct
      * |        |          |Host Mode (BMHEN =1).
      * |        |          |0 = No SMBALERT event.
      * |        |          |1 = There is SMBALERT event (falling edge) is detected in SMALERT pin when the BMHEN = 1 (SMBus host configuration) and the ALERTEN = 1.
-     * |        |          |Note: 1
-     * |        |          |The SMBALERT pin is an open-drain pin, the pull-high resistor is must in the system
-     * |        |          |2
-     * |        |          |Software can write 1 to clear this bit.
-     * |[4]     |SCTLDIN   |Bus Suspend or Control Signal Input Status (Read Only)
+     * |        |          |Note:
+     * |        |          |1. The SMBALERT pin is an open-drain pin, the pull-high resistor is must in the system
+     * |        |          |2.     Software can write 1 to clear this bit.
+     * |[4]     |SCTLDIN   |Bus Suspend or Control Signal Input Status
      * |        |          |0 = The input status of SUSCON pin is 0.
      * |        |          |1 = The input status of SUSCON pin is 1.
      * |[5]     |BUSTO     |Bus Time-out Status
@@ -609,11 +648,29 @@ typedef struct
 #define I2C_CTL1_PDMARST_Pos             (2)                                               /*!< I2C_T::CTL1: PDMARST Position          */
 #define I2C_CTL1_PDMARST_Msk             (0x1ul << I2C_CTL1_PDMARST_Pos)                   /*!< I2C_T::CTL1: PDMARST Mask              */
 
+#define I2C_CTL1_OVRIEN_Pos              (3)                                               /*!< I2C_T::CTL1: OVRIEN Position           */
+#define I2C_CTL1_OVRIEN_Msk              (0x1ul << I2C_CTL1_OVRIEN_Pos)                    /*!< I2C_T::CTL1: OVRIEN Mask               */
+
+#define I2C_CTL1_UDRIEN_Pos              (4)                                               /*!< I2C_T::CTL1: UDRIEN Position           */
+#define I2C_CTL1_UDRIEN_Msk              (0x1ul << I2C_CTL1_UDRIEN_Pos)                    /*!< I2C_T::CTL1: UDRIEN Mask               */
+
+#define I2C_CTL1_TWOBUFEN_Pos            (5)                                               /*!< I2C_T::CTL1: TWOBUFEN Position         */
+#define I2C_CTL1_TWOBUFEN_Msk            (0x1ul << I2C_CTL1_TWOBUFEN_Pos)                  /*!< I2C_T::CTL1: TWOBUFEN Mask             */
+
 #define I2C_CTL1_PDMASTR_Pos             (8)                                               /*!< I2C_T::CTL1: PDMASTR Position          */
 #define I2C_CTL1_PDMASTR_Msk             (0x1ul << I2C_CTL1_PDMASTR_Pos)                   /*!< I2C_T::CTL1: PDMASTR Mask              */
 
 #define I2C_CTL1_ADDR10EN_Pos            (9)                                               /*!< I2C_T::CTL1: ADDR10EN Position         */
 #define I2C_CTL1_ADDR10EN_Msk            (0x1ul << I2C_CTL1_ADDR10EN_Pos)                  /*!< I2C_T::CTL1: ADDR10EN Mask             */
+
+#define I2C_CTL1_DPBITSEL_Pos            (16)                                              /*!< I2C_T::CTL: DPBITSEL Position          */
+#define I2C_CTL1_DPBITSEL_Msk            (0x3ul << I2C_CTL1_DPBITSEL_Pos)                  /*!< I2C_T::CTL: DPBITSEL Mask              */
+
+#define I2C_CTL1_DPCINTEN_Pos            (20)                                              /*!< I2C_T::CTL: DPCINTEN Position          */
+#define I2C_CTL1_DPCINTEN_Msk            (0x1ul << I2C_CTL1_DPCINTEN_Pos)                  /*!< I2C_T::CTL: DPCINTEN Mask              */
+
+#define I2C_CTL1_SRCINTEN_Pos            (21)                                              /*!< I2C_T::CTL: SRCINTEN Position          */
+#define I2C_CTL1_SRCINTEN_Msk            (0x1ul << I2C_CTL1_SRCINTEN_Pos)                  /*!< I2C_T::CTL: SRCINTEN Mask              */
 
 #define I2C_STATUS1_ADMAT0_Pos           (0)                                               /*!< I2C_T::STATUS1: ADMAT0 Position        */
 #define I2C_STATUS1_ADMAT0_Msk           (0x1ul << I2C_STATUS1_ADMAT0_Pos)                 /*!< I2C_T::STATUS1: ADMAT0 Mask            */
@@ -627,8 +684,26 @@ typedef struct
 #define I2C_STATUS1_ADMAT3_Pos           (3)                                               /*!< I2C_T::STATUS1: ADMAT3 Position        */
 #define I2C_STATUS1_ADMAT3_Msk           (0x1ul << I2C_STATUS1_ADMAT3_Pos)                 /*!< I2C_T::STATUS1: ADMAT3 Mask            */
 
+#define I2C_STATUS1_FULL_Pos             (4)                                               /*!< I2C_T::STATUS1: FULL Position          */
+#define I2C_STATUS1_FULL_Msk             (0x1ul << I2C_STATUS1_FULL_Pos)                   /*!< I2C_T::STATUS1: FULL Mask              */
+
+#define I2C_STATUS1_EMPTY_Pos            (5)                                               /*!< I2C_T::STATUS1: EMPTY Position         */
+#define I2C_STATUS1_EMPTY_Msk            (0x1ul << I2C_STATUS1_EMPTY_Pos)                  /*!< I2C_T::STATUS1: EMPTY Mask             */
+
+#define I2C_STATUS1_OVR_Pos              (6)                                               /*!< I2C_T::STATUS1: OVR Position           */
+#define I2C_STATUS1_OVR_Msk              (0x1ul << I2C_STATUS1_OVR_Pos)                    /*!< I2C_T::STATUS1: OVR Mask               */
+
+#define I2C_STATUS1_UDR_Pos              (7)                                               /*!< I2C_T::STATUS1: UDR Position           */
+#define I2C_STATUS1_UDR_Msk              (0x1ul << I2C_STATUS1_UDR_Pos)                    /*!< I2C_T::STATUS1: UDR Mask               */
+
 #define I2C_STATUS1_ONBUSY_Pos           (8)                                               /*!< I2C_T::STATUS1: ONBUSY Position        */
 #define I2C_STATUS1_ONBUSY_Msk           (0x1ul << I2C_STATUS1_ONBUSY_Pos)                 /*!< I2C_T::STATUS1: ONBUSY Mask            */
+
+#define I2C_STATUS1_DPCIF_Pos            (20)                                              /*!< I2C_T::STATUS1: DPCIF Position         */
+#define I2C_STATUS1_DPCIF_Msk            (0x1ul << I2C_STATUS1_DPCIF_Pos)                  /*!< I2C_T::STATUS1: DPCIF Mask             */
+
+#define I2C_STATUS1_SARCIF_Pos           (21)                                              /*!< I2C_T::STATUS1: SARCIF Position        */
+#define I2C_STATUS1_SARCIF_Msk           (0x1ul << I2C_STATUS1_SARCIF_Pos)                 /*!< I2C_T::STATUS1: SARCIF Mask            */
 
 #define I2C_TMCTL_STCTL_Pos              (0)                                               /*!< I2C_T::TMCTL: STCTL Position           */
 #define I2C_TMCTL_STCTL_Msk              (0x1fful << I2C_TMCTL_STCTL_Pos)                  /*!< I2C_T::TMCTL: STCTL Mask               */
@@ -736,7 +811,7 @@ typedef struct
 /**@}*/ /* end of REGISTER group */
 
 #if defined ( __CC_ARM   )
-#pragma no_anon_unions
+    #pragma no_anon_unions
 #endif
 
 #endif /* __I2C_REG_H__ */

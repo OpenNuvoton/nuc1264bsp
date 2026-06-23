@@ -1,12 +1,11 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * @brief
- *           Demonstrate how to set I2C Master mode and Slave mode.
+ * @brief    Demonstrate how to set I2C Master mode and Slave mode.
  *           And show how a master access a slave on a chip.
- * @note
+ *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -15,9 +14,9 @@
 #define SLV_10BIT_GC_ADDR (0x00<<2)
 
 #if 0
-#define DbgPrintf printf
+    #define DbgPrintf printf
 #else
-#define DbgPrintf(...)
+    #define DbgPrintf(...)
 #endif
 
 /*---------------------------------------------------------------------------------------------------------*/
@@ -38,7 +37,7 @@ volatile uint8_t g_u8DeviceHAddr;
 volatile uint8_t g_u8DeviceLAddr;
 volatile uint32_t g_u32I2CMPort, g_u32I2CSPort;
 
-typedef void (*I2C_FUNC)(I2C_T* tI2C, uint32_t u32Status);
+typedef void (*I2C_FUNC)(I2C_T *tI2C, uint32_t u32Status);
 
 static volatile I2C_FUNC s_I2C0HandlerFn = NULL;
 static volatile I2C_FUNC s_I2C1HandlerFn = NULL;
@@ -51,14 +50,14 @@ void I2C0_IRQHandler(void)
 
     u32Status = I2C_GET_STATUS(I2C0);
 
-    if(I2C0->TOCTL & I2C_TOCTL_TOIF_Msk)
+    if (I2C0->TOCTL & I2C_TOCTL_TOIF_Msk)
     {
         /* Clear I2C0 Timeout Flag */
         I2C0->TOCTL |= I2C_TOCTL_TOIF_Msk;
     }
     else
     {
-        if(s_I2C0HandlerFn != NULL)
+        if (s_I2C0HandlerFn != NULL)
             s_I2C0HandlerFn(I2C0, u32Status);
     }
 }
@@ -72,14 +71,14 @@ void I2C1_IRQHandler(void)
 
     u32Status = I2C_GET_STATUS(I2C1);
 
-    if(I2C1->TOCTL & I2C_TOCTL_TOIF_Msk)
+    if (I2C1->TOCTL & I2C_TOCTL_TOIF_Msk)
     {
         /* Clear I2C1 Timeout Flag */
         I2C1->TOCTL |= I2C_TOCTL_TOIF_Msk;
     }
     else
     {
-        if(s_I2C1HandlerFn != NULL)
+        if (s_I2C1HandlerFn != NULL)
             s_I2C1HandlerFn(I2C1, u32Status);
     }
 }
@@ -98,13 +97,11 @@ void SYS_Init(void)
 
     /* Wait for HIRC clock ready */
     u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-    /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
-    CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
+    while (!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
+        if (--u32TimeOutCnt == 0) break;
+
+    /* Select HCLK clock source as HIRC */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Update System Core Clock */
@@ -132,11 +129,12 @@ void SYS_Init(void)
     SET_I2C0_SDA_PC0();
     SET_I2C0_SCL_PC1();
 
-    SYS->GPA_MFPL = (SYS->GPA_MFPL & ~SYS_GPA_MFPL_PA2MFP_Msk) | (9UL << SYS_GPA_MFPL_PA2MFP_Pos);
-    SYS->GPA_MFPL = (SYS->GPA_MFPL & ~SYS_GPA_MFPL_PA3MFP_Msk) | (9UL << SYS_GPA_MFPL_PA3MFP_Pos);
+    SET_I2C1_SDA_PB0();
+    SET_I2C1_SCL_PB1();
 
     /* I2C pins enable schmitt trigger */
-    PC->SMTEN |= GPIO_SMTEN_SMTEN0_Msk | GPIO_SMTEN_SMTEN1_Msk | GPIO_SMTEN_SMTEN4_Msk | GPIO_SMTEN_SMTEN5_Msk;
+    PC->SMTEN |= GPIO_SMTEN_SMTEN0_Msk | GPIO_SMTEN_SMTEN1_Msk;
+    PB->SMTEN |= GPIO_SMTEN_SMTEN0_Msk | GPIO_SMTEN_SMTEN1_Msk;
 }
 
 void UART0_Init()
@@ -234,13 +232,13 @@ void I2CM_Init_10bit(I2C_T *i2c, uint32_t u32BusClock)
 {
     uint32_t u32CLK;
 
-    if(i2c == I2C0)
+    if (i2c == I2C0)
     {
         CLK->APBCLK0 |= (CLK_APBCLK0_I2C0CKEN_Msk);
         SYS->IPRST1 |= (1 << SYS_IPRST1_I2C0RST_Pos);
         SYS->IPRST1 &= ~SYS_IPRST1_I2C0RST_Msk;
     }
-    else if(i2c == I2C1)
+    else if (i2c == I2C1)
     {
         CLK->APBCLK0 |= (CLK_APBCLK0_I2C1CKEN_Msk);
         SYS->IPRST1 |= (1 << SYS_IPRST1_I2C1RST_Pos);
@@ -259,8 +257,10 @@ void I2CM_Init_10bit(I2C_T *i2c, uint32_t u32BusClock)
 
     /* I2C0 bus clock 100K divider setting, I2CLK = PCLK/(100K*4)-1 */
     u32CLK = (uint32_t)(((g_u32PCLKClock * 10) / (u32BusClock * 4) + 5) / 10 - 1); /* Compute proper divider for I2C clock */
-    if(u32CLK < 4)
+
+    if (u32CLK < 4)
         u32CLK = 4;
+
     i2c->CLKDIV = u32CLK;
 
     /* Get I2C0 Bus Clock */
@@ -271,13 +271,13 @@ void I2CS_Init_10bit(I2C_T *i2c, uint32_t u32BusClock)
 {
     uint32_t u32CLK;
 
-    if(i2c == I2C0)
+    if (i2c == I2C0)
     {
         CLK->APBCLK0 |= (CLK_APBCLK0_I2C0CKEN_Msk);
         SYS->IPRST1 |= (1 << SYS_IPRST1_I2C0RST_Pos);
         SYS->IPRST1 &= ~SYS_IPRST1_I2C0RST_Msk;
     }
-    else if(i2c == I2C1)
+    else if (i2c == I2C1)
     {
         CLK->APBCLK0 |= (CLK_APBCLK0_I2C1CKEN_Msk);
         SYS->IPRST1 |= (1 << SYS_IPRST1_I2C1RST_Pos);
@@ -295,8 +295,10 @@ void I2CS_Init_10bit(I2C_T *i2c, uint32_t u32BusClock)
 
     /* I2C1 bus clock 100K divider setting, I2CLK = PCLK/(100K*4)-1 */
     u32CLK = (uint32_t)(((g_u32PCLKClock * 10) / (u32BusClock * 4) + 5) / 10 - 1); /* Compute proper divider for I2C clock */
-    if(u32CLK < 4)
+
+    if (u32CLK < 4)
         u32CLK = 4;
+
     i2c->CLKDIV = u32CLK;
     /* Get I2C0 Bus Clock */
     printf("I2CS clock %d Hz\n", (g_u32PCLKClock / (((i2c->CLKDIV) + 1) << 2)));
@@ -304,34 +306,37 @@ void I2CS_Init_10bit(I2C_T *i2c, uint32_t u32BusClock)
 
 }
 
-void I2C_10bit_LB_SlaveTRx(I2C_T* tI2CS, uint32_t u32Status)
+void I2C_10bit_LB_SlaveTRx(I2C_T *tI2CS, uint32_t u32Status)
 {
     DbgPrintf("I2C_10bit_LB_SlaveTRx status(0x%X)\n", u32Status);
-    if(u32Status == 0x60)                       /* Own SLA+W has been receive; ACK has been return */
+
+    if (u32Status == 0x60)                      /* Own SLA+W has been receive; ACK has been return */
     {
         g_u8SlvDataLen = 0;
         DbgPrintf("S << SLV address(0x%X)\n", (unsigned char)(tI2CS->DAT));
         I2C_SET_CONTROL_REG(tI2CS, I2C_CTL_SI_AA);
     }
-    else if(u32Status == 0x80)                 /* Previously address with own SLA address
+    else if (u32Status == 0x80)                 /* Previously address with own SLA address
                                                    Data has been received; ACK has been returned*/
     {
         g_au8SlvRxData[g_u8SlvDataLen] = (unsigned char)(tI2CS->DAT);
         DbgPrintf("S << SLV Receive Data(0x%X)\n", g_au8SlvRxData[g_u8SlvDataLen]);
         g_u8SlvDataLen++;
 
-        if(g_u8SlvDataLen == 2)
+        if (g_u8SlvDataLen == 2)
         {
             slave_buff_addr = (g_au8SlvRxData[0] << 8) + g_au8SlvRxData[1];
         }
-        if(g_u8SlvDataLen == 3)
+
+        if (g_u8SlvDataLen == 3)
         {
             g_au8SlvData[slave_buff_addr] = g_au8SlvRxData[2];
             g_u8SlvDataLen = 0;
         }
+
         I2C_SET_CONTROL_REG(tI2CS, I2C_CTL_SI_AA);
     }
-    else if(u32Status == 0xA8)                  /* Own SLA+R has been receive; ACK has been return */
+    else if (u32Status == 0xA8)                 /* Own SLA+R has been receive; ACK has been return */
     {
         DbgPrintf("S << SLV address(0x%X)\n", (unsigned char)(tI2CS->DAT));
         tI2CS->DAT = g_au8SlvData[slave_buff_addr];
@@ -339,18 +344,18 @@ void I2C_10bit_LB_SlaveTRx(I2C_T* tI2CS, uint32_t u32Status)
         slave_buff_addr++;
         I2C_SET_CONTROL_REG(tI2CS, I2C_CTL_SI_AA);
     }
-    else if(u32Status == 0xC0)                 /* Data byte or last data in I2CDAT has been transmitted
+    else if (u32Status == 0xC0)                 /* Data byte or last data in I2CDAT has been transmitted
                                                    Not ACK has been received */
     {
         I2C_SET_CONTROL_REG(tI2CS, I2C_CTL_SI_AA);
     }
-    else if(u32Status == 0x88)                 /* Previously addressed with own SLA address; NOT ACK has
+    else if (u32Status == 0x88)                 /* Previously addressed with own SLA address; NOT ACK has
                                                    been returned */
     {
         g_u8SlvDataLen = 0;
         I2C_SET_CONTROL_REG(tI2CS, I2C_CTL_SI_AA);
     }
-    else if(u32Status == 0xA0)                 /* A STOP or repeated START has been received while still
+    else if (u32Status == 0xA0)                 /* A STOP or repeated START has been received while still
                                                    addressed as Slave/Receiver*/
     {
         g_u8SlvDataLen = 0;
@@ -360,45 +365,48 @@ void I2C_10bit_LB_SlaveTRx(I2C_T* tI2CS, uint32_t u32Status)
     {
         /* TO DO */
         printf("Status 0x%x is NOT processed\n", u32Status);
-        if(u32Status == 0x68)               /* Slave receive arbitration lost, clear SI */
+
+        if (u32Status == 0x68)              /* Slave receive arbitration lost, clear SI */
         {
             I2C_SET_CONTROL_REG(tI2CS, I2C_CTL_SI_AA);
         }
-        else if(u32Status == 0xB0)          /* Address transmit arbitration lost, clear SI  */
+        else if (u32Status == 0xB0)         /* Address transmit arbitration lost, clear SI  */
         {
             I2C_SET_CONTROL_REG(tI2CS, I2C_CTL_SI_AA);
-	    }
+        }
         else                                /* Slave bus error, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(tI2CS, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(tI2CS, I2C_CTL_SI);
         }
     }
+
     I2C_WAIT_SI_CLEAR(tI2CS);
 }
 
 
-void I2C_10bit_LB_MasterRx(I2C_T* tI2CM, uint32_t u32Status)
+void I2C_10bit_LB_MasterRx(I2C_T *tI2CM, uint32_t u32Status)
 {
     DbgPrintf("I2C_10bit_LB_MasterRx status(0x%X)\n", u32Status);
-    if(u32Status == 0x08)                       /* START has been transmitted and prepare SLA+W */
+
+    if (u32Status == 0x08)                      /* START has been transmitted and prepare SLA+W */
     {
         tI2CM->DAT = g_u8DeviceHAddr << 1;     /* Write SLA+W to Register I2CDAT */
         I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
     }
-    else if(u32Status == 0x18)                  /* SLA+W has been transmitted and ACK has been received */
+    else if (u32Status == 0x18)                 /* SLA+W has been transmitted and ACK has been received */
     {
         tI2CM->DAT = g_au8MstTxData[g_u8MstDataLen++];
         I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
     }
-    else if(u32Status == 0x20)                  /* SLA+W has been transmitted and NACK has been received */
+    else if (u32Status == 0x20)                 /* SLA+W has been transmitted and NACK has been received */
     {
         I2C_STOP(tI2CM);
         I2C_START(tI2CM);
     }
-    else if(u32Status == 0x28)                  /* DATA has been transmitted and ACK has been received */
+    else if (u32Status == 0x28)                 /* DATA has been transmitted and ACK has been received */
     {
-        if(g_u8MstDataLen != 3)
+        if (g_u8MstDataLen != 3)
         {
             tI2CM->DAT = g_au8MstTxData[g_u8MstDataLen++];
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
@@ -408,16 +416,16 @@ void I2C_10bit_LB_MasterRx(I2C_T* tI2CM, uint32_t u32Status)
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_STA_SI);
         }
     }
-    else if(u32Status == 0x10)                  /* Repeat START has been transmitted and prepare SLA+R */
+    else if (u32Status == 0x10)                 /* Repeat START has been transmitted and prepare SLA+R */
     {
         tI2CM->DAT = ((g_u8DeviceHAddr << 1) | 0x01);   /* Write SLA+R to Register I2CDAT */
         I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
     }
-    else if(u32Status == 0x40)                  /* SLA+R has been transmitted and ACK has been received */
+    else if (u32Status == 0x40)                 /* SLA+R has been transmitted and ACK has been received */
     {
         I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
     }
-    else if(u32Status == 0x58)                  /* DATA has been received and NACK has been returned */
+    else if (u32Status == 0x58)                 /* DATA has been received and NACK has been returned */
     {
         g_u8MstRxData = tI2CM->DAT;
         I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_STO_SI);
@@ -427,31 +435,33 @@ void I2C_10bit_LB_MasterRx(I2C_T* tI2CM, uint32_t u32Status)
     {
         /* TO DO */
         printf("Status 0x%x is NOT processed\n", u32Status);
-        if(u32Status == 0x38)                 /* Master arbitration lost, stop I2C and clear SI */
+
+        if (u32Status == 0x38)                /* Master arbitration lost, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
         }
-        else if(u32Status == 0x30)            /* Master transmit data NACK, stop I2C and clear SI */
+        else if (u32Status == 0x30)           /* Master transmit data NACK, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
         }
-        else if(u32Status == 0x48)            /* Master receive address NACK, stop I2C and clear SI */
+        else if (u32Status == 0x48)           /* Master receive address NACK, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
-	    }
-        else if(u32Status == 0x00)            /* Master bus error, stop I2C and clear SI */
+        }
+        else if (u32Status == 0x00)           /* Master bus error, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
-	    }
+        }
         else
         {
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
         }
     }
+
     I2C_WAIT_SI_CLEAR(tI2CM);
 }
 
@@ -461,20 +471,21 @@ void I2C_10bit_LB_MasterRx(I2C_T* tI2CM, uint32_t u32Status)
 void I2C_10bit_LB_MasterTx(I2C_T *tI2CM, uint32_t u32Status)
 {
     DbgPrintf("I2C_10bit_LB_MasterTx status(0x%X)\n", u32Status);
-    if(u32Status == 0x08)                       /* START has been transmitted */
+
+    if (u32Status == 0x08)                      /* START has been transmitted */
     {
         g_u8SLARetryCnt = 0;
         tI2CM->DAT = g_u8DeviceHAddr << 1;     /* Write SLA+W to Register I2CDAT */
         I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
     }
-    else if(u32Status == 0x18)                  /* SLA+W has been transmitted and ACK has been received */
+    else if (u32Status == 0x18)                 /* SLA+W has been transmitted and ACK has been received */
     {
         tI2CM->DAT = g_au8MstTxData[g_u8MstDataLen++];
         I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
     }
-    else if(u32Status == 0x20)                  /* SLA+W has been transmitted and NACK has been received */
+    else if (u32Status == 0x20)                 /* SLA+W has been transmitted and NACK has been received */
     {
-        if(g_u8SLARetryCnt++ > 2)
+        if (g_u8SLARetryCnt++ > 2)
         {
             g_u8SLARetryCnt = 0;
             I2C_STOP(tI2CM);
@@ -486,15 +497,15 @@ void I2C_10bit_LB_MasterTx(I2C_T *tI2CM, uint32_t u32Status)
             I2C_START(tI2CM);
         }
     }
-    else if(u32Status == 0x10)                  /* SLA+W has been transmitted and NACK has been received */
+    else if (u32Status == 0x10)                 /* SLA+W has been transmitted and NACK has been received */
     {
         g_u8MstDataLen = 0;
         tI2CM->DAT = g_u8DeviceHAddr << 1;     /* Write SLA+W to Register I2CDAT */
         I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
     }
-    else if(u32Status == 0x28)                  /* DATA has been transmitted and ACK has been received */
+    else if (u32Status == 0x28)                 /* DATA has been transmitted and ACK has been received */
     {
-        if(g_u8MstDataLen != 4)
+        if (g_u8MstDataLen != 4)
         {
             tI2CM->DAT = g_au8MstTxData[g_u8MstDataLen++];
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
@@ -509,22 +520,23 @@ void I2C_10bit_LB_MasterTx(I2C_T *tI2CM, uint32_t u32Status)
     {
         /* TO DO */
         printf("Status 0x%x is NOT processed\n", u32Status);
-        if(u32Status == 0x38)                   /* Master arbitration lost, stop I2C and clear SI */
+
+        if (u32Status == 0x38)                  /* Master arbitration lost, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
         }
-        else if(u32Status == 0x00)              /* Master bus error, stop I2C and clear SI */
-        {
-            I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_STO_SI);
-            I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
-	    }
-        else if(u32Status == 0x30)              /* Master transmit data NACK, stop I2C and clear SI */
+        else if (u32Status == 0x00)             /* Master bus error, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
         }
-        else if(u32Status == 0x48)              /* Master receive address NACK, stop I2C and clear SI */
+        else if (u32Status == 0x30)             /* Master transmit data NACK, stop I2C and clear SI */
+        {
+            I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_STO_SI);
+            I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
+        }
+        else if (u32Status == 0x48)             /* Master receive address NACK, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
@@ -535,6 +547,7 @@ void I2C_10bit_LB_MasterTx(I2C_T *tI2CM, uint32_t u32Status)
             I2C_SET_CONTROL_REG(tI2CM, I2C_CTL_SI);
         }
     }
+
     I2C_WAIT_SI_CLEAR(tI2CM);
 }
 
@@ -553,7 +566,7 @@ int32_t I2C_10bit_Read_Write_SLAVE(I2C_T *tI2CM, I2C_T *tI2CS, uint16_t u16slvad
     g_u8SLARetryFail = 0;
     g_u8MstEndFlag = 0;
 
-    for(i = 0; i < 0x100; i++)
+    for (i = 0; i < 0x100; i++)
     {
         g_au8MstTxData[0] = (uint8_t)g_u8DeviceLAddr;
         g_au8MstTxData[1] = (uint8_t)((i & 0xFF00) >> 8);
@@ -570,14 +583,16 @@ int32_t I2C_10bit_Read_Write_SLAVE(I2C_T *tI2CM, I2C_T *tI2CS, uint16_t u16slvad
         I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STA);
 
         /* Wait I2C Tx Finish */
-        while((g_u8MstEndFlag == 0) && (g_u8SLARetryFail == 0));
+        while ((g_u8MstEndFlag == 0) && (g_u8SLARetryFail == 0));
+
         g_u8MstEndFlag = 0;
 
-        if(g_u8SLARetryFail > 0)
+        if (g_u8SLARetryFail > 0)
         {
             g_u8SLARetryFail = 0;
             return -1;
         }
+
         g_u8MstDataLen = 0;
         /* I2C function to read data from slave */
         s_I2C0HandlerFn = (I2C_FUNC)I2C_10bit_LB_MasterRx;
@@ -589,9 +604,10 @@ int32_t I2C_10bit_Read_Write_SLAVE(I2C_T *tI2CM, I2C_T *tI2CS, uint16_t u16slvad
 
         /* Wait I2C Rx Finish */
         u32TimeOutCnt = I2C_TIMEOUT;
-        while(g_u8MstEndFlag == 0)
+
+        while (g_u8MstEndFlag == 0)
         {
-            if(--u32TimeOutCnt == 0)
+            if (--u32TimeOutCnt == 0)
             {
                 printf("Wait for I2C Rx finish time-out!\n");
                 return -1;
@@ -599,12 +615,13 @@ int32_t I2C_10bit_Read_Write_SLAVE(I2C_T *tI2CM, I2C_T *tI2CS, uint16_t u16slvad
         }
 
         /* Compare data */
-        if(g_u8MstRxData != g_au8MstTxData[3])
+        if (g_u8MstRxData != g_au8MstTxData[3])
         {
             printf("I2C Byte Write/Read Failed, Data 0x%x\n", g_u8MstRxData);
             return -1;
         }
     }
+
     printf("Master Access Slave (0x%X) Test OK\n", u16slvaddr);
     return 0;
 }
@@ -642,7 +659,7 @@ int32_t main(void)
     printf("Configure I2C0 as Master, and I2C1 as a slave.\n");
     printf("The I/O connection I2C0 to I2C1:\n");
     printf("I2C0_SDA(PC.0), I2C0_SCL(PC.1)\n");
-    printf("I2C1_SDA(PA.2), I2C1_SCL(PA.3)\n\n");
+    printf("I2C1_SDA(PB.0), I2C1_SCL(PB.1)\n\n");
 
     I2CM_Init_10bit(I2C0, 100000);
     I2CS_Init_10bit(I2C1, 100000);
@@ -658,7 +675,7 @@ int32_t main(void)
     /* I2C1 enter non address SLV mode */
     I2C_SET_CONTROL_REG(I2C1, I2C_CTL_SI_AA);
 
-    for(i = 0; i < 0x100; i++)
+    for (i = 0; i < 0x100; i++)
     {
         g_au8SlvData[i] = 0;
     }
@@ -690,5 +707,6 @@ int32_t main(void)
     I2C0_Close();
     I2C1_Close();
 
-    while(1);
+    while (1);
 }
+/*** (C) COPYRIGHT 2026 Nuvoton Technology Corp. ***/

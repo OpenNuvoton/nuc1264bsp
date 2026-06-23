@@ -1,13 +1,10 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * $Revision: 2 $
- * $Date: 16/10/25 4:29p $
- * @brief
- *           Change duty cycle and period of output waveform by BPWM Double Buffer function.(Period loading mode).
+ * @brief    Change duty cycle and period of output waveform by BPWM Double Buffer function.(Period loading mode).
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -35,7 +32,7 @@ void BPWM0_IRQHandler(void)
     static int toggle = 0;
 
     /* Update BPWM0 channel 0 period and duty */
-    if(toggle == 0)
+    if (toggle == 0)
     {
         BPWM_SET_CNR(BPWM0, 0, 99);
         BPWM_SET_CMR(BPWM0, 0, 40);
@@ -45,6 +42,7 @@ void BPWM0_IRQHandler(void)
         BPWM_SET_CNR(BPWM0, 0, 399);
         BPWM_SET_CMR(BPWM0, 0, 200);
     }
+
     toggle ^= 1;
     /* Clear channel 0 period interrupt flag */
     BPWM_ClearPeriodIntFlag(BPWM0, 0);
@@ -62,9 +60,6 @@ void SYS_Init(void)
 
     /* Wait for HIRC clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
-
-    /* Set core clock to 72MHz */
-    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -149,13 +144,13 @@ int32_t main(void)
 
     /*
       Configure BPWM0 channel 0 init period and duty(up counter type).
-      Period is PLL / (prescaler * (CNR + 1))
+      Period is HIRC / (prescaler * (CNR + 1))
       Duty ratio = (CMR) / (CNR + 1)
-      Period = 72 MHz / (2 * (199 + 1)) = 180000 Hz
-      Duty ratio = (100) / (199 + 1) = 50%
+      Period = 40 MHz / (1 * (399 + 1)) = 100000 Hz
+      Duty ratio = (200) / (399 + 1) = 50%
     */
-    /* BPWM0 channel 0 frequency is 180000Hz, duty 50%, */
-    BPWM_ConfigOutputChannel(BPWM0, 0, 180000, 50);
+    /* BPWM0 channel 0 frequency is 100000Hz, duty 50%, */
+    BPWM_ConfigOutputChannel(BPWM0, 0, 100000, 50);
 
     /* Enable output of BPWM0 channel 0 */
     BPWM_EnableOutput(BPWM0, BPWM_CH_0_MASK);
@@ -167,5 +162,6 @@ int32_t main(void)
     /* Start */
     BPWM_Start(BPWM0, BPWM_CH_0_MASK);
 
-    while(1);
+    while (1);
 }
+/*** (C) COPYRIGHT 2026 Nuvoton Technology Corp. ***/

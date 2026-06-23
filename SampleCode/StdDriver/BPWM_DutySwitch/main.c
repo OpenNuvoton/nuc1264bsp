@@ -1,13 +1,10 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * $Revision: 2 $
- * $Date: 16/10/25 4:29p $
- * @brief
- *           Change duty cycle of output waveform by configured period.
+ * @brief    Change duty cycle of output waveform by configured period.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -50,9 +47,6 @@ void SYS_Init(void)
 
     /* Wait for HIRC clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
-
-    /* Set core clock to 72MHz */
-    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -141,18 +135,18 @@ int32_t main(void)
     printf("  This sample code will use BPWM0 channel 0 to output waveform, and switch duty cycle.\n");
     printf("  I/O configuration:\n");
     printf("    waveform output pin: BPWM0 channel 0(PA.0)\n");
-    printf("\nOutput waveform is 1800Hz and it's duty is 50%%. \n");
+    printf("\nOutput waveform is 2000Hz and it's duty is 50%%. \n");
 
     /*
       Configure BPWM0 channel 0 init period and duty(up counter type).
-      Period is PLL / (prescaler * (CNR + 1))
+      Period is HIRC / (prescaler * (CNR + 1))
       Duty ratio = (CMR) / (CNR + 1)
-      Period = 72 MHz / (2 * (19 + 1)) = 1800000 Hz
-      Duty ratio = (100) / (19 + 1) = 50%
+      Period = 40 MHz / (1 * (19999 + 1)) = 2000 Hz
+      Duty ratio = (10000) / (19999 + 1) = 50%
     */
 
-    /* BPWM0 channel 0 frequency is 1800Hz, duty 50%, */
-    BPWM_ConfigOutputChannel(BPWM0, 0, 1800, 50);
+    /* BPWM0 channel 0 frequency is 2000Hz, duty 50%, */
+    BPWM_ConfigOutputChannel(BPWM0, 0, 2000, 50);
 
     /* Enable output of BPWM0 channel 0 */
     BPWM_EnableOutput(BPWM0, BPWM_CH_0_MASK);
@@ -160,7 +154,7 @@ int32_t main(void)
     /* Start BPWM counter */
     BPWM_Start(BPWM0, BPWM_CH_0_MASK);
 
-    while(1)
+    while (1)
     {
         printf("\nSelect new duty: \n");
         printf("[1] 100%% \n");
@@ -170,19 +164,19 @@ int32_t main(void)
         printf("[Other] Exit \n");
         u8Option = getchar();
 
-        if(u8Option == '1')
+        if (u8Option == '1')
         {
             u32NewDutyCycle = 100;
         }
-        else if(u8Option == '2')
+        else if (u8Option == '2')
         {
             u32NewDutyCycle = 75;
         }
-        else if(u8Option == '3')
+        else if (u8Option == '3')
         {
             u32NewDutyCycle = 25;
         }
-        else if(u8Option == '4')
+        else if (u8Option == '4')
         {
             u32NewDutyCycle = 0;
         }
@@ -191,6 +185,7 @@ int32_t main(void)
             printf("Exit\n");
             break;
         }
+
         /* Get new comparator value by call CalNewDutyCMR() */
         u32NewCMR = CalNewDutyCMR(BPWM0, 0, u32NewDutyCycle, 100);
         /* Set new comparator value to register */
@@ -202,6 +197,7 @@ int32_t main(void)
     /* Disable output of BPWM0 channel 0 */
     BPWM_DisableOutput(BPWM0, BPWM_CH_0_MASK);
 
-    while(1);
+    while (1);
 
 }
+/*** (C) COPYRIGHT 2026 Nuvoton Technology Corp. ***/

@@ -1,14 +1,11 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * $Revision: 1 $
- * $Date: 20/11/27 $
- * @brief
- *           Show a Slave how to receive data from Master in GC (General Call) mode.
+ * @brief    Show a Slave how to receive data from Master in GC (General Call) mode.
  *           This sample code needs to work with I2C_GCMode_Master.
- * @note
+ *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -38,14 +35,14 @@ void I2C0_IRQHandler(void)
 
     u32Status = I2C0->STATUS0;
 
-    if(I2C0->TOCTL & I2C_TOCTL_TOIF_Msk)
+    if (I2C0->TOCTL & I2C_TOCTL_TOIF_Msk)
     {
         /* Clear I2C0 Timeout Flag */
         I2C0->TOCTL |= I2C_TOCTL_TOIF_Msk;
     }
     else
     {
-        if(s_I2C0HandlerFn != NULL)
+        if (s_I2C0HandlerFn != NULL)
             s_I2C0HandlerFn(u32Status);
     }
 }
@@ -55,41 +52,44 @@ void I2C0_IRQHandler(void)
 /*---------------------------------------------------------------------------------------------------------*/
 void I2C_GCSlaveRx(uint32_t u32Status)
 {
-    if(u32Status == 0x70)                      /* Reception of the general call address and one more data
+    if (u32Status == 0x70)                      /* Reception of the general call address and one more data
                                                    byte; ACK has been return */
     {
         g_u8SlvDataLen = 0;
         I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI_AA);
     }
-    else if(u32Status == 0x90)                 /* Previously addressed with General Call; Data has been received
+    else if (u32Status == 0x90)                 /* Previously addressed with General Call; Data has been received
                                                    ACK has been returned */
     {
         g_au8SlvRxData[g_u8SlvDataLen] = (unsigned char)(I2C0->DAT);
         g_u8SlvDataLen++;
 
-        if(g_u8SlvDataLen == 2)
+        if (g_u8SlvDataLen == 2)
         {
             slave_buff_addr = (g_au8SlvRxData[0] << 8) + g_au8SlvRxData[1];
         }
-        if(g_u8SlvDataLen == 3)
+
+        if (g_u8SlvDataLen == 3)
         {
             g_au8SlvData[slave_buff_addr] = g_au8SlvRxData[2];
             g_u8SlvDataLen = 0;
         }
+
         I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI_AA);
     }
-    else if(u32Status == 0x98)                 /* Previously addressed with General Call; Data byte has been
+    else if (u32Status == 0x98)                 /* Previously addressed with General Call; Data byte has been
                                                    received; NOT ACK has been returned */
     {
         g_u8SlvDataLen = 0;
         I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI_AA);
     }
-    else if(u32Status == 0xA0)                 /* A STOP or repeated START has been received while still addressed
+    else if (u32Status == 0xA0)                 /* A STOP or repeated START has been received while still addressed
                                                    as SLV receiver */
     {
         g_u8SlvDataLen = 0;
         I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI_AA);
-        if(slave_buff_addr == 0xFF)
+
+        if (slave_buff_addr == 0xFF)
         {
             g_u8SlvEndFlag = 1;
         }
@@ -98,37 +98,39 @@ void I2C_GCSlaveRx(uint32_t u32Status)
     {
         /* TO DO */
         printf("Status 0x%x is NOT processed\n", u32Status);
-        if(u32Status == 0x38)                 /* Master arbitration lost, stop I2C and clear SI */
+
+        if (u32Status == 0x38)                /* Master arbitration lost, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
         }
-        else if(u32Status == 0x30)            /* Master transmit data NACK, stop I2C and clear SI */
-        {
-            I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
-            I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
-	    }
-        else if(u32Status == 0x48)            /* Master receive address NACK, stop I2C and clear SI */
+        else if (u32Status == 0x30)           /* Master transmit data NACK, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
         }
-        else if(u32Status == 0x00)            /* Master bus error, stop I2C and clear SI */
+        else if (u32Status == 0x48)           /* Master receive address NACK, stop I2C and clear SI */
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
-	    }
+        }
+        else if (u32Status == 0x00)           /* Master bus error, stop I2C and clear SI */
+        {
+            I2C_SET_CONTROL_REG(I2C0, I2C_CTL_STO_SI);
+            I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
+        }
         else
         {
             I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI);
         }
     }
+
     I2C_WAIT_SI_CLEAR(I2C0);
 }
 
 void SYS_Init(void)
 {
-	uint32_t u32TimeOutCnt;
+    uint32_t u32TimeOutCnt;
 
 
     /*---------------------------------------------------------------------------------------------------------*/
@@ -140,13 +142,11 @@ void SYS_Init(void)
 
     /* Wait for HIRC clock ready */
     u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-    /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
-    CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
+    while (!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
+        if (--u32TimeOutCnt == 0) break;
+
+    /* Select HCLK clock source as HIRC */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Update System Core Clock */
@@ -280,7 +280,7 @@ int32_t main(void)
     I2C_SET_CONTROL_REG(I2C0, I2C_CTL_SI_AA);
 
     /* Clear receive buffer */
-    for(i = 0; i < 0x100; i++)
+    for (i = 0; i < 0x100; i++)
     {
         g_au8SlvData[i] = 0;
     }
@@ -292,16 +292,17 @@ int32_t main(void)
 
     printf("\n");
     printf("Slave(GC Mode) waiting for receiving data.\n");
-    while(g_u8SlvEndFlag == 0);
+
+    while (g_u8SlvEndFlag == 0);
 
     /* Check receive data correct or not */
-    for(i = 0; i < 0x100; i++)
+    for (i = 0; i < 0x100; i++)
     {
         g_au8SlvTxData[0] = (uint8_t)((i & 0xFF00) >> 8);
         g_au8SlvTxData[1] = (uint8_t)(i & 0x00FF);
         g_au8SlvTxData[2] = (uint8_t)(g_au8SlvTxData[1] + 3);
 
-        if(g_au8SlvData[i] != g_au8SlvTxData[2])
+        if (g_au8SlvData[i] != g_au8SlvTxData[2])
         {
             printf("GC Mode Receive data fail.\n");
             goto lexit;
@@ -317,5 +318,6 @@ lexit:
     /* Close I2C0 */
     I2C0_Close();
 
-    while(1);
+    while (1);
 }
+/*** (C) COPYRIGHT 2026 Nuvoton Technology Corp. ***/

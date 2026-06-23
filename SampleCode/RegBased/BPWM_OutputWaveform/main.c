@@ -1,12 +1,10 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * $Revision: 2 $
- * $Date: 16/10/25 4:27p $
  * @brief    Demonstrate how to use BPWM output waveform.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -36,7 +34,7 @@ void BPWM0_IRQHandler(void)
 
 void SYS_Init(void)
 {
-	uint32_t u32TimeOutCnt;
+    uint32_t u32TimeOutCnt;
 
 
     /*---------------------------------------------------------------------------------------------------------*/
@@ -48,13 +46,11 @@ void SYS_Init(void)
 
     /* Wait for HIRC clock ready */
     u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-    /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
-    CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
+    while (!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
+        if (--u32TimeOutCnt == 0) break;
+
+    /* Select HCLK clock source as HIRC */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Update System Core Clock */
@@ -80,34 +76,32 @@ void SYS_Init(void)
     /* Set multi-function pins for BPWM0 */
     SYS->GPA_MFPL &= ~(SYS_GPA_MFPL_PA0MFP_Msk | SYS_GPA_MFPL_PA1MFP_Msk |
                        SYS_GPA_MFPL_PA2MFP_Msk | SYS_GPA_MFPL_PA3MFP_Msk);
-    SYS->GPA_MFPL |= ((12UL << SYS_GPA_MFPL_PA0MFP_Pos) | (12UL << SYS_GPA_MFPL_PA1MFP_Pos) |
-                      (12UL << SYS_GPA_MFPL_PA2MFP_Pos) | (12UL << SYS_GPA_MFPL_PA3MFP_Pos));
+    SYS->GPA_MFPL |= (SYS_GPA_MFPL_PA0MFP_BPWM0_CH0 | SYS_GPA_MFPL_PA1MFP_BPWM0_CH1 |
+                      SYS_GPA_MFPL_PA2MFP_BPWM0_CH2 | SYS_GPA_MFPL_PA3MFP_BPWM0_CH3);
     SYS->GPF_MFPL &= ~(SYS_GPF_MFPL_PF5MFP_Msk | SYS_GPF_MFPL_PF4MFP_Msk);
-    SYS->GPF_MFPL |= ((8UL << SYS_GPF_MFPL_PF5MFP_Pos) | (8UL << SYS_GPF_MFPL_PF4MFP_Pos));
+    SYS->GPF_MFPL |= (SYS_GPF_MFPL_PF5MFP_BPWM0_CH4 | SYS_GPF_MFPL_PF4MFP_BPWM0_CH5);
 
     /* Set multi-function pins for BPWM1 */
-    SYS->GPF_MFPL &= ~(SYS_GPF_MFPL_PF0MFP_Msk | SYS_GPF_MFPL_PF1MFP_Msk);
-    SYS->GPF_MFPL |= ((12UL << SYS_GPF_MFPL_PF0MFP_Pos) | (12UL << SYS_GPF_MFPL_PF1MFP_Pos));
-    SYS->GPD_MFPL &= ~(SYS_GPD_MFPL_PD2MFP_Msk | SYS_GPD_MFPL_PD3MFP_Msk);
-    SYS->GPD_MFPL |= ((12UL << SYS_GPD_MFPL_PD2MFP_Pos) | (12UL << SYS_GPD_MFPL_PD3MFP_Pos));
-    SYS->GPB_MFPL &= ~(SYS_GPB_MFPL_PB1MFP_Msk | SYS_GPB_MFPL_PB0MFP_Msk);
-    SYS->GPB_MFPL |= ((14UL << SYS_GPB_MFPL_PB1MFP_Pos) | (14UL << SYS_GPB_MFPL_PB0MFP_Pos));
+    SYS->GPF_MFPL &= ~(SYS_GPF_MFPL_PF3MFP_Msk | SYS_GPF_MFPL_PF2MFP_Msk);
+    SYS->GPF_MFPL |= (SYS_GPF_MFPL_PF3MFP_BPWM1_CH0 | SYS_GPF_MFPL_PF2MFP_BPWM1_CH1);
+    SYS->GPD_MFPL &= ~(SYS_GPD_MFPL_PD3MFP_Msk | SYS_GPD_MFPL_PD2MFP_Msk);
+    SYS->GPD_MFPL |= (SYS_GPD_MFPL_PD3MFP_BPWM1_CH2 | SYS_GPD_MFPL_PD2MFP_BPWM1_CH3);
 
     /* Set multi-function pins for BPWM2 */
     SYS->GPB_MFPL &= ~(SYS_GPB_MFPL_PB5MFP_Msk | SYS_GPB_MFPL_PB4MFP_Msk |
                        SYS_GPB_MFPL_PB3MFP_Msk | SYS_GPB_MFPL_PB2MFP_Msk |
                        SYS_GPB_MFPL_PB1MFP_Msk | SYS_GPB_MFPL_PB0MFP_Msk);
-    SYS->GPB_MFPL |= ((11UL << SYS_GPB_MFPL_PB5MFP_Pos) | (11UL << SYS_GPB_MFPL_PB4MFP_Pos) |
-                      (11UL << SYS_GPB_MFPL_PB3MFP_Pos) | (11UL << SYS_GPB_MFPL_PB2MFP_Pos) |
-                      (11UL << SYS_GPB_MFPL_PB1MFP_Pos) | (11UL << SYS_GPB_MFPL_PB0MFP_Pos));
+    SYS->GPB_MFPL |= (SYS_GPB_MFPL_PB5MFP_BPWM2_CH0 | SYS_GPB_MFPL_PB4MFP_BPWM2_CH1 |
+                      SYS_GPB_MFPL_PB3MFP_BPWM2_CH2 | SYS_GPB_MFPL_PB2MFP_BPWM2_CH3 |
+                      SYS_GPB_MFPL_PB1MFP_BPWM2_CH4 | SYS_GPB_MFPL_PB0MFP_BPWM2_CH5);
 
     /* Set multi-function pins for BPWM3 */
     SYS->GPB_MFPH &= ~(SYS_GPB_MFPH_PB15MFP_Msk | SYS_GPB_MFPH_PB14MFP_Msk);
-    SYS->GPB_MFPH |= ((11UL << SYS_GPB_MFPH_PB15MFP_Pos) | (11UL << SYS_GPB_MFPH_PB14MFP_Pos));
+    SYS->GPB_MFPH |= (SYS_GPB_MFPH_PB15MFP_BPWM3_CH0 | SYS_GPB_MFPH_PB14MFP_BPWM3_CH1);
     SYS->GPC_MFPL &= ~(SYS_GPC_MFPL_PC3MFP_Msk | SYS_GPC_MFPL_PC2MFP_Msk |
                        SYS_GPC_MFPL_PC1MFP_Msk | SYS_GPC_MFPL_PC0MFP_Msk);
-    SYS->GPC_MFPL |= ((12UL << SYS_GPC_MFPL_PC3MFP_Pos) | (12UL << SYS_GPC_MFPL_PC2MFP_Pos) |
-                      (12UL << SYS_GPC_MFPL_PC1MFP_Pos) | (12UL << SYS_GPC_MFPL_PC0MFP_Pos));
+    SYS->GPC_MFPL |= (SYS_GPC_MFPL_PC3MFP_BPWM3_CH2 | SYS_GPC_MFPL_PC2MFP_BPWM3_CH3 |
+                      SYS_GPC_MFPL_PC1MFP_BPWM3_CH4 | SYS_GPC_MFPL_PC0MFP_BPWM3_CH5);
 
 }
 
@@ -156,33 +150,31 @@ int32_t main(void)
     printf("+------------------------------------------------------------------------+\n");
     printf("  This sample code will output waveform with BPWM0, BPWM1, BPWM2 and BPWM3 channel 0~5.\n");
     printf("  I/O configuration:\n");
-    printf("  BPWM0 channel 0: 180000 Hz, duty 90%%.\n");
-    printf("  BPWM0 channel 1: 180000 Hz, duty 80%%.\n");
-    printf("  BPWM0 channel 2: 180000 Hz, duty 75%%.\n");
-    printf("  BPWM0 channel 3: 180000 Hz, duty 70%%.\n");
-    printf("  BPWM0 channel 4: 180000 Hz, duty 60%%.\n");
-    printf("  BPWM0 channel 5: 180000 Hz, duty 50%%.\n");
-    printf("  BPWM1 channel 0:  60000 Hz, duty 50%%.\n");
-    printf("  BPWM1 channel 1:  60000 Hz, duty 40%%.\n");
-    printf("  BPWM1 channel 2:  60000 Hz, duty 30%%.\n");
-    printf("  BPWM1 channel 3:  60000 Hz, duty 25%%.\n");
-    printf("  BPWM1 channel 4:  60000 Hz, duty 20%%.\n");
-    printf("  BPWM1 channel 5:  60000 Hz, duty 10%%.\n");
-    printf("  BPWM2 channel 0: 360000 Hz, duty 90%%.\n");
-    printf("  BPWM2 channel 1: 360000 Hz, duty 80%%.\n");
-    printf("  BPWM2 channel 2: 360000 Hz, duty 75%%.\n");
-    printf("  BPWM2 channel 3: 360000 Hz, duty 70%%.\n");
-    printf("  BPWM2 channel 4: 360000 Hz, duty 60%%.\n");
-    printf("  BPWM2 channel 5: 360000 Hz, duty 50%%.\n");
-    printf("  BPWM3 channel 0: 120000 Hz, duty 50%%.\n");
-    printf("  BPWM3 channel 1: 120000 Hz, duty 40%%.\n");
-    printf("  BPWM3 channel 2: 120000 Hz, duty 30%%.\n");
-    printf("  BPWM3 channel 3: 120000 Hz, duty 25%%.\n");
-    printf("  BPWM3 channel 4: 120000 Hz, duty 20%%.\n");
-    printf("  BPWM3 channel 5: 120000 Hz, duty 10%%.\n");
+    printf("  BPWM0 channel 0: 200000 Hz, duty 90%%.\n");
+    printf("  BPWM0 channel 1: 200000 Hz, duty 80%%.\n");
+    printf("  BPWM0 channel 2: 200000 Hz, duty 75%%.\n");
+    printf("  BPWM0 channel 3: 200000 Hz, duty 70%%.\n");
+    printf("  BPWM0 channel 4: 200000 Hz, duty 60%%.\n");
+    printf("  BPWM0 channel 5: 200000 Hz, duty 50%%.\n");
+    printf("  BPWM1 channel 0:  62500 Hz, duty 50%%.\n");
+    printf("  BPWM1 channel 1:  62500 Hz, duty 40%%.\n");
+    printf("  BPWM1 channel 2:  62500 Hz, duty 30%%.\n");
+    printf("  BPWM1 channel 3:  62500 Hz, duty 25%%.\n");
+    printf("  BPWM2 channel 0: 400000 Hz, duty 90%%.\n");
+    printf("  BPWM2 channel 1: 400000 Hz, duty 80%%.\n");
+    printf("  BPWM2 channel 2: 400000 Hz, duty 75%%.\n");
+    printf("  BPWM2 channel 3: 400000 Hz, duty 70%%.\n");
+    printf("  BPWM2 channel 4: 400000 Hz, duty 60%%.\n");
+    printf("  BPWM2 channel 5: 400000 Hz, duty 50%%.\n");
+    printf("  BPWM3 channel 0: 125000 Hz, duty 50%%.\n");
+    printf("  BPWM3 channel 1: 125000 Hz, duty 40%%.\n");
+    printf("  BPWM3 channel 2: 125000 Hz, duty 30%%.\n");
+    printf("  BPWM3 channel 3: 125000 Hz, duty 25%%.\n");
+    printf("  BPWM3 channel 4: 125000 Hz, duty 20%%.\n");
+    printf("  BPWM3 channel 5: 125000 Hz, duty 10%%.\n");
     printf("\n  waveform output pin:\n");
-    printf("  BPWM0_CH0(PA.0), BPWM0_CH1(PA.1), BPWM0_CH2(PA.2), BPWM0_CH3(PA.3), BPWM0_CH4(PF.5),BPWM0_CH5(PA.5)\n");
-    printf("  BPWM1_CH0(PF.3),BPWM1_CH1(PF.2), BPWM1_CH2(PA.7), BPWM1_CH3(PA.6), BPWM1_CH4(PB.7),BPWM1_CH5(PB.6)\n");
+    printf("  BPWM0_CH0(PA.0), BPWM0_CH1(PA.1), BPWM0_CH2(PA.2), BPWM0_CH3(PA.3), BPWM0_CH4(PF.5), BPWM0_CH5(PF.4)\n");
+    printf("  BPWM1_CH0(PF.3), BPWM1_CH1(PF.2), BPWM1_CH2(PD.3), BPWM1_CH3(PD.2)\n");
     printf("  BPWM2_CH0(PB.5), BPWM2_CH1(PB.4), BPWM2_CH2(PB.3), BPWM2_CH3(PB.2), BPWM2_CH4(PB.1),BPWM2_CH5(PB.0)\n");
     printf("  BPWM3_CH0(PB.15),BPWM3_CH1(PB.14),BPWM3_CH2(PC.3), BPWM3_CH3(PC.2), BPWM3_CH4(PC.1),BPWM3_CH5(PC.0)\n");
 
@@ -190,15 +182,15 @@ int32_t main(void)
 
     /*
       Configure BPWM0 channel 0 init period and duty(up counter type).
-      Period is PLL / (prescaler * (CNR + 1))
+      Period is HIRC / (prescaler * (CNR + 1))
       Duty ratio = (CMR) / (CNR + 1)
-      Period = 72 MHz / (1 * (399 + 1)) = 180000 Hz
-      Duty ratio = (360) / (400) = 90%
-      Duty ratio = (320) / (400) = 80%
-      Duty ratio = (300) / (400) = 75%
-      Duty ratio = (280) / (400) = 70%
-      Duty ratio = (240) / (400) = 60%
-      Duty ratio = (200) / (400) = 50%
+      Period = 40 MHz / (1 * (199 + 1)) = 200000 Hz
+      Duty ratio = (180) / (200) = 90%
+      Duty ratio = (160) / (200) = 80%
+      Duty ratio = (150) / (200) = 75%
+      Duty ratio = (140) / (200) = 70%
+      Duty ratio = (120) / (200) = 60%
+      Duty ratio = (100) / (200) = 50%
     */
     /* Set BPWM0 to up counter type(edge aligned) */
     BPWM0->CTL1 &= ~BPWM_CTL1_CNTTYPE0_Msk;
@@ -207,14 +199,14 @@ int32_t main(void)
     BPWM_SET_PRESCALER(BPWM0, 0, 0); /* Divided by 1 */
     /* Because of BPWM0 channel 0~5 share one period, so the period value of all channels need set the same. */
     /* Set BPWM0 Timer period */
-    BPWM_SET_CNR(BPWM0, 0, 399);
+    BPWM_SET_CNR(BPWM0, 0, 199);
     /* Set BPWM0 Timer duty */
-    BPWM_SET_CMR(BPWM0, 0, 360);
-    BPWM_SET_CMR(BPWM0, 1, 320);
-    BPWM_SET_CMR(BPWM0, 2, 300);
-    BPWM_SET_CMR(BPWM0, 3, 280);
-    BPWM_SET_CMR(BPWM0, 4, 240);
-    BPWM_SET_CMR(BPWM0, 5, 200);
+    BPWM_SET_CMR(BPWM0, 0, 180);
+    BPWM_SET_CMR(BPWM0, 1, 160);
+    BPWM_SET_CMR(BPWM0, 2, 150);
+    BPWM_SET_CMR(BPWM0, 3, 140);
+    BPWM_SET_CMR(BPWM0, 4, 120);
+    BPWM_SET_CMR(BPWM0, 5, 100);
 
     /* Set waveform generation */
     BPWM_SET_OUTPUT_LEVEL(BPWM0, 0x3F, BPWM_OUTPUT_HIGH, BPWM_OUTPUT_LOW, BPWM_OUTPUT_NOTHING, BPWM_OUTPUT_NOTHING);
@@ -223,49 +215,45 @@ int32_t main(void)
 
     /*
       Configure BPWM1 channel 0 init period and duty(up counter type).
-      Period is PLL / (prescaler * (CNR + 1))
+      Period is HIRC / (prescaler * (CNR + 1))
       Duty ratio = (CMR) / (CNR + 1)
-      Period = 72 MHz / (1 * (1199 + 1)) = 60000 Hz
-      Duty ratio = (600) / (1200) = 50%
-      Duty ratio = (480) / (1200) = 40%
-      Duty ratio = (360) / (1200) = 30%
-      Duty ratio = (300) / (1200) = 25%
-      Duty ratio = (240) / (1200) = 20%
-      Duty ratio = (120) / (1200) = 10%
+      Period = 40 MHz / (1 * (639 + 1)) = 62500 Hz
+      Duty ratio = (320) / (640) = 50%
+      Duty ratio = (256) / (640) = 40%
+      Duty ratio = (192) / (640) = 30%
+      Duty ratio = (160) / (640) = 25%
     */
     /* Set BPWM1 to up counter type(edge aligned) */
     BPWM1->CTL1 &= ~BPWM_CTL1_CNTTYPE0_Msk;
     /* BPWM1 channel 0~5 frequency and duty configuration */
     /* Set BPWM1 Timer clock prescaler */
     BPWM_SET_PRESCALER(BPWM1, 0, 0); /* Divided by 1 */
-    /* Because of BPWM1 channel 0~5 share one period, so the period value of all channels need set the same. */
+    /* Because of BPWM1 channel 0~3 share one period, so the period value of all channels need set the same. */
     /* Set BPWM1 Timer period */
-    BPWM_SET_CNR(BPWM1, 0, 1199);
+    BPWM_SET_CNR(BPWM1, 0, 639);
     /* Set BPWM1 Timer duty */
-    BPWM_SET_CMR(BPWM1, 0, 600);
-    BPWM_SET_CMR(BPWM1, 1, 480);
-    BPWM_SET_CMR(BPWM1, 2, 360);
-    BPWM_SET_CMR(BPWM1, 3, 300);
-    BPWM_SET_CMR(BPWM1, 4, 240);
-    BPWM_SET_CMR(BPWM1, 5, 120);
+    BPWM_SET_CMR(BPWM1, 0, 320);
+    BPWM_SET_CMR(BPWM1, 1, 256);
+    BPWM_SET_CMR(BPWM1, 2, 192);
+    BPWM_SET_CMR(BPWM1, 3, 160);
 
     /* Set waveform generation */
-    BPWM_SET_OUTPUT_LEVEL(BPWM1, 0x3F, BPWM_OUTPUT_HIGH, BPWM_OUTPUT_LOW, BPWM_OUTPUT_NOTHING, BPWM_OUTPUT_NOTHING);
-    /* Enable output of BPWM1 channel 0 ~ 5 */
-    BPWM1->POEN |= 0x3F;
+    BPWM_SET_OUTPUT_LEVEL(BPWM1, 0x0F, BPWM_OUTPUT_HIGH, BPWM_OUTPUT_LOW, BPWM_OUTPUT_NOTHING, BPWM_OUTPUT_NOTHING);
+    /* Enable output of BPWM1 channel 0 ~ 3 */
+    BPWM1->POEN |= 0x0F;
 
 
     /*
       Configure BPWM2 channel 0 init period and duty(up counter type).
-      Period is PLL / (prescaler * (CNR + 1))
+      Period is HIRC / (prescaler * (CNR + 1))
       Duty ratio = (CMR) / (CNR + 1)
-      Period = 72 MHz / (1 * (199 + 1)) = 360000 Hz
-      Duty ratio = (180) / (200) = 90%
-      Duty ratio = (160) / (200) = 80%
-      Duty ratio = (150) / (200) = 75%
-      Duty ratio = (140) / (200) = 70%
-      Duty ratio = (120) / (200) = 60%
-      Duty ratio = (100) / (200) = 50%
+      Period = 40 MHz / (1 * (99 + 1)) = 400000 Hz
+      Duty ratio = (90) / (100) = 90%
+      Duty ratio = (80) / (100) = 80%
+      Duty ratio = (75) / (100) = 75%
+      Duty ratio = (70) / (100) = 70%
+      Duty ratio = (60) / (100) = 60%
+      Duty ratio = (50) / (100) = 50%
     */
     /* Set BPWM2 to up counter type(edge aligned) */
     BPWM2->CTL1 &= ~BPWM_CTL1_CNTTYPE0_Msk;
@@ -274,14 +262,14 @@ int32_t main(void)
     BPWM_SET_PRESCALER(BPWM2, 0, 0); /* Divided by 1 */
     /* Because of BPWM2 channel 0~5 share one period, so the period value of all channels need set the same. */
     /* Set BPWM2 Timer period */
-    BPWM_SET_CNR(BPWM2, 0, 199);
+    BPWM_SET_CNR(BPWM2, 0, 99);
     /* Set BPWM2 Timer duty */
-    BPWM_SET_CMR(BPWM2, 0, 180);
-    BPWM_SET_CMR(BPWM2, 1, 160);
-    BPWM_SET_CMR(BPWM2, 2, 150);
-    BPWM_SET_CMR(BPWM2, 3, 140);
-    BPWM_SET_CMR(BPWM2, 4, 120);
-    BPWM_SET_CMR(BPWM2, 5, 100);
+    BPWM_SET_CMR(BPWM2, 0, 90);
+    BPWM_SET_CMR(BPWM2, 1, 80);
+    BPWM_SET_CMR(BPWM2, 2, 75);
+    BPWM_SET_CMR(BPWM2, 3, 70);
+    BPWM_SET_CMR(BPWM2, 4, 60);
+    BPWM_SET_CMR(BPWM2, 5, 50);
 
     /* Set waveform generation */
     BPWM_SET_OUTPUT_LEVEL(BPWM2, 0x3F, BPWM_OUTPUT_HIGH, BPWM_OUTPUT_LOW, BPWM_OUTPUT_NOTHING, BPWM_OUTPUT_NOTHING);
@@ -291,15 +279,15 @@ int32_t main(void)
 
     /*
       Configure BPWM3 channel 0 init period and duty(up counter type).
-      Period is PLL / (prescaler * (CNR + 1))
+      Period is HIRC / (prescaler * (CNR + 1))
       Duty ratio = (CMR) / (CNR + 1)
-      Period = 72 MHz / (1 * (599 + 1)) = 120000 Hz
-      Duty ratio = (300) / (600) = 50%
-      Duty ratio = (240) / (600) = 40%
-      Duty ratio = (180) / (600) = 30%
-      Duty ratio = (150) / (600) = 25%
-      Duty ratio = (120) / (600) = 20%
-      Duty ratio =  (60) / (600) = 10%
+      Period = 40 MHz / (1 * (319 + 1)) = 125000 Hz
+      Duty ratio = (160) / (320) = 50%
+      Duty ratio = (128) / (320) = 40%
+      Duty ratio =  (96) / (320) = 30%
+      Duty ratio =  (80) / (320) = 25%
+      Duty ratio =  (64) / (320) = 20%
+      Duty ratio =  (32) / (320) = 10%
     */
     /* Set BPWM3 to up counter type(edge aligned) */
     BPWM3->CTL1 &= ~BPWM_CTL1_CNTTYPE0_Msk;
@@ -308,14 +296,14 @@ int32_t main(void)
     BPWM_SET_PRESCALER(BPWM3, 0, 0); /* Divided by 1 */
     /* Because of BPWM3 channel 0~5 share one period, so the period value of all channels need set the same. */
     /* Set BPWM3 Timer period */
-    BPWM_SET_CNR(BPWM3, 0, 599);
+    BPWM_SET_CNR(BPWM3, 0, 319);
     /* Set BPWM1 Timer duty */
-    BPWM_SET_CMR(BPWM3, 0, 300);
-    BPWM_SET_CMR(BPWM3, 1, 240);
-    BPWM_SET_CMR(BPWM3, 2, 180);
-    BPWM_SET_CMR(BPWM3, 3, 150);
-    BPWM_SET_CMR(BPWM3, 4, 120);
-    BPWM_SET_CMR(BPWM3, 5, 60);
+    BPWM_SET_CMR(BPWM3, 0, 160);
+    BPWM_SET_CMR(BPWM3, 1, 128);
+    BPWM_SET_CMR(BPWM3, 2, 96);
+    BPWM_SET_CMR(BPWM3, 3, 80);
+    BPWM_SET_CMR(BPWM3, 4, 64);
+    BPWM_SET_CMR(BPWM3, 5, 32);
 
     /* Set waveform generation */
     BPWM_SET_OUTPUT_LEVEL(BPWM3, 0x3F, BPWM_OUTPUT_HIGH, BPWM_OUTPUT_LOW, BPWM_OUTPUT_NOTHING, BPWM_OUTPUT_NOTHING);
@@ -346,6 +334,7 @@ int32_t main(void)
 
     printf("Done.\n");
 
-    while(1);
+    while (1);
 
 }
+/*** (C) COPYRIGHT 2026 Nuvoton Technology Corp. ***/

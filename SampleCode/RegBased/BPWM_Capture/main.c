@@ -1,12 +1,10 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * $Revision: 2 $
- * $Date: 16/10/25 4:27p $
  * @brief    Use BPWM0 channel 0 to capture the BPWM1 channel 0 waveform.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -45,9 +43,10 @@ int32_t CalPeriodTime()
 
     /* Wait for Capture Falling Indicator  */
     u32TimeOutCnt = SystemCoreClock; /* 1 second time-out */
-    while((BPWM0->CAPIF & BPWM_CAPIF_CAPFIF0_Msk) == 0)
+
+    while ((BPWM0->CAPIF & BPWM_CAPIF_CAPFIF0_Msk) == 0)
     {
-        if(--u32TimeOutCnt == 0)
+        if (--u32TimeOutCnt == 0)
         {
             printf("Wait for BPWM Capture Falling Indicator time-out!\n");
             return -1;
@@ -59,13 +58,14 @@ int32_t CalPeriodTime()
 
     u32i = 0;
 
-    while(u32i < 4)
+    while (u32i < 4)
     {
         /* Wait for Capture Falling Indicator */
         u32TimeOutCnt = SystemCoreClock; /* 1 second time-out */
-        while((BPWM0->CAPIF & BPWM_CAPIF_CAPFIF0_Msk) == 0)
+
+        while ((BPWM0->CAPIF & BPWM_CAPIF_CAPFIF0_Msk) == 0)
         {
-            if(--u32TimeOutCnt == 0)
+            if (--u32TimeOutCnt == 0)
             {
                 printf("Wait for BPWM Capture Falling Indicator time-out!\n");
                 return -1;
@@ -80,9 +80,10 @@ int32_t CalPeriodTime()
 
         /* Wait for Capture Rising Indicator */
         u32TimeOutCnt = SystemCoreClock; /* 1 second time-out */
-        while((BPWM0->CAPIF & BPWM_CAPIF_CAPRIF0_Msk) == 0)
+
+        while ((BPWM0->CAPIF & BPWM_CAPIF_CAPRIF0_Msk) == 0)
         {
-            if(--u32TimeOutCnt == 0)
+            if (--u32TimeOutCnt == 0)
             {
                 printf("Wait for BPWM Capture Rising Indicator time-out!\n");
                 return -1;
@@ -106,10 +107,11 @@ int32_t CalPeriodTime()
 
     u16TotalPeriod = 0x10000 - au16Count[2];
 
-    printf("\nBPWM generate: \nHigh Period=7199 ~ 7201, Low Period=16799 ~ 16801, Total Period=23999 ~ 24001\n");
+    printf("\nBPWM generate: \nHigh Period=3749 ~ 3751, Low Period=8749 ~ 8751, Total Period=12499 ~ 12501\n");
     printf("\nCapture Result: Rising Time = %d, Falling Time = %d \nHigh Period = %d, Low Period = %d, Total Period = %d.\n\n",
            u16RisingTime, u16FallingTime, u16HighPeriod, u16LowPeriod, u16TotalPeriod);
-    if((u16HighPeriod < 7199) || (u16HighPeriod > 7201) || (u16LowPeriod < 16799) || (u16LowPeriod > 16801) || (u16TotalPeriod < 23999) || (u16TotalPeriod > 24001))
+
+    if ((u16HighPeriod < 3749) || (u16HighPeriod > 3751) || (u16LowPeriod < 8749) || (u16LowPeriod > 8751) || (u16TotalPeriod < 12499) || (u16TotalPeriod > 12501))
     {
         printf("Capture Test Fail!!\n");
         return -1;
@@ -124,7 +126,7 @@ int32_t CalPeriodTime()
 
 void SYS_Init(void)
 {
-	uint32_t u32TimeOutCnt;
+    uint32_t u32TimeOutCnt;
 
 
     /*---------------------------------------------------------------------------------------------------------*/
@@ -136,13 +138,11 @@ void SYS_Init(void)
 
     /* Wait for HIRC clock ready */
     u32TimeOutCnt = __HIRC;
-    while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-    /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
-    CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
+    while (!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
+        if (--u32TimeOutCnt == 0) break;
+
+    /* Select HCLK clock source as HIRC */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Update System Core Clock */
@@ -168,8 +168,8 @@ void SYS_Init(void)
     /* Set multi-function pins for BPWM */
     SYS->GPA_MFPL &= ~(SYS_GPA_MFPL_PA0MFP_Msk);
     SYS->GPA_MFPL |= SYS_GPA_MFPL_PA0MFP_BPWM0_CH0;
-    SYS->GPF_MFPL &= ~(SYS_GPF_MFPL_PF0MFP_Msk);
-    SYS->GPF_MFPL |= (12UL << SYS_GPF_MFPL_PF0MFP_Pos);
+    SYS->GPF_MFPL &= ~(SYS_GPF_MFPL_PF3MFP_Msk);
+    SYS->GPF_MFPL |= SYS_GPF_MFPL_PF3MFP_BPWM1_CH0;
 
 }
 
@@ -220,10 +220,10 @@ int32_t main(void)
     printf("+------------------------------------------------------------------------+\n");
     printf("  This sample code will use BPWM0 channel 0 to capture\n  the signal from BPWM1 channel 0.\n");
     printf("  I/O configuration:\n");
-    printf("    BPWM0 channel 0(PA.0) <--> BPWM1 channel 0(PB.11)\n\n");
-    printf("Use BPWM0 Channel 0(PA.0) to capture the BPWM1 Channel 0(PB.11) Waveform\n");
+    printf("    BPWM0 channel 0(PA.0) <--> BPWM1 channel 0(PF.3)\n\n");
+    printf("Use BPWM0 Channel 0(PA.0) to capture the BPWM1 Channel 0(PF.3) Waveform\n");
 
-    while(1)
+    while (1)
     {
         printf("\n\nPress any key to start BPWM Capture Test\n");
         getchar();
@@ -232,18 +232,18 @@ int32_t main(void)
         /* Set the BPWM1 Channel 0 as BPWM output function.                                     */
         /*--------------------------------------------------------------------------------------*/
 
-        /* Assume PWM output frequency is 1500Hz and duty ratio is 30%, user can calculate PWM settings by follows.
+        /* Assume PWM output frequency is 1600Hz and duty ratio is 30%, user can calculate PWM settings by follows.
            up counter type:
            duty ratio = (CMR)/(CNR+1)
            cycle time = CNR+1
            High level = CMR
-           PWM clock source frequency = PLL = 72000000
+           PWM clock source frequency = HIRC = 40000000
            (CNR+1) = PWM clock source frequency/prescaler/PWM output frequency
-                   = 72000000/2/1500 = 24000
+                   = 40000000/2/1600 = 12500
            (Note: CNR is 16 bits, so if calculated value is larger than 65536, user should increase prescale value.)
-           CNR = 23999
+           CNR = 12499
            duty ratio = 30% ==> (CMR)/(CNR+1) = 30%
-           CMR = 7200
+           CMR = 3750
            Prescale value is 1 : prescaler= 2
         */
 
@@ -254,10 +254,10 @@ int32_t main(void)
         BPWM_SET_PRESCALER(BPWM1, 0, 1); // Divided by 2
 
         /*Set BPWM Timer duty*/
-        BPWM_SET_CMR(BPWM1, 0, 7200);
+        BPWM_SET_CMR(BPWM1, 0, 3750);
 
         /*Set BPWM Timer period*/
-        BPWM_SET_CNR(BPWM1, 0, 23999);
+        BPWM_SET_CNR(BPWM1, 0, 12499);
 
         /* Set waveform generation */
         BPWM1->WGCTL0 = 0x00000002;
@@ -273,10 +273,10 @@ int32_t main(void)
         /* Set the BPWM0 channel 0 for capture function                                         */
         /*--------------------------------------------------------------------------------------*/
 
-        /* If input minimum frequency is 1500Hz, user can calculate capture settings by follows.
-           Capture clock source frequency = PLL = 72000000 in the sample code.
+        /* If input minimum frequency is 1600Hz, user can calculate capture settings by follows.
+           Capture clock source frequency = HIRC = 40000000 in the sample code.
            (CNR+1) = Capture clock source frequency/prescaler/minimum input frequency
-                   = 72000000/2/1500 = 24000
+                   = 40000000/2/1600 = 12500
            (Note: CNR is 16 bits, so if calculated value is larger than 65536, user should increase prescale value.)
            CNR = 0xFFFF
            (Note: In capture mode, user should set CNR to 0xFFFF to increase capture frequency range.)
@@ -302,9 +302,10 @@ int32_t main(void)
 
         /* Wait until BPWM0 channel 0 Timer start to count */
         u32TimeOutCnt = SystemCoreClock; /* 1 second time-out */
-        while((BPWM0->CNT) == 0)
+
+        while ((BPWM0->CNT) == 0)
         {
-            if(--u32TimeOutCnt == 0)
+            if (--u32TimeOutCnt == 0)
             {
                 printf("Wait for BPWM channel 0 Timer start to count time-out!\n");
                 goto lexit;
@@ -315,7 +316,7 @@ int32_t main(void)
         BPWM0->CAPINEN |= BPWM_CAPINEN_CAPINEN0_Msk;
 
         /* Capture the Input Waveform Data */
-        if(CalPeriodTime() < 0)
+        if (CalPeriodTime() < 0)
             goto lexit;
 
         /*------------------------------------------------------------------------------------------------------------*/
@@ -328,9 +329,10 @@ int32_t main(void)
 
         /* Wait until BPWM1 channel 0 Timer Stop */
         u32TimeOutCnt = SystemCoreClock; /* 1 second time-out */
-        while((BPWM1->CNT & BPWM_CNT_CNT_Msk) != 0)
+
+        while ((BPWM1->CNT & BPWM_CNT_CNT_Msk) != 0)
         {
-            if(--u32TimeOutCnt == 0)
+            if (--u32TimeOutCnt == 0)
             {
                 printf("Wait for BPWM channel 0 Timer Stop time-out!\n");
                 goto lexit;
@@ -353,9 +355,10 @@ int32_t main(void)
 
         /* Wait until BPWM0 channel 0 current counter reach to 0 */
         u32TimeOutCnt = SystemCoreClock;  /* 1 second time-out */
-        while((BPWM0->CNT & BPWM_CNT_CNT_Msk) != 0)
+
+        while ((BPWM0->CNT & BPWM_CNT_CNT_Msk) != 0)
         {
-            if(--u32TimeOutCnt == 0)
+            if (--u32TimeOutCnt == 0)
             {
                 printf("Wait for BPWM channel 0 current counter reach to 0 time-out!\n");
                 goto lexit;
@@ -376,5 +379,6 @@ int32_t main(void)
 
 lexit:
 
-    while(1);
+    while (1);
 }
+/*** (C) COPYRIGHT 2026 Nuvoton Technology Corp. ***/

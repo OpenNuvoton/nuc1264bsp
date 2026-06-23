@@ -1,12 +1,11 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * @brief
- *           Show how to set I2C use Multi bytes API Read and Write data to Slave.
+ * @brief    Show how to set I2C use Multi bytes API Read and Write data to Slave.
  *           Needs to work with I2C_Slave sample code.
- * @note
+ *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -29,7 +28,6 @@ typedef void (*I2C_FUNC)(uint32_t u32Status);
 /*---------------------------------------------------------------------------------------------------------*/
 void SYS_Init(void)
 {
-
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init System Clock                                                                                       */
     /*---------------------------------------------------------------------------------------------------------*/
@@ -39,9 +37,6 @@ void SYS_Init(void)
 
     /* Wait for HIRC clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
-
-    /* Set core clock to 72MHz */
-    CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
     CLK_EnableModuleClock(UART0_MODULE);
@@ -60,7 +55,7 @@ void SYS_Init(void)
     /* Enable I2C0 module clock */
     CLK_EnableModuleClock(I2C0_MODULE);
 
-    /* Set PA/PB multi-function pins for I2C0 SDA and SCL */
+    /* Set PC multi-function pins for I2C0 SDA and SCL */
     SET_I2C0_SDA_PC0();
     SET_I2C0_SCL_PC1();
 
@@ -157,15 +152,15 @@ int32_t main(void)
     g_u8DeviceAddr = 0x15;
 
     /* Prepare data for transmission */
-    for(i = 0; i < 256; i++)
+    for (i = 0; i < 256; i++)
     {
         txbuf[i] = (uint8_t) i + 3;
     }
 
-    for(i = 0; i < 256; i += 32)
+    for (i = 0; i < 256; i += 32)
     {
         /* Write 32 bytes data to Slave */
-        while(I2C_WriteMultiBytesTwoRegs(I2C0, g_u8DeviceAddr, i, &txbuf[i], 32) < 32);
+        while (I2C_WriteMultiBytesTwoRegs(I2C0, g_u8DeviceAddr, i, &txbuf[i], 32) < 32);
     }
 
     printf("Multi bytes Write access Pass.....\n");
@@ -173,15 +168,17 @@ int32_t main(void)
     printf("\n");
 
     /* Use Multi Bytes Read from Slave (Two Registers) */
-    while(I2C_ReadMultiBytesTwoRegs(I2C0, g_u8DeviceAddr, 0x0000, rDataBuf, 256) < 256);
+    while (I2C_ReadMultiBytesTwoRegs(I2C0, g_u8DeviceAddr, 0x0000, rDataBuf, 256) < 256);
 
     /* Compare TX data and RX data */
-    for(i = 0; i < 256; i++)
+    for (i = 0; i < 256; i++)
     {
-        if(txbuf[i] != rDataBuf[i])
+        if (txbuf[i] != rDataBuf[i])
             printf("Data compare fail... R[%d] Data: 0x%X\n", i, rDataBuf[i]);
     }
+
     printf("Multi bytes Read access Pass.....\n");
 
-    while(1);
+    while (1);
 }
+/*** (C) COPYRIGHT 2026 Nuvoton Technology Corp. ***/
