@@ -1,12 +1,10 @@
 /****************************************************************************
  * @file     main.c
- * @version  V3.0
- * $Revision: 3 $
- * $Date: 17/05/04 1:13p $
+ * @version  V3.00
  * @brief    Demonstrate how to trigger ADC by BPWM.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -24,7 +22,6 @@ void SYS_Init(void)
 {
 	uint32_t u32TimeOutCnt;
 
-
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init System Clock                                                                                       */
     /*---------------------------------------------------------------------------------------------------------*/
@@ -37,8 +34,6 @@ void SYS_Init(void)
     while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
 		if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
     /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
@@ -79,7 +74,6 @@ void SYS_Init(void)
 
     /* Set multi-function pins for BPWM0 */
     SYS->GPA_MFPL = (SYS->GPA_MFPL & (~SYS_GPA_MFPL_PA0MFP_Msk)) | SYS_GPA_MFPL_PA0MFP_BPWM0_CH0;
-
 }
 
 /*---------------------------------------------------------------------------------------------------------*/
@@ -115,8 +109,8 @@ void ADC_PWMTrigTest_SingleOpMode()
     printf("\n<<< BPWM trigger test (Single mode) >>>\n");
 
     /* PWM trigger; ADC single operation mode; single-end input; enable the ADC converter. */
-    ADC->ADCR = (ADC->ADCR & (~(ADC_ADCR_TRGS_Msk | ADC_ADCR_TRGEN_Msk | ADC_ADCR_DIFFEN_Msk | ADC_ADCR_ADMD_Msk))) | \
-                (ADC_ADCR_TRGS_BPWM | ADC_ADCR_TRGEN_ENABLE | ADC_ADCR_ADMD_SINGLE | ADC_ADCR_DIFFEN_SINGLE_END | ADC_ADCR_ADEN_CONVERTER_ENABLE);
+    ADC->ADCR = (ADC->ADCR & (~(ADC_ADCR_TRGS_Msk | ADC_ADCR_TRGEN_Msk | ADC_ADCR_ADMD_Msk))) | \
+                (ADC_ADCR_TRGS_BPWM | ADC_ADCR_TRGEN_ENABLE | ADC_ADCR_ADMD_SINGLE | ADC_ADCR_ADEN_CONVERTER_ENABLE);
     /* Enable analog input channel 2 */
     ADC->ADCHER |= ((ADC->ADCHER & ~ADC_ADCHER_CHEN_Msk) | (1 << 2));
     /* Clear the A/D interrupt flag for safe */
@@ -185,13 +179,11 @@ void ADC_PWMTrigTest_SingleOpMode()
     ADC->ADCR = 0;
 }
 
-
 /*---------------------------------------------------------------------------------------------------------*/
 /* MAIN function                                                                                           */
 /*---------------------------------------------------------------------------------------------------------*/
 int32_t main(void)
 {
-
     /* Unlock protected registers */
     SYS_UnlockReg();
 
@@ -226,5 +218,4 @@ int32_t main(void)
     printf("Exit ADC sample code\n");
 
     while(1);
-
 }

@@ -5,7 +5,7 @@
  *
  * @note
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include <string.h>
@@ -130,7 +130,7 @@ void SYS_Init(void)
     /* Wait for HIRC and HXT clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
-    /* Set core clock to 72MHz */
+    /* Select HCLK clock source as HIRC */
     CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
@@ -151,20 +151,24 @@ void SYS_Init(void)
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init I/O Multi-function                                                                                 */
     /*---------------------------------------------------------------------------------------------------------*/
-    /* Set PB multi-function pins for UART0 RXD and TXD */
-    SYS->GPB_MFPH = (SYS->GPB_MFPH & (~(UART0_RXD_PB12_Msk | UART0_TXD_PB13_Msk))) | UART0_RXD_PB12 | UART0_TXD_PB13;
+
+    /* Set multi-function pins for UART0 RXD and TXD */
+    SET_UART0_RXD_PB12();
+    SET_UART0_TXD_PB13();
 
     /* Set PC multi-function pins for I2C0 */
-    SYS->GPC_MFPL &= ~(SYS_GPC_MFPL_PC0MFP_Msk | SYS_GPC_MFPL_PC1MFP_Msk);
-    SYS->GPC_MFPL |= SYS_GPC_MFPL_PC0MFP_I2C0_SDA | SYS_GPC_MFPL_PC1MFP_I2C0_SCL;
+    SET_I2C0_SDA_PC0();
+    SET_I2C0_SCL_PC1();
 
     /* Set PB multi-function pins for SPI0_I2SMCLK. */
-    SYS->GPB_MFPL &= ~(SYS_GPB_MFPL_PB0MFP_Msk);
-    SYS->GPB_MFPL |= SYS_GPB_MFPL_PB0MFP_SPI0_I2SMCLK;
+    SET_SPI0_I2SMCLK_PB0();
+
     /* Configure SPI0 related multi-function pins. */
     /* GPA[3:0] : SPI0_SS (I2S_LRCLK), SPI0_CLK (I2S_BCLK), SPI0_MISO (I2S_DI), SPI0_MOSI (I2S_DO). */
-    SYS->GPA_MFPL &= ~(SYS_GPA_MFPL_PA0MFP_Msk | SYS_GPA_MFPL_PA1MFP_Msk | SYS_GPA_MFPL_PA2MFP_Msk | SYS_GPA_MFPL_PA3MFP_Msk);
-    SYS->GPA_MFPL |= SYS_GPA_MFPL_PA0MFP_SPI0_MOSI | SYS_GPA_MFPL_PA1MFP_SPI0_MISO | SYS_GPA_MFPL_PA2MFP_SPI0_CLK | SYS_GPA_MFPL_PA3MFP_SPI0_SS;
+    SET_SPI0_MOSI_PA0();
+    SET_SPI0_MISO_PA1();
+    SET_SPI0_CLK_PA2();
+    SET_SPI0_SS_PA3();
 }
 
 // Configure PDMA to Scatter Gather mode */
@@ -200,8 +204,8 @@ void PDMA_Init(void)
     PDMA_SetTransferMode(2, PDMA_SPI0_RX, 1, (uint32_t)&g_asDescTable_RX[0]);
 
     /* Enable PDMA channel 1&2 interrupt */
-    PDMA_EnableInt(1, 0);
-    PDMA_EnableInt(2, 0);
+    PDMA_EnableInt(1, PDMA_INT_TRANS_DONE);
+    PDMA_EnableInt(2, PDMA_INT_TRANS_DONE);
 
     NVIC_EnableIRQ(PDMA_IRQn);
 }

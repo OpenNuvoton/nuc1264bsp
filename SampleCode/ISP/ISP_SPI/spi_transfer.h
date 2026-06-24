@@ -3,7 +3,7 @@
  * @brief    ISP tool SPI initialization header file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #ifndef __SPI_TRANS_H__
 #define __SPI_TRANS_H__

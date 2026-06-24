@@ -3,7 +3,7 @@
  * @brief    ISP tool main function
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include <string.h>
@@ -55,8 +55,8 @@ void TIMER3_Init(void)
     CLK->APBCLK0 |= CLK_APBCLK0_TMR3CKEN_Msk;
     /* Select IP clock source */
     CLK->CLKSEL1 = (CLK->CLKSEL1 & (~CLK_CLKSEL1_TMR3SEL_Msk)) | CLK_CLKSEL1_TMR3SEL_HIRC_DIV2;
-    // Set timer frequency to 3HZ
-    TIMER_Open(TIMER3, TIMER_PERIODIC_MODE, 3);
+    // Set timer frequency to 4HZ
+    TIMER_Open(TIMER3, TIMER_PERIODIC_MODE, 4);
     // Enable timer interrupt
     TIMER_EnableInt(TIMER3);
     // Start Timer 3
@@ -77,18 +77,6 @@ int32_t SYS_Init(void)
     u32TimeOutCnt = SystemCoreClock; /* 1 second time-out */
     while (!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
         if(--u32TimeOutCnt == 0) return -1;
-
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
-
-    /* Disable PLL clock before setting PLL frequency */
-    /* Note: NUC1264 does not have PLL, skip this step */
-
-    /* Set PLL clock as 144MHz from HIRC/2 */
-    /* Note: NUC1264 does not have PLL, use HIRC clock directly */
-
-    /* Wait for PLL clock ready */
-    /* Note: NUC1264 does not have PLL, skip this step */
 
     /* Select HCLK clock source as HIRC */
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;

@@ -1,12 +1,10 @@
 /****************************************************************************
  * @file     main.c
- * @version  V3.0
- * $Revision: 3 $
- * $Date: 17/05/04 1:13p $
+ * @version  V3.00
  * @brief    Convert Band-gap (channel 29) and print conversion result.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -26,7 +24,6 @@ void ADC_FunctionTest(void);
 volatile uint32_t g_u32AdcIntFlag;
 
 
-
 void SYS_Init(void)
 {
     uint32_t u32TimeOutCnt;
@@ -43,8 +40,6 @@ void SYS_Init(void)
     while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
 		if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
     /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
@@ -65,9 +60,9 @@ void SYS_Init(void)
     /* Enable BOD for temperature sensor */
     SYS->BODCTL |= SYS_BODCTL_BODEN_Msk;
 
-    /* Select ADC module clock source as PCLK0 and ADC module clock divider as 3 */
+    /* Select ADC module clock source as PCLK0 and ADC module clock divider as 4 */
     CLK->CLKSEL1 = (CLK->CLKSEL1 & (~CLK_CLKSEL1_ADCSEL_Msk)) | CLK_CLKSEL1_ADCSEL_PCLK0;
-    CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_ADCDIV_Msk)) | CLK_CLKDIV0_ADC(3);
+    CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_ADCDIV_Msk)) | CLK_CLKDIV0_ADC(4);
 
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init I/O Multi-function                                                                                 */
@@ -82,7 +77,6 @@ void SYS_Init(void)
     /* Set multi-function pins for ADC channels */
     SYS->GPB_MFPL &= ~(SYS_GPB_MFPL_PB0MFP_Msk | SYS_GPB_MFPL_PB1MFP_Msk | SYS_GPB_MFPL_PB2MFP_Msk | SYS_GPB_MFPL_PB3MFP_Msk);
     SYS->GPB_MFPL |= SYS_GPB_MFPL_PB0MFP_ADC0_CH0 | SYS_GPB_MFPL_PB1MFP_ADC0_CH1 | SYS_GPB_MFPL_PB2MFP_ADC0_CH2 | SYS_GPB_MFPL_PB3MFP_ADC0_CH3;
-
 }
 
 /*---------------------------------------------------------------------------------------------------------*/
@@ -99,7 +93,6 @@ void UART0_Init()
     UART0->LINE = UART_WORD_LEN_8 | UART_PARITY_NONE | UART_STOP_BIT_1;
 }
 
-
 void ADC_FunctionTest()
 {
     int32_t  i32ConversionData;
@@ -109,16 +102,17 @@ void ADC_FunctionTest()
     printf("+----------------------------------------------------------------------+\n");
     printf("|                  ADC for Band-gap test                               |\n");
     printf("+----------------------------------------------------------------------+\n");
-    printf("|   ADC clock source -> PCLK0 = 48 MHz                                 |\n");
-    printf("|   ADC clock divider          = 3                                     |\n");
-    printf("|   ADC clock                  = 48 MHz / 3 = 16 MHz                   |\n");
+    printf("|   ADC clock source -> PCLK0 = 40 MHz                                 |\n");
+    printf("|   ADC clock divider         = 4                                      |\n");
+    printf("|   ADC clock                 = 40 MHz / 4 = 10 MHz                    |\n");
     printf("|   ADC conversion time = 12 + ADC internal sampling time(8)= 20       |\n");
-    printf("|   ADC conversion rate = 16 MHz / 20 = 800 ksps                       |\n");
+    printf("|   ADC conversion rate = 10 MHz / 20 = 500 kSPS                       |\n");
+    printf("|   Note: band-gap internal channel supports up to 50 kSPS             |\n");
     printf("+----------------------------------------------------------------------+\n");
 
     /* Set the ADC operation mode as single, input mode as single-end and enable the ADC converter */
-    ADC->ADCR = (ADC->ADCR & (~(ADC_ADCR_DIFFEN_Msk | ADC_ADCR_ADMD_Msk))) | \
-                (ADC_ADCR_ADMD_SINGLE | ADC_ADCR_DIFFEN_SINGLE_END | ADC_ADCR_ADEN_CONVERTER_ENABLE);
+    ADC->ADCR = (ADC->ADCR & ~ADC_ADCR_ADMD_Msk) | \
+                (ADC_ADCR_ADMD_SINGLE | ADC_ADCR_ADEN_CONVERTER_ENABLE);
 
     /* Enable analog input channel 29 */
     ADC->ADCHER |= ((ADC->ADCHER & ~ADC_ADCHER_CHEN_Msk) | (1 << 29));
@@ -151,10 +145,7 @@ void ADC_FunctionTest()
     /* Get the conversion result of the ADC channel 29 */
     i32ConversionData = (ADC->ADDR[(29)] & ADC_ADDR_RSLT_Msk) >> ADC_ADDR_RSLT_Pos;
     printf("Conversion result of Band-gap: 0x%X (%d)\n\n", i32ConversionData, i32ConversionData);
-
 }
-
-
 
 /*---------------------------------------------------------------------------------------------------------*/
 /* ADC interrupt handler                                                                                   */
@@ -165,13 +156,11 @@ void ADC_IRQHandler(void)
     ADC->ADSR0 = ADC_ADSR0_ADF_Msk;      /* clear the A/D conversion flag */
 }
 
-
 /*---------------------------------------------------------------------------------------------------------*/
 /* MAIN function                                                                                           */
 /*---------------------------------------------------------------------------------------------------------*/
 int32_t main(void)
 {
-
     /* Unlock protected registers */
     SYS_UnlockReg();
 
@@ -206,5 +195,4 @@ int32_t main(void)
     printf("Exit ADC sample code\n");
 
     while(1);
-
 }

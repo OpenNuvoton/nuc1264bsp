@@ -39,7 +39,6 @@ project:
         - file: ../../../../Library/StdDriver/src/sys.c
         - file: ../../../../Library/StdDriver/src/uart.c
         - file: ../../../../Library/StdDriver/src/retarget.c
-        - file: ../../../../Library/StdDriver/src/crc.c
         - file: ../../../../Library/StdDriver/src/adc.c
     - group: User
       files:

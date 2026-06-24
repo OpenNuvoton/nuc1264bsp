@@ -1,16 +1,13 @@
 /****************************************************************************
  * @file     main.c
- * @version  V3.0
- * $Revision: 3 $
- * $Date: 17/05/04 1:13p $
+ * @version  V3.00
  * @brief    Monitor the conversion result of channel 2 by the digital compare function.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
-
 
 
 /*---------------------------------------------------------------------------------------------------------*/
@@ -32,7 +29,6 @@ void SYS_Init(void)
 {
 	uint32_t u32TimeOutCnt;
 
-
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init System Clock                                                                                       */
     /*---------------------------------------------------------------------------------------------------------*/
@@ -45,8 +41,6 @@ void SYS_Init(void)
     while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
 		if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
     /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
@@ -81,7 +75,6 @@ void SYS_Init(void)
     /* Set multi-function pins for ADC channels */
     SYS->GPB_MFPL &= ~(SYS_GPB_MFPL_PB0MFP_Msk | SYS_GPB_MFPL_PB1MFP_Msk | SYS_GPB_MFPL_PB2MFP_Msk | SYS_GPB_MFPL_PB3MFP_Msk);
     SYS->GPB_MFPL |= SYS_GPB_MFPL_PB0MFP_ADC0_CH0 | SYS_GPB_MFPL_PB1MFP_ADC0_CH1 | SYS_GPB_MFPL_PB2MFP_ADC0_CH2 | SYS_GPB_MFPL_PB3MFP_ADC0_CH3;
-
 }
 
 /*---------------------------------------------------------------------------------------------------------*/
@@ -121,8 +114,8 @@ void AdcResultMonitorTest()
     printf("\nIn this test, software will compare the conversion result of channel 2.\n");
 
     /* Set the ADC operation mode as continuous scan, input mode as single-end and enable the ADC converter */
-    ADC->ADCR = (ADC->ADCR & (~(ADC_ADCR_DIFFEN_Msk | ADC_ADCR_ADMD_Msk))) | \
-                (ADC_ADCR_ADMD_CONTINUOUS | ADC_ADCR_DIFFEN_SINGLE_END | ADC_ADCR_ADEN_CONVERTER_ENABLE);
+    ADC->ADCR = (ADC->ADCR & ~ADC_ADCR_ADMD_Msk) | \
+                (ADC_ADCR_ADMD_CONTINUOUS | ADC_ADCR_ADEN_CONVERTER_ENABLE);
 
     /* Set the ADC channel 2 */
     ADC->ADCHER |= ((ADC->ADCHER & ~ADC_ADCHER_CHEN_Msk) | (1 << 2));
@@ -136,7 +129,7 @@ void AdcResultMonitorTest()
                      ((ADC_LESS_THAN) << ADC_ADCMPR_CMPCOND_Pos) | ADC_ADCMPR_CMPEN_Msk;
 
     /* Enable ADC comparator 1. Compare condition: conversion result >= 0x800; match Count=5. */
-    printf("   Set the compare condition of comparator 1 : channel 2 is greater than or equal to 0x800; match count is 5.\n");
+    printf("   Set the compare condition of comparator 1: channel 2 is greater than or equal to 0x800; match count is 5.\n");
     ADC->ADCMPR[1] = (ADC->ADCMPR[1] & ~(ADC_ADCMPR_CMPD_Msk | ADC_ADCMPR_CMPMATCNT_Msk | ADC_ADCMPR_CMPCH_Msk | ADC_ADCMPR_CMPCOND_Msk)) | \
                      ((0x800) << ADC_ADCMPR_CMPD_Pos) | \
                      (((5) - 1) << ADC_ADCMPR_CMPMATCNT_Pos) | \
@@ -194,7 +187,6 @@ void AdcResultMonitorTest()
     }
 }
 
-
 /*---------------------------------------------------------------------------------------------------------*/
 /* ADC interrupt handler                                                                                   */
 /*---------------------------------------------------------------------------------------------------------*/
@@ -213,13 +205,11 @@ void ADC_IRQHandler(void)
     }
 }
 
-
 /*---------------------------------------------------------------------------------------------------------*/
 /* MAIN function                                                                                           */
 /*---------------------------------------------------------------------------------------------------------*/
 int32_t main(void)
 {
-
     /* Unlock protected registers */
     SYS_UnlockReg();
 
@@ -254,5 +244,4 @@ int32_t main(void)
     printf("Exit ADC sample code\n");
 
     while(1);
-
 }

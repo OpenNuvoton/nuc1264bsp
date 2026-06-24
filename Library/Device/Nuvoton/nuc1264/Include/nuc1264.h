@@ -70,7 +70,6 @@ typedef enum IRQn
     I2C0_IRQn                 = 18,       /*!< I2C0 Interrupt                                       */
     I2C1_IRQn                 = 19,       /*!< I2C1 Interrupt                                       */
     I2C2_IRQn                 = 20,       /*!< I2C2 Interrupt                                       */
-    USBD_IRQn                 = 23,       /*!< USB Device Interrupt                                 */
     ACMP01_IRQn               = 25,       /*!< ACMP01 Interrupt                                     */
     PDMA_IRQn                 = 26,       /*!< PDMA Interrupt                                       */
     PWRWU_IRQn                = 28,       /*!< Power Down Wake Up Interrupt                         */
@@ -216,8 +215,6 @@ extern void SystemInit(void);
 
 #define CRC_BASE            (AHB_BASE     + 0x18000UL)                  /*!< CRC Base Address                                 */
 
-#define USBD_BASE           (APB1_BASE    + 0x60000UL)                  /*!< USB Device Base Address                          */
-
 #define PDMA_BASE           (AHB_BASE     + 0x08000UL)                  /*!< PDMA Base Address                                */
 
 #define LLSI0_BASE          (APB1_BASE    + 0x54000UL)                  /*!< LLSI0 Base Address                               */
@@ -295,8 +292,6 @@ extern void SystemInit(void);
 #define BPWM3               ((BPWM_T *) BPWM3_BASE)                     /*!< BPWM3 Configuration Struct                        */
 
 #define CRC                 ((CRC_T *) CRC_BASE)                        /*!< CRC Configuration Struct                          */
-
-#define USBD                ((USBD_T *) USBD_BASE)                      /*!< USB Device Configuration Struct                   */
 
 #define PDMA                ((PDMA_T *) PDMA_BASE)                      /*!< PDMA Configuration Struct                         */
 

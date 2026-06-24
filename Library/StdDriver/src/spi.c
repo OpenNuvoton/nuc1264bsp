@@ -1,12 +1,11 @@
 /**************************************************************************//**
  * @file     spi.c
  * @version  V3.00
- * @brief    NUC1264 series SPI driver source file
+ * @brief    Serial Peripheral Interface(SPI) driver source file
  *
- * @note
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
-*****************************************************************************/
+ * @copyright Copyright (c) 2026 Nuvoton Technology Corp. All rights reserved.
+ *****************************************************************************/
 #include "NuMicro.h"
 
 /** @addtogroup Standard_Driver Standard Driver
@@ -21,6 +20,8 @@
 /** @addtogroup SPI_EXPORTED_FUNCTIONS SPI Exported Functions
   @{
 */
+
+static uint32_t SPII2S_GetSourceClockFreq(const SPI_T *i2s);
 
 /**
   * @brief  This function make SPI module be ready to transfer.
@@ -47,113 +48,137 @@ uint32_t SPI_Open(SPI_T *spi,
                   uint32_t u32DataWidth,
                   uint32_t u32BusClock)
 {
-    uint32_t u32ClkSrc = 0, u32Div, u32HCLKFreq;
+    uint32_t u32HCLKFreq;
+    uint32_t u32PCLK0Freq;
+    uint32_t u32PCLK1Freq;
+    uint32_t u32RetValue = 0UL;
+    uint32_t u32DataWidthTmp = u32DataWidth;
 
     /* Disable I2S mode */
     spi->I2SCTL &= ~SPI_I2SCTL_I2SEN_Msk;
 
-    if(u32DataWidth == 32)
-        u32DataWidth = 0;
+    if(u32DataWidthTmp == 32UL)
+    {
+        u32DataWidthTmp = 0UL;
+    }
 
     /* Get system clock frequency */
     u32HCLKFreq = CLK_GetHCLKFreq();
+    /* Get APB0 clock frequency */
+    u32PCLK0Freq = CLK_GetPCLK0Freq();
+    /* Get APB1 clock frequency */
+    u32PCLK1Freq = CLK_GetPCLK1Freq();
 
     if(u32MasterSlave == SPI_MASTER)
     {
+        uint32_t u32ClkSrc = 0UL;
+
         /* Default setting: slave selection signal is active low; disable automatic slave selection function. */
         spi->SSCTL = SPI_SS_ACTIVE_LOW;
 
         /* Default setting: MSB first, disable unit transfer interrupt, SP_CYCLE = 0. */
-        spi->CTL = u32MasterSlave | (u32DataWidth << SPI_CTL_DWIDTH_Pos) | (u32SPIMode) | SPI_CTL_SPIEN_Msk;
+        spi->CTL = (u32DataWidthTmp << SPI_CTL_DWIDTH_Pos) | (u32SPIMode) | SPI_CTL_SPIEN_Msk;
 
         if(u32BusClock >= u32HCLKFreq)
         {
             /* Select PCLK as the clock source of SPI */
             if(spi == SPI0)
-                CLK->CLKSEL2 = (CLK->CLKSEL2 & (~CLK_CLKSEL2_SPI0SEL_Msk)) | CLK_CLKSEL2_SPI0SEL_PCLK0;
+            {
+                CLK->CLKSEL2 = (CLK->CLKSEL2 & ~(uint32_t)CLK_CLKSEL2_SPI0SEL_Msk) | (uint32_t)CLK_CLKSEL2_SPI0SEL_PCLK0;
+            }
             else if(spi == SPI1)
-                CLK->CLKSEL2 = (CLK->CLKSEL2 & (~CLK_CLKSEL2_SPI1SEL_Msk)) | CLK_CLKSEL2_SPI1SEL_PCLK0;
-            else if(spi == SPI2)
-                CLK->CLKSEL2 = (CLK->CLKSEL2 & (~CLK_CLKSEL2_SPI2SEL_Msk)) | CLK_CLKSEL2_SPI2SEL_PCLK1;
+            {
+                CLK->CLKSEL2 = (CLK->CLKSEL2 & ~(uint32_t)CLK_CLKSEL2_SPI1SEL_Msk) | (uint32_t)CLK_CLKSEL2_SPI1SEL_PCLK0;
+            }
+            else
+            {
+                CLK->CLKSEL2 = (CLK->CLKSEL2 & ~(uint32_t)CLK_CLKSEL2_SPI2SEL_Msk) | (uint32_t)CLK_CLKSEL2_SPI2SEL_PCLK1;
+            }
         }
 
         /* Check clock source of SPI */
         if(spi == SPI0)
         {
-            if((CLK->CLKSEL2 & CLK_CLKSEL2_SPI0SEL_Msk) == CLK_CLKSEL2_SPI0SEL_PCLK0)
+            if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI0SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI0SEL_HIRC_DIV2)
             {
-                /* Clock source is PCLK0 */
-                if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk) == CLK_CLKSEL0_PCLK0SEL_HCLK_DIV2)
-                    u32ClkSrc = (u32HCLKFreq / 2);
-                else
-                    u32ClkSrc = u32HCLKFreq;
+                u32ClkSrc = ((uint32_t)__HIRC >> 1U); /* Clock source is HIRC/2 */
+            }
+            else if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI0SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI0SEL_PCLK0)
+            {
+                u32ClkSrc = CLK_GetPCLK0Freq(); /* Clock source is PCLK0 */
             }
             else
-                u32ClkSrc = __HIRC; /* Clock source is HIRC */
+            {
+                u32ClkSrc = (uint32_t)__HIRC; /* Clock source is HIRC */
+            }
         }
         else if(spi == SPI1)
         {
-            if((CLK->CLKSEL2 & CLK_CLKSEL2_SPI1SEL_Msk) == CLK_CLKSEL2_SPI1SEL_PCLK0)
+            if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI1SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI1SEL_HIRC_DIV2)
             {
-                /* Clock source is PCLK0 */
-                if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk) == CLK_CLKSEL0_PCLK0SEL_HCLK_DIV2)
-                    u32ClkSrc = (u32HCLKFreq / 2);
-                else
-                    u32ClkSrc = u32HCLKFreq;
+                u32ClkSrc = ((uint32_t)__HIRC >> 1U); /* Clock source is HIRC/2 */
+            }
+            else if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI1SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI1SEL_PCLK0)
+            {
+                u32ClkSrc = CLK_GetPCLK0Freq(); /* Clock source is PCLK0 */
             }
             else
-                u32ClkSrc = __HIRC; /* Clock source is HIRC */
+            {
+                u32ClkSrc = (uint32_t)__HIRC; /* Clock source is HIRC */
+            }
         }
         else
         {
-            if((CLK->CLKSEL2 & CLK_CLKSEL2_SPI2SEL_Msk) == CLK_CLKSEL2_SPI2SEL_PCLK1)
+            if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI2SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI2SEL_HIRC_DIV2)
             {
-                /* Clock source is PCLK1 */
-                if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK1SEL_Msk) == CLK_CLKSEL0_PCLK1SEL_HCLK_DIV2)
-                    u32ClkSrc = (u32HCLKFreq / 2);
-                else
-                    u32ClkSrc = u32HCLKFreq;
+                u32ClkSrc = ((uint32_t)__HIRC >> 1U); /* Clock source is HIRC/2 */
+            }
+            else if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI2SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI2SEL_PCLK1)
+            {
+                u32ClkSrc = CLK_GetPCLK1Freq(); /* Clock source is PCLK1 */
             }
             else
-                u32ClkSrc = __HIRC; /* Clock source is HIRC */
+            {
+                u32ClkSrc = (uint32_t)__HIRC; /* Clock source is HIRC */
+            }
         }
 
         if(u32BusClock >= u32HCLKFreq)
         {
             /* Set DIVIDER = 0 */
-            spi->CLKDIV = 0;
+            spi->CLKDIV = 0UL;
             /* Return master peripheral clock rate */
-            return u32ClkSrc;
+            u32RetValue = u32ClkSrc;
         }
         else if(u32BusClock >= u32ClkSrc)
         {
             /* Set DIVIDER = 0 */
-            spi->CLKDIV = 0;
+            spi->CLKDIV = 0UL;
             /* Return master peripheral clock rate */
-            return u32ClkSrc;
+            u32RetValue = u32ClkSrc;
         }
-        else if(u32BusClock == 0)
+        else if(u32BusClock == 0UL)
         {
             /* Set DIVIDER to the maximum value 0xFF. f_spi = f_spi_clk_src / (DIVIDER + 1) */
             spi->CLKDIV |= SPI_CLKDIV_DIVIDER_Msk;
             /* Return master peripheral clock rate */
-            return (u32ClkSrc / (0xFF + 1));
+            u32RetValue = (u32ClkSrc / (0xFFUL + 1UL));
         }
         else
         {
-            u32Div = (((u32ClkSrc * 10) / u32BusClock + 5) / 10) - 1; /* Round to the nearest integer */
-            if(u32Div > 0xFF)
+            uint32_t u32Div = ((((u32ClkSrc * 10UL) / u32BusClock) + 5UL) / 10UL) - 1UL; /* Round to the nearest integer */
+
+            if(u32Div > 0xFFUL)
             {
-                u32Div = 0xFF;
                 spi->CLKDIV |= SPI_CLKDIV_DIVIDER_Msk;
                 /* Return master peripheral clock rate */
-                return (u32ClkSrc / (0xFF + 1));
+                u32RetValue = (u32ClkSrc / (0xFFUL + 1UL));
             }
             else
             {
                 spi->CLKDIV = (spi->CLKDIV & (~SPI_CLKDIV_DIVIDER_Msk)) | (u32Div << SPI_CLKDIV_DIVIDER_Pos);
                 /* Return master peripheral clock rate */
-                return (u32ClkSrc / (u32Div + 1));
+                u32RetValue = (u32ClkSrc / (u32Div + 1UL));
             }
         }
     }
@@ -163,40 +188,33 @@ uint32_t SPI_Open(SPI_T *spi,
         spi->SSCTL = SPI_SS_ACTIVE_LOW;
 
         /* Default setting: MSB first, disable unit transfer interrupt, SP_CYCLE = 0. */
-        spi->CTL = u32MasterSlave | (u32DataWidth << SPI_CTL_DWIDTH_Pos) | (u32SPIMode) | SPI_CTL_SPIEN_Msk;
+        spi->CTL = u32MasterSlave | (u32DataWidthTmp << SPI_CTL_DWIDTH_Pos) | (u32SPIMode) | SPI_CTL_SPIEN_Msk;
 
         /* Set DIVIDER = 0 */
-        spi->CLKDIV = 0;
+        spi->CLKDIV = 0UL;
 
         /* Select PCLK as the clock source of SPI */
         if(spi == SPI0)
         {
-            CLK->CLKSEL2 = (CLK->CLKSEL2 & (~CLK_CLKSEL2_SPI0SEL_Msk)) | CLK_CLKSEL2_SPI0SEL_PCLK0;
+            CLK->CLKSEL2 = (CLK->CLKSEL2 & ~(uint32_t)CLK_CLKSEL2_SPI0SEL_Msk) | (uint32_t)CLK_CLKSEL2_SPI0SEL_PCLK0;
             /* Return slave peripheral clock rate */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk) == CLK_CLKSEL0_PCLK0SEL_HCLK_DIV2)
-                return (u32HCLKFreq / 2);
-            else
-                return u32HCLKFreq;
+            u32RetValue = u32PCLK0Freq; /* Clock source is PCLK0 */
         }
         else if(spi == SPI1)
         {
-            CLK->CLKSEL2 = (CLK->CLKSEL2 & (~CLK_CLKSEL2_SPI1SEL_Msk)) | CLK_CLKSEL2_SPI1SEL_PCLK0;
+            CLK->CLKSEL2 = (CLK->CLKSEL2 & ~(uint32_t)CLK_CLKSEL2_SPI1SEL_Msk) | (uint32_t)CLK_CLKSEL2_SPI1SEL_PCLK0;
             /* Return slave peripheral clock rate */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk) == CLK_CLKSEL0_PCLK0SEL_HCLK_DIV2)
-                return (u32HCLKFreq / 2);
-            else
-                return u32HCLKFreq;
+            u32RetValue = u32PCLK0Freq; /* Clock source is PCLK0 */
         }
         else
         {
-            CLK->CLKSEL2 = (CLK->CLKSEL2 & (~CLK_CLKSEL2_SPI2SEL_Msk)) | CLK_CLKSEL2_SPI2SEL_PCLK1;
+            CLK->CLKSEL2 = (CLK->CLKSEL2 & ~(uint32_t)CLK_CLKSEL2_SPI2SEL_Msk) | (uint32_t)CLK_CLKSEL2_SPI2SEL_PCLK1;
             /* Return slave peripheral clock rate */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK1SEL_Msk) == CLK_CLKSEL0_PCLK1SEL_HCLK_DIV2)
-                return (u32HCLKFreq / 2);
-            else
-                return u32HCLKFreq;
+            u32RetValue = u32PCLK1Freq; /* Clock source is PCLK1 */
         }
     }
+
+    return u32RetValue;
 }
 
 /**
@@ -209,21 +227,21 @@ void SPI_Close(SPI_T *spi)
 {
     if(spi == SPI0)
     {
-        /* Reset SPI */
-        SYS->IPRST1 |= SYS_IPRST1_SPI0RST_Msk;
-        SYS->IPRST1 &= ~SYS_IPRST1_SPI0RST_Msk;
+        /* Reset SPI0 */
+        SYS->IPRST1 |= (uint32_t)SYS_IPRST1_SPI0RST_Msk;
+        SYS->IPRST1 &= ~(uint32_t)SYS_IPRST1_SPI0RST_Msk;
     }
     else if(spi == SPI1)
     {
-        /* Reset SPI */
-        SYS->IPRST1 |= SYS_IPRST1_SPI1RST_Msk;
-        SYS->IPRST1 &= ~SYS_IPRST1_SPI1RST_Msk;
+        /* Reset SPI1 */
+        SYS->IPRST1 |= (uint32_t)SYS_IPRST1_SPI1RST_Msk;
+        SYS->IPRST1 &= ~(uint32_t)SYS_IPRST1_SPI1RST_Msk;
     }
     else
     {
-        /* Reset SPI */
-        SYS->IPRST1 |= SYS_IPRST1_SPI2RST_Msk;
-        SYS->IPRST1 &= ~SYS_IPRST1_SPI2RST_Msk;
+        /* Reset SPI2 */
+        SYS->IPRST1 |= (uint32_t)SYS_IPRST1_SPI2RST_Msk;
+        SYS->IPRST1 &= ~(uint32_t)SYS_IPRST1_SPI2RST_Msk;
     }
 }
 
@@ -289,8 +307,9 @@ void SPI_EnableAutoSS(SPI_T *spi, uint32_t u32SSPinMask, uint32_t u32ActiveLevel
   */
 uint32_t SPI_SetBusClock(SPI_T *spi, uint32_t u32BusClock)
 {
-    uint32_t u32ClkSrc, u32HCLKFreq;
-    uint32_t u32Div;
+    uint32_t u32ClkSrc = 0;
+    uint32_t u32HCLKFreq;
+    uint32_t u32RetValue;
 
     /* Get system clock frequency */
     u32HCLKFreq = CLK_GetHCLKFreq();
@@ -299,92 +318,106 @@ uint32_t SPI_SetBusClock(SPI_T *spi, uint32_t u32BusClock)
     {
         /* Select PCLK as the clock source of SPI */
         if(spi == SPI0)
-            CLK->CLKSEL2 = (CLK->CLKSEL2 & (~CLK_CLKSEL2_SPI0SEL_Msk)) | CLK_CLKSEL2_SPI0SEL_PCLK0;
+        {
+            CLK->CLKSEL2 = (CLK->CLKSEL2 & ~(uint32_t)CLK_CLKSEL2_SPI0SEL_Msk) | (uint32_t)CLK_CLKSEL2_SPI0SEL_PCLK0;
+        }
         else if(spi == SPI1)
-            CLK->CLKSEL2 = (CLK->CLKSEL2 & (~CLK_CLKSEL2_SPI1SEL_Msk)) | CLK_CLKSEL2_SPI1SEL_PCLK0;
+        {
+            CLK->CLKSEL2 = (CLK->CLKSEL2 & ~(uint32_t)CLK_CLKSEL2_SPI1SEL_Msk) | (uint32_t)CLK_CLKSEL2_SPI1SEL_PCLK0;
+        }
         else
-            CLK->CLKSEL2 = (CLK->CLKSEL2 & (~CLK_CLKSEL2_SPI2SEL_Msk)) | CLK_CLKSEL2_SPI2SEL_PCLK1;
+        {
+            CLK->CLKSEL2 = (CLK->CLKSEL2 & ~(uint32_t)CLK_CLKSEL2_SPI2SEL_Msk) | (uint32_t)CLK_CLKSEL2_SPI2SEL_PCLK1;
+        }
     }
 
     /* Check clock source of SPI */
     if(spi == SPI0)
     {
-        if((CLK->CLKSEL2 & CLK_CLKSEL2_SPI0SEL_Msk) == CLK_CLKSEL2_SPI0SEL_PCLK0)
+        if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI0SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI0SEL_HIRC_DIV2)
         {
-            /* Clock source is PCLK0 */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk) == CLK_CLKSEL0_PCLK0SEL_HCLK_DIV2)
-                u32ClkSrc = (u32HCLKFreq / 2);
-            else
-                u32ClkSrc = u32HCLKFreq;
+            u32ClkSrc = ((uint32_t)__HIRC >> 1U); /* Clock source is HIRC/2 */
+        }
+        else if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI0SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI0SEL_PCLK0)
+        {
+                u32ClkSrc = CLK_GetPCLK0Freq(); /* Clock source is PCLK0 */
         }
         else
-            u32ClkSrc = __HIRC; /* Clock source is HIRC */
+        {
+            u32ClkSrc = (uint32_t)__HIRC; /* Clock source is HIRC */
+        }
     }
     else if(spi == SPI1)
     {
-        if((CLK->CLKSEL2 & CLK_CLKSEL2_SPI1SEL_Msk) == CLK_CLKSEL2_SPI1SEL_PCLK0)
+        if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI1SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI1SEL_HIRC_DIV2)
         {
-            /* Clock source is PCLK0 */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk) == CLK_CLKSEL0_PCLK0SEL_HCLK_DIV2)
-                u32ClkSrc = (u32HCLKFreq / 2);
-            else
-                u32ClkSrc = u32HCLKFreq;
+            u32ClkSrc = ((uint32_t)__HIRC >> 1U); /* Clock source is HIRC/2 */
+        }
+        else if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI1SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI1SEL_PCLK0)
+        {
+                u32ClkSrc = CLK_GetPCLK0Freq(); /* Clock source is PCLK0 */
         }
         else
-            u32ClkSrc = __HIRC; /* Clock source is HIRC */
+        {
+            u32ClkSrc = (uint32_t)__HIRC; /* Clock source is HIRC */
+        }
     }
     else
     {
-        if((CLK->CLKSEL2 & CLK_CLKSEL2_SPI2SEL_Msk) == CLK_CLKSEL2_SPI2SEL_PCLK1)
+        if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI2SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI2SEL_HIRC_DIV2)
         {
-            /* Clock source is PCLK1 */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK1SEL_Msk) == CLK_CLKSEL0_PCLK1SEL_HCLK_DIV2)
-                u32ClkSrc = (u32HCLKFreq / 2);
-            else
-                u32ClkSrc = u32HCLKFreq;
+            u32ClkSrc = ((uint32_t)__HIRC >> 1U); /* Clock source is HIRC/2 */
+        }
+        else if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI2SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI2SEL_PCLK1)
+        {
+                u32ClkSrc = CLK_GetPCLK1Freq(); /* Clock source is PCLK1 */
         }
         else
-            u32ClkSrc = __HIRC; /* Clock source is HIRC */
+        {
+            u32ClkSrc = (uint32_t)__HIRC; /* Clock source is HIRC */
+        }
     }
 
     if(u32BusClock >= u32HCLKFreq)
     {
         /* Set DIVIDER = 0 */
-        spi->CLKDIV = 0;
+        spi->CLKDIV = 0UL;
         /* Return master peripheral clock rate */
-        return u32ClkSrc;
+        u32RetValue = u32ClkSrc;
     }
     else if(u32BusClock >= u32ClkSrc)
     {
         /* Set DIVIDER = 0 */
-        spi->CLKDIV = 0;
+        spi->CLKDIV = 0UL;
         /* Return master peripheral clock rate */
-        return u32ClkSrc;
+        u32RetValue = u32ClkSrc;
     }
-    else if(u32BusClock == 0)
+    else if(u32BusClock == 0UL)
     {
         /* Set DIVIDER to the maximum value 0xFF. f_spi = f_spi_clk_src / (DIVIDER + 1) */
         spi->CLKDIV |= SPI_CLKDIV_DIVIDER_Msk;
         /* Return master peripheral clock rate */
-        return (u32ClkSrc / (0xFF + 1));
+        u32RetValue = (u32ClkSrc / (0xFFUL + 1UL));
     }
     else
     {
-        u32Div = (((u32ClkSrc * 10) / u32BusClock + 5) / 10) - 1; /* Round to the nearest integer */
-        if(u32Div > 0xFF)
+        uint32_t u32Div = ((((u32ClkSrc * 10UL) / u32BusClock) + 5UL) / 10UL) - 1UL; /* Round to the nearest integer */
+
+        if(u32Div > 0xFFUL)
         {
-            u32Div = 0xFF;
             spi->CLKDIV |= SPI_CLKDIV_DIVIDER_Msk;
             /* Return master peripheral clock rate */
-            return (u32ClkSrc / (0xFF + 1));
+            u32RetValue = (u32ClkSrc / (0xFFUL + 1UL));
         }
         else
         {
             spi->CLKDIV = (spi->CLKDIV & (~SPI_CLKDIV_DIVIDER_Msk)) | (u32Div << SPI_CLKDIV_DIVIDER_Pos);
             /* Return master peripheral clock rate */
-            return (u32ClkSrc / (u32Div + 1));
+            u32RetValue = (u32ClkSrc / (u32Div + 1UL));
         }
     }
+
+    return u32RetValue;
 }
 
 /**
@@ -406,62 +439,65 @@ void SPI_SetFIFO(SPI_T *spi, uint32_t u32TxThreshold, uint32_t u32RxThreshold)
   * @brief  Get the actual frequency of SPI bus clock. Only available in Master mode.
   * @param[in]  spi The pointer of the specified SPI module.
   * @return Actual SPI bus clock frequency in Hz.
-  * @details This function will calculate the actual SPI bus clock rate according to the SPInSEL and DIVIDER settings. Only available in Master mode.
+  * @details This function will calculate the actual SPI bus clock rate according to the SPIxSEL and DIVIDER settings. Only available in Master mode.
   */
-uint32_t SPI_GetBusClock(SPI_T *spi)
+uint32_t SPI_GetBusClock(const SPI_T *spi)
 {
     uint32_t u32Div;
-    uint32_t u32ClkSrc, u32HCLKFreq;
+    uint32_t u32ClkSrc = 0UL;
 
     /* Get DIVIDER setting */
     u32Div = (spi->CLKDIV & SPI_CLKDIV_DIVIDER_Msk) >> SPI_CLKDIV_DIVIDER_Pos;
 
-    /* Get system clock frequency */
-    u32HCLKFreq = CLK_GetHCLKFreq();
-
     /* Check clock source of SPI */
     if(spi == SPI0)
     {
-        if((CLK->CLKSEL2 & CLK_CLKSEL2_SPI0SEL_Msk) == CLK_CLKSEL2_SPI0SEL_PCLK0)
+        if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI0SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI0SEL_HIRC_DIV2)
         {
-            /* Clock source is PCLK0 */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk) == CLK_CLKSEL0_PCLK0SEL_HCLK_DIV2)
-                u32ClkSrc = (u32HCLKFreq / 2);
-            else
-                u32ClkSrc = u32HCLKFreq;
+            u32ClkSrc = ((uint32_t)__HIRC >> 1U); /* Clock source is HIRC/2 */
+        }
+        else if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI0SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI0SEL_PCLK0)
+        {
+            u32ClkSrc = CLK_GetPCLK0Freq(); /* Clock source is PCLK0 */
         }
         else
-            u32ClkSrc = __HIRC; /* Clock source is HIRC */
+        {
+            u32ClkSrc = (uint32_t)__HIRC; /* Clock source is HIRC */
+        }
     }
     else if(spi == SPI1)
     {
-        if((CLK->CLKSEL2 & CLK_CLKSEL2_SPI1SEL_Msk) == CLK_CLKSEL2_SPI1SEL_PCLK0)
+        if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI1SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI1SEL_HIRC_DIV2)
         {
-            /* Clock source is PCLK0 */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk) == CLK_CLKSEL0_PCLK0SEL_HCLK_DIV2)
-                u32ClkSrc = (u32HCLKFreq / 2);
-            else
-                u32ClkSrc = u32HCLKFreq;
+            u32ClkSrc = ((uint32_t)__HIRC >> 1U); /* Clock source is HIRC/2 */
+        }
+        else if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI1SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI1SEL_PCLK0)
+        {
+            u32ClkSrc = CLK_GetPCLK0Freq(); /* Clock source is PCLK0 */
         }
         else
-            u32ClkSrc = __HIRC; /* Clock source is HIRC */
+        {
+            u32ClkSrc = (uint32_t)__HIRC; /* Clock source is HIRC */
+        }
     }
     else
     {
-        if((CLK->CLKSEL2 & CLK_CLKSEL2_SPI2SEL_Msk) == CLK_CLKSEL2_SPI2SEL_PCLK1)
+        if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI2SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI2SEL_HIRC_DIV2)
         {
-            /* Clock source is PCLK1 */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK1SEL_Msk) == CLK_CLKSEL0_PCLK1SEL_HCLK_DIV2)
-                u32ClkSrc = (u32HCLKFreq / 2);
-            else
-                u32ClkSrc = u32HCLKFreq;
+            u32ClkSrc = ((uint32_t)__HIRC >> 1U); /* Clock source is HIRC/2 */
+        }
+        else if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI2SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI2SEL_PCLK1)
+        {
+            u32ClkSrc = CLK_GetPCLK1Freq(); /* Clock source is PCLK1 */
         }
         else
-            u32ClkSrc = __HIRC; /* Clock source is HIRC */
+        {
+            u32ClkSrc = (uint32_t)__HIRC; /* Clock source is HIRC */
+        }
     }
 
     /* Return SPI bus clock rate */
-    return (u32ClkSrc / (u32Div + 1));
+    return (u32ClkSrc / (u32Div + 1UL));
 }
 
 /**
@@ -488,43 +524,63 @@ void SPI_EnableInt(SPI_T *spi, uint32_t u32Mask)
 {
     /* Enable unit transfer interrupt flag */
     if((u32Mask & SPI_UNIT_INT_MASK) == SPI_UNIT_INT_MASK)
+    {
         spi->CTL |= SPI_CTL_UNITIEN_Msk;
+    }
 
     /* Enable slave selection signal active interrupt flag */
     if((u32Mask & SPI_SSACT_INT_MASK) == SPI_SSACT_INT_MASK)
+    {
         spi->SSCTL |= SPI_SSCTL_SSACTIEN_Msk;
+    }
 
     /* Enable slave selection signal inactive interrupt flag */
     if((u32Mask & SPI_SSINACT_INT_MASK) == SPI_SSINACT_INT_MASK)
+    {
         spi->SSCTL |= SPI_SSCTL_SSINAIEN_Msk;
+    }
 
     /* Enable slave TX under run interrupt flag */
     if((u32Mask & SPI_SLVUR_INT_MASK) == SPI_SLVUR_INT_MASK)
+    {
         spi->SSCTL |= SPI_SSCTL_SLVURIEN_Msk;
+    }
 
     /* Enable slave bit count error interrupt flag */
     if((u32Mask & SPI_SLVBE_INT_MASK) == SPI_SLVBE_INT_MASK)
+    {
         spi->SSCTL |= SPI_SSCTL_SLVBEIEN_Msk;
+    }
 
     /* Enable slave TX underflow interrupt flag */
     if((u32Mask & SPI_TXUF_INT_MASK) == SPI_TXUF_INT_MASK)
+    {
         spi->FIFOCTL |= SPI_FIFOCTL_TXUFIEN_Msk;
+    }
 
     /* Enable TX threshold interrupt flag */
     if((u32Mask & SPI_FIFO_TXTH_INT_MASK) == SPI_FIFO_TXTH_INT_MASK)
+    {
         spi->FIFOCTL |= SPI_FIFOCTL_TXTHIEN_Msk;
+    }
 
     /* Enable RX threshold interrupt flag */
     if((u32Mask & SPI_FIFO_RXTH_INT_MASK) == SPI_FIFO_RXTH_INT_MASK)
+    {
         spi->FIFOCTL |= SPI_FIFOCTL_RXTHIEN_Msk;
+    }
 
     /* Enable RX overrun interrupt flag */
     if((u32Mask & SPI_FIFO_RXOV_INT_MASK) == SPI_FIFO_RXOV_INT_MASK)
+    {
         spi->FIFOCTL |= SPI_FIFOCTL_RXOVIEN_Msk;
+    }
 
     /* Enable RX time-out interrupt flag */
     if((u32Mask & SPI_FIFO_RXTO_INT_MASK) == SPI_FIFO_RXTO_INT_MASK)
+    {
         spi->FIFOCTL |= SPI_FIFOCTL_RXTOIEN_Msk;
+    }
 }
 
 /**
@@ -551,43 +607,63 @@ void SPI_DisableInt(SPI_T *spi, uint32_t u32Mask)
 {
     /* Disable unit transfer interrupt flag */
     if((u32Mask & SPI_UNIT_INT_MASK) == SPI_UNIT_INT_MASK)
+    {
         spi->CTL &= ~SPI_CTL_UNITIEN_Msk;
+    }
 
     /* Disable slave selection signal active interrupt flag */
     if((u32Mask & SPI_SSACT_INT_MASK) == SPI_SSACT_INT_MASK)
+    {
         spi->SSCTL &= ~SPI_SSCTL_SSACTIEN_Msk;
+    }
 
     /* Disable slave selection signal inactive interrupt flag */
     if((u32Mask & SPI_SSINACT_INT_MASK) == SPI_SSINACT_INT_MASK)
+    {
         spi->SSCTL &= ~SPI_SSCTL_SSINAIEN_Msk;
+    }
 
     /* Disable slave TX under run interrupt flag */
     if((u32Mask & SPI_SLVUR_INT_MASK) == SPI_SLVUR_INT_MASK)
+    {
         spi->SSCTL &= ~SPI_SSCTL_SLVURIEN_Msk;
+    }
 
     /* Disable slave bit count error interrupt flag */
     if((u32Mask & SPI_SLVBE_INT_MASK) == SPI_SLVBE_INT_MASK)
+    {
         spi->SSCTL &= ~SPI_SSCTL_SLVBEIEN_Msk;
+    }
 
     /* Disable slave TX underflow interrupt flag */
     if((u32Mask & SPI_TXUF_INT_MASK) == SPI_TXUF_INT_MASK)
+    {
         spi->FIFOCTL &= ~SPI_FIFOCTL_TXUFIEN_Msk;
+    }
 
     /* Disable TX threshold interrupt flag */
     if((u32Mask & SPI_FIFO_TXTH_INT_MASK) == SPI_FIFO_TXTH_INT_MASK)
+    {
         spi->FIFOCTL &= ~SPI_FIFOCTL_TXTHIEN_Msk;
+    }
 
     /* Disable RX threshold interrupt flag */
     if((u32Mask & SPI_FIFO_RXTH_INT_MASK) == SPI_FIFO_RXTH_INT_MASK)
+    {
         spi->FIFOCTL &= ~SPI_FIFOCTL_RXTHIEN_Msk;
+    }
 
     /* Disable RX overrun interrupt flag */
     if((u32Mask & SPI_FIFO_RXOV_INT_MASK) == SPI_FIFO_RXOV_INT_MASK)
+    {
         spi->FIFOCTL &= ~SPI_FIFOCTL_RXOVIEN_Msk;
+    }
 
     /* Disable RX time-out interrupt flag */
     if((u32Mask & SPI_FIFO_RXTO_INT_MASK) == SPI_FIFO_RXTO_INT_MASK)
+    {
         spi->FIFOCTL &= ~SPI_FIFOCTL_RXTOIEN_Msk;
+    }
 }
 
 /**
@@ -610,49 +686,72 @@ void SPI_DisableInt(SPI_T *spi, uint32_t u32Mask)
   * @return Interrupt flags of selected sources.
   * @details Get SPI related interrupt flags specified by u32Mask parameter.
   */
-uint32_t SPI_GetIntFlag(SPI_T *spi, uint32_t u32Mask)
+uint32_t SPI_GetIntFlag(const SPI_T *spi, uint32_t u32Mask)
 {
-    uint32_t u32IntFlag = 0;
+    uint32_t u32IntStatus;
+    uint32_t u32IntFlag = 0UL;
+
+    u32IntStatus = spi->STATUS;
 
     /* Check unit transfer interrupt flag */
-    if((u32Mask & SPI_UNIT_INT_MASK) && (spi->STATUS & SPI_STATUS_UNITIF_Msk))
+    if((u32Mask & SPI_UNIT_INT_MASK) && (u32IntStatus & SPI_STATUS_UNITIF_Msk))
+    {
         u32IntFlag |= SPI_UNIT_INT_MASK;
+    }
 
     /* Check slave selection signal active interrupt flag */
-    if((u32Mask & SPI_SSACT_INT_MASK) && (spi->STATUS & SPI_STATUS_SSACTIF_Msk))
+    if((u32Mask & SPI_SSACT_INT_MASK) && (u32IntStatus & SPI_STATUS_SSACTIF_Msk))
+    {
         u32IntFlag |= SPI_SSACT_INT_MASK;
+    }
 
     /* Check slave selection signal inactive interrupt flag */
-    if((u32Mask & SPI_SSINACT_INT_MASK) && (spi->STATUS & SPI_STATUS_SSINAIF_Msk))
+    if((u32Mask & SPI_SSINACT_INT_MASK) && (u32IntStatus & SPI_STATUS_SSINAIF_Msk))
+    {
         u32IntFlag |= SPI_SSINACT_INT_MASK;
+    }
 
     /* Check slave TX under run interrupt flag */
-    if((u32Mask & SPI_SLVUR_INT_MASK) && (spi->STATUS & SPI_STATUS_SLVURIF_Msk))
+    if((u32Mask & SPI_SLVUR_INT_MASK) && (u32IntStatus & SPI_STATUS_SLVURIF_Msk))
+    {
         u32IntFlag |= SPI_SLVUR_INT_MASK;
+    }
 
     /* Check slave bit count error interrupt flag */
-    if((u32Mask & SPI_SLVBE_INT_MASK) && (spi->STATUS & SPI_STATUS_SLVBEIF_Msk))
+    if((u32Mask & SPI_SLVBE_INT_MASK) && (u32IntStatus & SPI_STATUS_SLVBEIF_Msk))
+    {
         u32IntFlag |= SPI_SLVBE_INT_MASK;
+    }
 
     /* Check slave TX underflow interrupt flag */
-    if((u32Mask & SPI_TXUF_INT_MASK) && (spi->STATUS & SPI_STATUS_TXUFIF_Msk))
+    if((u32Mask & SPI_TXUF_INT_MASK) && (u32IntStatus & SPI_STATUS_TXUFIF_Msk))
+    {
         u32IntFlag |= SPI_TXUF_INT_MASK;
+    }
 
     /* Check TX threshold interrupt flag */
-    if((u32Mask & SPI_FIFO_TXTH_INT_MASK) && (spi->STATUS & SPI_STATUS_TXTHIF_Msk))
+    if((u32Mask & SPI_FIFO_TXTH_INT_MASK) && (u32IntStatus & SPI_STATUS_TXTHIF_Msk))
+    {
         u32IntFlag |= SPI_FIFO_TXTH_INT_MASK;
+    }
 
     /* Check RX threshold interrupt flag */
-    if((u32Mask & SPI_FIFO_RXTH_INT_MASK) && (spi->STATUS & SPI_STATUS_RXTHIF_Msk))
+    if((u32Mask & SPI_FIFO_RXTH_INT_MASK) && (u32IntStatus & SPI_STATUS_RXTHIF_Msk))
+    {
         u32IntFlag |= SPI_FIFO_RXTH_INT_MASK;
+    }
 
     /* Check RX overrun interrupt flag */
-    if((u32Mask & SPI_FIFO_RXOV_INT_MASK) && (spi->STATUS & SPI_STATUS_RXOVIF_Msk))
+    if((u32Mask & SPI_FIFO_RXOV_INT_MASK) && (u32IntStatus & SPI_STATUS_RXOVIF_Msk))
+    {
         u32IntFlag |= SPI_FIFO_RXOV_INT_MASK;
+    }
 
     /* Check RX time-out interrupt flag */
-    if((u32Mask & SPI_FIFO_RXTO_INT_MASK) && (spi->STATUS & SPI_STATUS_RXTOIF_Msk))
+    if((u32Mask & SPI_FIFO_RXTO_INT_MASK) && (u32IntStatus & SPI_STATUS_RXTOIF_Msk))
+    {
         u32IntFlag |= SPI_FIFO_RXTO_INT_MASK;
+    }
 
     return u32IntFlag;
 }
@@ -678,28 +777,44 @@ uint32_t SPI_GetIntFlag(SPI_T *spi, uint32_t u32Mask)
 void SPI_ClearIntFlag(SPI_T *spi, uint32_t u32Mask)
 {
     if(u32Mask & SPI_UNIT_INT_MASK)
+    {
         spi->STATUS = SPI_STATUS_UNITIF_Msk; /* Clear unit transfer interrupt flag */
+    }
 
     if(u32Mask & SPI_SSACT_INT_MASK)
+    {
         spi->STATUS = SPI_STATUS_SSACTIF_Msk; /* Clear slave selection signal active interrupt flag */
+    }
 
     if(u32Mask & SPI_SSINACT_INT_MASK)
+    {
         spi->STATUS = SPI_STATUS_SSINAIF_Msk; /* Clear slave selection signal inactive interrupt flag */
+    }
 
     if(u32Mask & SPI_SLVUR_INT_MASK)
+    {
         spi->STATUS = SPI_STATUS_SLVURIF_Msk; /* Clear slave TX under run interrupt flag */
+    }
 
     if(u32Mask & SPI_SLVBE_INT_MASK)
+    {
         spi->STATUS = SPI_STATUS_SLVBEIF_Msk; /* Clear slave bit count error interrupt flag */
+    }
 
     if(u32Mask & SPI_TXUF_INT_MASK)
+    {
         spi->STATUS = SPI_STATUS_TXUFIF_Msk; /* Clear slave TX underflow interrupt flag */
+    }
 
     if(u32Mask & SPI_FIFO_RXOV_INT_MASK)
+    {
         spi->STATUS = SPI_STATUS_RXOVIF_Msk; /* Clear RX overrun interrupt flag */
+    }
 
     if(u32Mask & SPI_FIFO_RXTO_INT_MASK)
+    {
         spi->STATUS = SPI_STATUS_RXTOIF_Msk; /* Clear RX time-out interrupt flag */
+    }
 }
 
 /**
@@ -720,109 +835,127 @@ void SPI_ClearIntFlag(SPI_T *spi, uint32_t u32Mask)
   * @return Flags of selected sources.
   * @details Get SPI related status specified by u32Mask parameter.
   */
-uint32_t SPI_GetStatus(SPI_T *spi, uint32_t u32Mask)
+uint32_t SPI_GetStatus(const SPI_T *spi, uint32_t u32Mask)
 {
-    uint32_t u32Flag = 0;
+    uint32_t u32TmpStatus;
+    uint32_t u32Flag = 0UL;
+
+    u32TmpStatus = spi->STATUS;
 
     /* Check busy status */
-    if((u32Mask & SPI_BUSY_MASK) && (spi->STATUS & SPI_STATUS_BUSY_Msk))
+    if((u32Mask & SPI_BUSY_MASK) && (u32TmpStatus & SPI_STATUS_BUSY_Msk))
+    {
         u32Flag |= SPI_BUSY_MASK;
+    }
 
     /* Check RX empty flag */
-    if((u32Mask & SPI_RX_EMPTY_MASK) && (spi->STATUS & SPI_STATUS_RXEMPTY_Msk))
+    if((u32Mask & SPI_RX_EMPTY_MASK) && (u32TmpStatus & SPI_STATUS_RXEMPTY_Msk))
+    {
         u32Flag |= SPI_RX_EMPTY_MASK;
+    }
 
     /* Check RX full flag */
-    if((u32Mask & SPI_RX_FULL_MASK) && (spi->STATUS & SPI_STATUS_RXFULL_Msk))
+    if((u32Mask & SPI_RX_FULL_MASK) && (u32TmpStatus & SPI_STATUS_RXFULL_Msk))
+    {
         u32Flag |= SPI_RX_FULL_MASK;
+    }
 
     /* Check TX empty flag */
-    if((u32Mask & SPI_TX_EMPTY_MASK) && (spi->STATUS & SPI_STATUS_TXEMPTY_Msk))
+    if((u32Mask & SPI_TX_EMPTY_MASK) && (u32TmpStatus & SPI_STATUS_TXEMPTY_Msk))
+    {
         u32Flag |= SPI_TX_EMPTY_MASK;
+    }
 
     /* Check TX full flag */
-    if((u32Mask & SPI_TX_FULL_MASK) && (spi->STATUS & SPI_STATUS_TXFULL_Msk))
+    if((u32Mask & SPI_TX_FULL_MASK) && (u32TmpStatus & SPI_STATUS_TXFULL_Msk))
+    {
         u32Flag |= SPI_TX_FULL_MASK;
+    }
 
     /* Check TX/RX reset flag */
-    if((u32Mask & SPI_TXRX_RESET_MASK) && (spi->STATUS & SPI_STATUS_TXRXRST_Msk))
+    if((u32Mask & SPI_TXRX_RESET_MASK) && (u32TmpStatus & SPI_STATUS_TXRXRST_Msk))
+    {
         u32Flag |= SPI_TXRX_RESET_MASK;
+    }
 
     /* Check SPIEN flag */
-    if((u32Mask & SPI_SPIEN_STS_MASK) && (spi->STATUS & SPI_STATUS_SPIENSTS_Msk))
+    if((u32Mask & SPI_SPIEN_STS_MASK) && (u32TmpStatus & SPI_STATUS_SPIENSTS_Msk))
+    {
         u32Flag |= SPI_SPIEN_STS_MASK;
+    }
 
     /* Check SPIx_SS line status */
-    if((u32Mask & SPI_SSLINE_STS_MASK) && (spi->STATUS & SPI_STATUS_SSLINE_Msk))
+    if((u32Mask & SPI_SSLINE_STS_MASK) && (u32TmpStatus & SPI_STATUS_SSLINE_Msk))
+    {
         u32Flag |= SPI_SSLINE_STS_MASK;
+    }
 
     return u32Flag;
 }
 
-
 /**
-  * @brief  This function is used to get SPII2S source clock frequency.
-  * @param[in]  i2s The pointer of the specified SPII2S module.
-  * @return SPII2S source clock frequency (Hz).
-  * @details Return the source clock frequency according to the setting of SPI0SEL (CLKSEL2[25:24]), SPI1SEL (CLKSEL2[27:26]) or SPI2SEL (CLKSEL2[29:28]).
+  * @brief  This function is used to get I2S source clock frequency.
+  * @param[in]  i2s The pointer of the specified I2S module.
+  * @return I2S source clock frequency (Hz).
+  * @details Return the source clock frequency according to the setting of SPI0SEL (CLK_CLKSEL2[5:4]) or SPI1SEL (CLK_CLKSEL2[7:6]) or SPI2SEL (CLK_CLKSEL2[13:12]).
   */
-static uint32_t SPII2S_GetSourceClockFreq(SPI_T *i2s)
+static uint32_t SPII2S_GetSourceClockFreq(const SPI_T *i2s)
 {
-    uint32_t u32Freq, u32HCLKFreq;
+    uint32_t u32Freq = 0UL;
 
     if(i2s == SPI0)
     {
-        if((CLK->CLKSEL2 & CLK_CLKSEL2_SPI0SEL_Msk) == CLK_CLKSEL2_SPI0SEL_PCLK0)
+        if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI0SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI0SEL_HIRC_DIV2)
         {
-            /* Get system clock frequency */
-            u32HCLKFreq = CLK_GetHCLKFreq();
-            /* Clock source is PCLK0 */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk) == CLK_CLKSEL0_PCLK0SEL_HCLK_DIV2)
-                u32Freq = (u32HCLKFreq / 2);
-            else
-                u32Freq = u32HCLKFreq;
+            u32Freq = ((uint32_t)__HIRC >> 1U); /* Clock source is HIRC/2 */
+        }
+            else if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI0SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI0SEL_PCLK0)
+        {
+            u32Freq = CLK_GetPCLK0Freq(); /* Clock source is PCLK0 */
         }
         else
-            u32Freq = __HIRC; /* Clock source is HIRC */
+        {
+            u32Freq = (uint32_t)__HIRC; /* Clock source is HIRC */
+        }
     }
     else if(i2s == SPI1)
     {
-        if((CLK->CLKSEL2 & CLK_CLKSEL2_SPI1SEL_Msk) == CLK_CLKSEL2_SPI1SEL_PCLK0)
+        if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI1SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI1SEL_HIRC_DIV2)
         {
-            /* Get system clock frequency */
-            u32HCLKFreq = CLK_GetHCLKFreq();
-            /* Clock source is PCLK0 */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk) == CLK_CLKSEL0_PCLK0SEL_HCLK_DIV2)
-                u32Freq = (u32HCLKFreq / 2);
-            else
-                u32Freq = u32HCLKFreq;
+            u32Freq = ((uint32_t)__HIRC >> 1U); /* Clock source is HIRC/2 */
+        }
+            else if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI1SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI1SEL_PCLK0)
+        {
+            u32Freq = CLK_GetPCLK0Freq(); /* Clock source is PCLK0 */
         }
         else
-            u32Freq = __HIRC; /* Clock source is HIRC */
+        {
+            u32Freq = (uint32_t)__HIRC; /* Clock source is HIRC */
+        }
     }
     else
     {
-        if((CLK->CLKSEL2 & CLK_CLKSEL2_SPI2SEL_Msk) == CLK_CLKSEL2_SPI2SEL_PCLK1)
+        if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI2SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI2SEL_HIRC_DIV2)
         {
-            /* Get system clock frequency */
-            u32HCLKFreq = CLK_GetHCLKFreq();
-            /* Clock source is PCLK1 */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK1SEL_Msk) == CLK_CLKSEL0_PCLK1SEL_HCLK_DIV2)
-                u32Freq = (u32HCLKFreq / 2);
-            else
-                u32Freq = u32HCLKFreq;
+            u32Freq = ((uint32_t)__HIRC >> 1U); /* Clock source is HIRC/2 */
+        }
+            else if((CLK->CLKSEL2 & (uint32_t)CLK_CLKSEL2_SPI2SEL_Msk) == (uint32_t)CLK_CLKSEL2_SPI2SEL_PCLK1)
+        {
+            u32Freq = CLK_GetPCLK1Freq(); /* Clock source is PCLK1 */
         }
         else
-            u32Freq = __HIRC; /* Clock source is HIRC */
+        {
+            u32Freq = (uint32_t)__HIRC; /* Clock source is HIRC */
+        }
     }
 
     return u32Freq;
 }
 
 /**
-  * @brief  This function configures some parameters of SPII2S interface for general purpose use.
-  * @param[in] i2s The pointer of the specified SPII2S module.
-  * @param[in] u32MasterSlave SPII2S operation mode. Valid values are listed below.
+  * @brief  This function configures some parameters of I2S interface for general purpose use.
+  * @param[in] i2s The pointer of the specified I2S module.
+  * @param[in] u32MasterSlave I2S operation mode. Valid values are listed below.
   *                                     - \ref SPII2S_MODE_MASTER
   *                                     - \ref SPII2S_MODE_SLAVE
   * @param[in] u32SampleRate Sample rate
@@ -840,112 +973,116 @@ static uint32_t SPII2S_GetSourceClockFreq(SPI_T *i2s)
   *                                     - \ref SPII2S_FORMAT_PCMA
   *                                     - \ref SPII2S_FORMAT_PCMB
   * @return Real sample rate of master mode or peripheral clock rate of slave mode.
-  * @details This function will reset SPI/I2S controller and configure SPII2S controller according to the input parameters.
+  * @details This function will reset SPI/I2S controller and configure I2S controller according to the input parameters.
   *          Set TX FIFO threshold to 2 and RX FIFO threshold to 1. Both the TX and RX functions will be enabled.
   *          The actual sample rate may be different from the target sample rate. The real sample rate will be returned for reference.
   * @note   In slave mode, the SPI peripheral clock rate will be equal to APB clock rate.
   */
 uint32_t SPII2S_Open(SPI_T *i2s, uint32_t u32MasterSlave, uint32_t u32SampleRate, uint32_t u32WordWidth, uint32_t u32Channels, uint32_t u32DataFormat)
 {
-    uint32_t u32Divider;
-    uint32_t u32BitRate, u32SrcClk;
-    uint32_t u32HCLKFreq;
+    uint32_t u32RetValue = 0UL;
 
     /* Reset SPI/I2S */
     if(i2s == SPI0)
     {
-        SYS->IPRST1 |= SYS_IPRST1_SPI0RST_Msk;
-        SYS->IPRST1 &= ~SYS_IPRST1_SPI0RST_Msk;
+        SYS->IPRST1 |= (uint32_t)SYS_IPRST1_SPI0RST_Msk;
+        SYS->IPRST1 &= ~(uint32_t)SYS_IPRST1_SPI0RST_Msk;
     }
     else if(i2s == SPI1)
     {
-        SYS->IPRST1 |= SYS_IPRST1_SPI1RST_Msk;
-        SYS->IPRST1 &= ~SYS_IPRST1_SPI1RST_Msk;
+        SYS->IPRST1 |= (uint32_t)SYS_IPRST1_SPI1RST_Msk;
+        SYS->IPRST1 &= ~(uint32_t)SYS_IPRST1_SPI1RST_Msk;
     }
     else
     {
-        SYS->IPRST1 |= SYS_IPRST1_SPI2RST_Msk;
-        SYS->IPRST1 &= ~SYS_IPRST1_SPI2RST_Msk;
+        SYS->IPRST1 |= (uint32_t)SYS_IPRST1_SPI2RST_Msk;
+        SYS->IPRST1 &= ~(uint32_t)SYS_IPRST1_SPI2RST_Msk;
     }
 
-    /* Configure SPII2S controller */
+    /* Configure I2S controller */
     i2s->I2SCTL = u32MasterSlave | u32WordWidth | u32Channels | u32DataFormat;
     /* Set TX FIFO threshold to 2 and RX FIFO threshold to 1 */
     i2s->FIFOCTL = SPII2S_FIFO_TX_LEVEL_WORD_2 | SPII2S_FIFO_RX_LEVEL_WORD_2;
 
-    if(u32MasterSlave == SPI_MASTER)
+    if(u32MasterSlave == SPII2S_MODE_MASTER)
     {
+        uint32_t u32Divider;
+        uint32_t u32BitRate;
+        uint32_t u32SrcClk;
+        uint32_t u32RealSampleRate;
+
         /* Get the source clock rate */
         u32SrcClk = SPII2S_GetSourceClockFreq(i2s);
 
         /* Calculate the bit clock rate */
-        u32BitRate = u32SampleRate * ((u32WordWidth >> SPI_I2SCTL_WDWIDTH_Pos) + 1) * 16;
-        u32Divider = (((((u32SrcClk * 10) / u32BitRate) >> 1) + 5) / 10) - 1; /* Round to the nearest integer */
+        u32BitRate = u32SampleRate * ((u32WordWidth >> SPI_I2SCTL_WDWIDTH_Pos) + 1UL) * 16UL;
+        u32Divider = (((((u32SrcClk * 10UL) / u32BitRate) >> 1UL) + 5UL) / 10UL) - 1UL; /* Round to the nearest integer */
         /* Set BCLKDIV setting */
         i2s->I2SCLK = (i2s->I2SCLK & ~SPI_I2SCLK_BCLKDIV_Msk) | (u32Divider << SPI_I2SCLK_BCLKDIV_Pos);
 
         /* Calculate bit clock rate */
-        u32BitRate = u32SrcClk / ((u32Divider + 1) * 2);
+        u32BitRate = u32SrcClk / ((u32Divider + 1UL) * 2UL);
         /* Calculate real sample rate */
-        u32SampleRate = u32BitRate / (((u32WordWidth >> SPI_I2SCTL_WDWIDTH_Pos) + 1) * 16);
+        u32RealSampleRate = u32BitRate / (((u32WordWidth >> SPI_I2SCTL_WDWIDTH_Pos) + 1UL) * 16UL);
 
-        /* Enable TX function, RX function and SPII2S mode. */
+        /* Enable TX function, RX function and I2S mode. */
         i2s->I2SCTL |= (SPI_I2SCTL_RXEN_Msk | SPI_I2SCTL_TXEN_Msk | SPI_I2SCTL_I2SEN_Msk);
 
         /* Return the real sample rate */
-        return u32SampleRate;
+        u32RetValue = u32RealSampleRate;
     }
     else
     {
+        uint32_t u32PCLK0Freq;
+        uint32_t u32PCLK1Freq;
+
         /* Set BCLKDIV = 0 */
         i2s->I2SCLK &= ~SPI_I2SCLK_BCLKDIV_Msk;
-        /* Get system clock frequency */
-        u32HCLKFreq = CLK_GetHCLKFreq();
+        /* Get APB0 clock frequency */
+        u32PCLK0Freq = CLK_GetPCLK0Freq();
+        /* Get APB1 clock frequency */
+        u32PCLK1Freq = CLK_GetPCLK1Freq();
 
         if(i2s == SPI0)
         {
             /* Set the peripheral clock rate to equal APB clock rate */
-            CLK->CLKSEL2 = (CLK->CLKSEL2 & (~CLK_CLKSEL2_SPI0SEL_Msk)) | CLK_CLKSEL2_SPI0SEL_PCLK0;
-            /* Enable TX function, RX function and SPII2S mode. */
-            i2s->I2SCTL |= (SPI_I2SCTL_RXEN_Msk | SPI_I2SCTL_TXEN_Msk | SPI_I2SCTL_I2SEN_Msk);
+            CLK->CLKSEL2 = (CLK->CLKSEL2 & ~(uint32_t)CLK_CLKSEL2_SPI0SEL_Msk) | (uint32_t)CLK_CLKSEL2_SPI0SEL_PCLK0;
             /* Return slave peripheral clock rate */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk) == CLK_CLKSEL0_PCLK0SEL_HCLK_DIV2)
-                return (u32HCLKFreq / 2);
-            else
-                return u32HCLKFreq;
+            u32RetValue = u32PCLK0Freq;
+
+            /* Enable TX function, RX function and I2S mode. */
+            i2s->I2SCTL |= (SPI_I2SCTL_RXEN_Msk | SPI_I2SCTL_TXEN_Msk | SPI_I2SCTL_I2SEN_Msk);
         }
         else if(i2s == SPI1)
         {
             /* Set the peripheral clock rate to equal APB clock rate */
-            CLK->CLKSEL2 = (CLK->CLKSEL2 & (~CLK_CLKSEL2_SPI1SEL_Msk)) | CLK_CLKSEL2_SPI1SEL_PCLK0;
-            /* Enable TX function, RX function and SPII2S mode. */
-            i2s->I2SCTL |= (SPI_I2SCTL_RXEN_Msk | SPI_I2SCTL_TXEN_Msk | SPI_I2SCTL_I2SEN_Msk);
+            CLK->CLKSEL2 = (CLK->CLKSEL2 & ~(uint32_t)CLK_CLKSEL2_SPI1SEL_Msk) | (uint32_t)CLK_CLKSEL2_SPI1SEL_PCLK0;
             /* Return slave peripheral clock rate */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk) == CLK_CLKSEL0_PCLK0SEL_HCLK_DIV2)
-                return (u32HCLKFreq / 2);
-            else
-                return u32HCLKFreq;
+            u32RetValue = u32PCLK0Freq;
+
+            /* Enable TX function, RX function and I2S mode. */
+            i2s->I2SCTL |= (SPI_I2SCTL_RXEN_Msk | SPI_I2SCTL_TXEN_Msk | SPI_I2SCTL_I2SEN_Msk);
         }
         else
         {
             /* Set the peripheral clock rate to equal APB clock rate */
-            CLK->CLKSEL2 = (CLK->CLKSEL2 & (~CLK_CLKSEL2_SPI2SEL_Msk)) | CLK_CLKSEL2_SPI2SEL_PCLK1;
-            /* Enable TX function, RX function and SPII2S mode. */
-            i2s->I2SCTL |= (SPI_I2SCTL_RXEN_Msk | SPI_I2SCTL_TXEN_Msk | SPI_I2SCTL_I2SEN_Msk);
+            CLK->CLKSEL2 = (CLK->CLKSEL2 & ~(uint32_t)CLK_CLKSEL2_SPI2SEL_Msk) | (uint32_t)CLK_CLKSEL2_SPI2SEL_PCLK1;
             /* Return slave peripheral clock rate */
-            if((CLK->CLKSEL0 & CLK_CLKSEL0_PCLK1SEL_Msk) == CLK_CLKSEL0_PCLK1SEL_HCLK_DIV2)
-                return (u32HCLKFreq / 2);
-            else
-                return u32HCLKFreq;
+            u32RetValue = u32PCLK1Freq;
+
+            /* Enable TX function, RX function and I2S mode. */
+            i2s->I2SCTL |= (SPI_I2SCTL_RXEN_Msk | SPI_I2SCTL_TXEN_Msk | SPI_I2SCTL_I2SEN_Msk);
         }
     }
+
+    return u32RetValue;
 }
 
 /**
-  * @brief  Disable SPII2S function.
-  * @param[in]  i2s The pointer of the specified SPII2S module.
+  * @brief  Disable I2S function.
+  * @param[in]  i2s The pointer of the specified I2S module.
   * @return None
-  * @details Disable SPII2S function.
+  * @details Disable I2S function.
   */
 void SPII2S_Close(SPI_T *i2s)
 {
@@ -954,7 +1091,7 @@ void SPII2S_Close(SPI_T *i2s)
 
 /**
   * @brief Enable interrupt function.
-  * @param[in] i2s The pointer of the specified SPII2S module.
+  * @param[in] i2s The pointer of the specified I2S module.
   * @param[in] u32Mask The combination of all related interrupt enable bits.
   *            Each bit corresponds to a interrupt source. Valid values are listed below.
   *            - \ref SPII2S_FIFO_TXTH_INT_MASK
@@ -971,36 +1108,50 @@ void SPII2S_EnableInt(SPI_T *i2s, uint32_t u32Mask)
 {
     /* Enable TX threshold interrupt flag */
     if((u32Mask & SPII2S_FIFO_TXTH_INT_MASK) == SPII2S_FIFO_TXTH_INT_MASK)
+    {
         i2s->FIFOCTL |= SPI_FIFOCTL_TXTHIEN_Msk;
+    }
 
     /* Enable RX threshold interrupt flag */
     if((u32Mask & SPII2S_FIFO_RXTH_INT_MASK) == SPII2S_FIFO_RXTH_INT_MASK)
+    {
         i2s->FIFOCTL |= SPI_FIFOCTL_RXTHIEN_Msk;
+    }
 
     /* Enable RX overrun interrupt flag */
     if((u32Mask & SPII2S_FIFO_RXOV_INT_MASK) == SPII2S_FIFO_RXOV_INT_MASK)
+    {
         i2s->FIFOCTL |= SPI_FIFOCTL_RXOVIEN_Msk;
+    }
 
     /* Enable RX time-out interrupt flag */
     if((u32Mask & SPII2S_FIFO_RXTO_INT_MASK) == SPII2S_FIFO_RXTO_INT_MASK)
+    {
         i2s->FIFOCTL |= SPI_FIFOCTL_RXTOIEN_Msk;
+    }
 
     /* Enable TX underflow interrupt flag */
     if((u32Mask & SPII2S_TXUF_INT_MASK) == SPII2S_TXUF_INT_MASK)
+    {
         i2s->FIFOCTL |= SPI_FIFOCTL_TXUFIEN_Msk;
+    }
 
     /* Enable right channel zero cross interrupt flag */
     if((u32Mask & SPII2S_RIGHT_ZC_INT_MASK) == SPII2S_RIGHT_ZC_INT_MASK)
+    {
         i2s->I2SCTL |= SPI_I2SCTL_RZCIEN_Msk;
+    }
 
     /* Enable left channel zero cross interrupt flag */
     if((u32Mask & SPII2S_LEFT_ZC_INT_MASK) == SPII2S_LEFT_ZC_INT_MASK)
+    {
         i2s->I2SCTL |= SPI_I2SCTL_LZCIEN_Msk;
+    }
 }
 
 /**
   * @brief Disable interrupt function.
-  * @param[in] i2s The pointer of the specified SPII2S module.
+  * @param[in] i2s The pointer of the specified I2S module.
   * @param[in] u32Mask The combination of all related interrupt enable bits.
   *            Each bit corresponds to a interrupt source. Valid values are listed below.
   *            - \ref SPII2S_FIFO_TXTH_INT_MASK
@@ -1017,36 +1168,50 @@ void SPII2S_DisableInt(SPI_T *i2s, uint32_t u32Mask)
 {
     /* Disable TX threshold interrupt flag */
     if((u32Mask & SPII2S_FIFO_TXTH_INT_MASK) == SPII2S_FIFO_TXTH_INT_MASK)
+    {
         i2s->FIFOCTL &= ~SPI_FIFOCTL_TXTHIEN_Msk;
+    }
 
     /* Disable RX threshold interrupt flag */
     if((u32Mask & SPII2S_FIFO_RXTH_INT_MASK) == SPII2S_FIFO_RXTH_INT_MASK)
+    {
         i2s->FIFOCTL &= ~SPI_FIFOCTL_RXTHIEN_Msk;
+    }
 
     /* Disable RX overrun interrupt flag */
     if((u32Mask & SPII2S_FIFO_RXOV_INT_MASK) == SPII2S_FIFO_RXOV_INT_MASK)
+    {
         i2s->FIFOCTL &= ~SPI_FIFOCTL_RXOVIEN_Msk;
+    }
 
     /* Disable RX time-out interrupt flag */
     if((u32Mask & SPII2S_FIFO_RXTO_INT_MASK) == SPII2S_FIFO_RXTO_INT_MASK)
+    {
         i2s->FIFOCTL &= ~SPI_FIFOCTL_RXTOIEN_Msk;
+    }
 
     /* Disable TX underflow interrupt flag */
     if((u32Mask & SPII2S_TXUF_INT_MASK) == SPII2S_TXUF_INT_MASK)
+    {
         i2s->FIFOCTL &= ~SPI_FIFOCTL_TXUFIEN_Msk;
+    }
 
     /* Disable right channel zero cross interrupt flag */
     if((u32Mask & SPII2S_RIGHT_ZC_INT_MASK) == SPII2S_RIGHT_ZC_INT_MASK)
+    {
         i2s->I2SCTL &= ~SPI_I2SCTL_RZCIEN_Msk;
+    }
 
     /* Disable left channel zero cross interrupt flag */
     if((u32Mask & SPII2S_LEFT_ZC_INT_MASK) == SPII2S_LEFT_ZC_INT_MASK)
+    {
         i2s->I2SCTL &= ~SPI_I2SCTL_LZCIEN_Msk;
+    }
 }
 
 /**
   * @brief  Enable master clock (MCLK).
-  * @param[in] i2s The pointer of the specified SPII2S module.
+  * @param[in] i2s The pointer of the specified I2S module.
   * @param[in] u32BusClock The target MCLK clock rate.
   * @return Actual MCLK clock rate
   * @details Set the master clock rate according to u32BusClock parameter and enable master clock output.
@@ -1056,16 +1221,23 @@ uint32_t SPII2S_EnableMCLK(SPI_T *i2s, uint32_t u32BusClock)
 {
     uint32_t u32Divider;
     uint32_t u32SrcClk;
+    uint32_t u32RetValue;
 
     u32SrcClk = SPII2S_GetSourceClockFreq(i2s);
+
     if(u32BusClock == u32SrcClk)
-        u32Divider = 0;
+    {
+        u32Divider = 0UL;
+    }
     else
     {
-        u32Divider = (u32SrcClk / u32BusClock) >> 1;
+        u32Divider = (u32SrcClk / u32BusClock) >> 1UL;
+
         /* MCLKDIV is a 6-bit width configuration. The maximum value is 0x3F. */
-        if(u32Divider > 0x3F)
-            u32Divider = 0x3F;
+        if(u32Divider > 0x3FUL)
+        {
+            u32Divider = 0x3FUL;
+        }
     }
 
     /* Write u32Divider to MCLKDIV (SPI_I2SCLK[5:0]) */
@@ -1074,15 +1246,21 @@ uint32_t SPII2S_EnableMCLK(SPI_T *i2s, uint32_t u32BusClock)
     /* Enable MCLK output */
     i2s->I2SCTL |= SPI_I2SCTL_MCLKEN_Msk;
 
-    if(u32Divider == 0)
-        return u32SrcClk; /* If MCLKDIV=0, master clock rate is equal to the source clock rate. */
+    if(u32Divider == 0UL)
+    {
+        u32RetValue = u32SrcClk; /* If MCLKDIV=0, master clock rate is equal to the source clock rate. */
+    }
     else
-        return ((u32SrcClk >> 1) / u32Divider); /* If MCLKDIV>0, master clock rate = source clock rate / (MCLKDIV * 2) */
+    {
+        u32RetValue = ((u32SrcClk >> 1UL) / u32Divider); /* If MCLKDIV>0, master clock rate = source clock rate / (MCLKDIV * 2) */
+    }
+
+    return u32RetValue;
 }
 
 /**
   * @brief  Disable master clock (MCLK).
-  * @param[in] i2s The pointer of the specified SPII2S module.
+  * @param[in] i2s The pointer of the specified I2S module.
   * @return None
   * @details Clear MCLKEN bit of SPI_I2SCTL register to disable master clock output.
   */
@@ -1093,7 +1271,7 @@ void SPII2S_DisableMCLK(SPI_T *i2s)
 
 /**
   * @brief  Configure FIFO threshold setting.
-  * @param[in]  i2s The pointer of the specified SPII2S module.
+  * @param[in]  i2s The pointer of the specified I2S module.
   * @param[in]  u32TxThreshold Decides the TX FIFO threshold. It could be 0 ~ 3.
   * @param[in]  u32RxThreshold Decides the RX FIFO threshold. It could be 0 ~ 3.
   * @return None
@@ -1106,8 +1284,8 @@ void SPII2S_SetFIFO(SPI_T *i2s, uint32_t u32TxThreshold, uint32_t u32RxThreshold
                    (u32RxThreshold << SPI_FIFOCTL_RXTH_Pos);
 }
 
-/*@}*/ /* end of group SPI_EXPORTED_FUNCTIONS */
+/**@}*/ /* end of group SPI_EXPORTED_FUNCTIONS */
 
-/*@}*/ /* end of group SPI_Driver */
+/**@}*/ /* end of group SPI_Driver */
 
-/*@}*/ /* end of group Standard_Driver */
+/**@}*/ /* end of group Standard_Driver */

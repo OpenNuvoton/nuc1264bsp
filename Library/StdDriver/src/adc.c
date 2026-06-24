@@ -1,12 +1,10 @@
 /**************************************************************************//**
  * @file     adc.c
  * @version  V3.00
- * $Revision: 6 $
- * $Date: 16/10/25 4:25p $
  * @brief    ADC driver source file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include "NuMicro.h"
 
@@ -25,9 +23,7 @@
 /**
   * @brief This API configures ADC module to be ready for convert the input from selected channel
   * @param[in] adc The pointer of the specified ADC module
-  * @param[in] u32InputMode Decides the ADC analog input mode. Valid values are:
-  *                          - \ref ADC_ADCR_DIFFEN_SINGLE_END      :Single end input mode
-  *                          - \ref ADC_ADCR_DIFFEN_DIFFERENTIAL    :Differential input type
+  * @param[in] u32InputMode Decides the ADC analog input mode. This parameter is not used.
   * @param[in] u32OpMode Decides the ADC operation mode. Valid values are:
   *                       - \ref ADC_ADCR_ADMD_SINGLE               :Single mode.
   *                       - \ref ADC_ADCR_ADMD_BURST                :Burst mode.
@@ -35,7 +31,7 @@
   *                       - \ref ADC_ADCR_ADMD_CONTINUOUS           :Continuous scan mode.
   * @param[in] u32ChMask Channel enable bit. Each bit corresponds to a input channel. Bit 0 is channel 0, bit 1 is channel 1..., bit 7 is channel 7.
   * @return  None
-  * @note NUC1264 series MCU ADC can only convert 1 channel at a time. If more than 1 channels are enabled, only channel
+  * @note ADC can only convert 1 channel at a time. If more than 1 channels are enabled, only channel
   *       with smallest number will be convert.
   * @note This API does not turn on ADC power nor does trigger ADC conversion
   */
@@ -44,11 +40,17 @@ void ADC_Open(ADC_T *adc,
               uint32_t u32OpMode,
               uint32_t u32ChMask)
 {
-    (adc)->ADCR = ((adc)->ADCR & (~(ADC_ADCR_DIFFEN_Msk | ADC_ADCR_ADMD_Msk))) | \
-                (u32InputMode) | \
-                (u32OpMode);
+    (void)u32InputMode;
+
+    (adc)->ADCR = ((adc)->ADCR & ~ADC_ADCR_ADMD_Msk) | (u32OpMode);
 
     (adc)->ADCHER = ((adc)->ADCHER & ~ADC_ADCHER_CHEN_Msk) | (u32ChMask);
+
+    if(((adc)->ADCHER & (uint32_t)BIT30) != 0U)
+    {
+        /* Enable temperature sensor */
+        SYS->IVSCTL |= SYS_IVSCTL_VTEMPEN_Msk;
+    }
 
     return;
 }
@@ -60,12 +62,11 @@ void ADC_Open(ADC_T *adc,
   */
 void ADC_Close(ADC_T *adc)
 {
-
-    (void) adc;
+    (void)adc;
     SYS->IPRST1 |= SYS_IPRST1_ADCRST_Msk;
     SYS->IPRST1 &= ~SYS_IPRST1_ADCRST_Msk;
     /* Disable temperature sensor */
-    SYS->IVSCTL &= ~(SYS_IVSCTL_VTEMPEN_Msk);
+    SYS->IVSCTL &= ~SYS_IVSCTL_VTEMPEN_Msk;
 
     return;
 }
@@ -76,7 +77,7 @@ void ADC_Close(ADC_T *adc)
   * @param[in] u32Source Decides the hardware trigger source. Valid values are:
   *                       - \ref ADC_ADCR_TRGS_STADC            :A/D conversion is started by external STADC pin.
   *                       - \ref ADC_ADCR_TRGS_TIMER            :A/D conversion is started by Timer.
-  *                       - \ref ADC_ADCR_TRGS_BPWM              :A/D conversion is started by BPWM.
+  *                       - \ref ADC_ADCR_TRGS_BPWM             :A/D conversion is started by BPWM.
   * @param[in] u32Param While ADC trigger by BPWM, this parameter is used to set the delay between BPWM
   *                     trigger and ADC conversion. Valid values are from 0 ~ 0xFF, and actual delay
   *                     time is (4 * u32Param * HCLK). While ADC trigger by external pin, this parameter
@@ -95,7 +96,7 @@ void ADC_EnableHWTrigger(ADC_T *adc,
 {
     if(u32Source == ADC_ADCR_TRGS_STADC)
     {
-        (adc)->ADCR = ((adc)->ADCR & ~(ADC_ADCR_TRGS_Msk | ADC_ADCR_TRGCOND_Msk | ADC_ADCR_TRGEN_Msk)) | (u32Source) | (u32Param) | ADC_ADCR_TRGEN_Msk;
+        (adc)->ADCR = ((adc)->ADCR & ~(ADC_ADCR_TRGS_Msk | ADC_ADCR_TRGCOND_Msk | ADC_ADCR_TRGEN_Msk)) | (u32Param) | ADC_ADCR_TRGEN_Msk;
     }
     else if(u32Source == ADC_ADCR_TRGS_TIMER)
     {
@@ -133,12 +134,18 @@ void ADC_DisableHWTrigger(ADC_T *adc)
   */
 void ADC_EnableInt(ADC_T *adc, uint32_t u32Mask)
 {
-    if((u32Mask) & ADC_ADF_INT)
+    if(((u32Mask) & ADC_ADF_INT) != 0U)
+    {
         (adc)->ADCR |= ADC_ADCR_ADIE_Msk;
-    if((u32Mask) & ADC_CMP0_INT)
+    }
+    if(((u32Mask) & ADC_CMP0_INT) != 0U)
+    {
         (adc)->ADCMPR[0] |= ADC_ADCMPR_CMPIE_Msk;
-    if((u32Mask) & ADC_CMP1_INT)
+    }
+    if(((u32Mask) & ADC_CMP1_INT) != 0U)
+    {
         (adc)->ADCMPR[1] |= ADC_ADCMPR_CMPIE_Msk;
+    }
 
     return;
 }
@@ -156,17 +163,21 @@ void ADC_EnableInt(ADC_T *adc, uint32_t u32Mask)
   */
 void ADC_DisableInt(ADC_T *adc, uint32_t u32Mask)
 {
-    if((u32Mask) & ADC_ADF_INT)
+    if(((u32Mask) & ADC_ADF_INT) != 0U)
+    {
         (adc)->ADCR &= ~ADC_ADCR_ADIE_Msk;
-    if((u32Mask) & ADC_CMP0_INT)
+    }
+    if(((u32Mask) & ADC_CMP0_INT) != 0U)
+    {
         (adc)->ADCMPR[0] &= ~ADC_ADCMPR_CMPIE_Msk;
-    if((u32Mask) & ADC_CMP1_INT)
+    }
+    if(((u32Mask) & ADC_CMP1_INT) != 0U)
+    {
         (adc)->ADCMPR[1] &= ~ADC_ADCMPR_CMPIE_Msk;
+    }
 
     return;
 }
-
-
 
 /*@}*/ /* end of group ADC_EXPORTED_FUNCTIONS */
 

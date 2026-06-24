@@ -4,23 +4,50 @@
  * @brief    Control AP6112Y by using LLSI interface header file.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (c) 2024 Nuvoton Technology Corp. All rights reserved.
- ******************************************************************************/
+ * @copyright Copyright (c) 2026 Nuvoton Technology Corp. All rights reserved.
+*******************************************************************************/
 #ifndef __LED_GEN2_CONTROL_H__
 #define __LED_GEN2_CONTROL_H__
 
 #include <stdint.h>
 #include "global_variable.h"
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+
+/** @addtogroup LLSI_Y_Cable_Library_Driver LLSI Y-cable Library Driver
+  @{
+*/
+
+/** @addtogroup LED_Gen2_Control_Driver LED Gen2 Control Driver
+  @{
+*/
+
+/** @addtogroup LED_Gen2_Control_EXPORTED_CONSTANTS LED Gen2 Control Exported Constants
+  @{
+*/
+
 /* LED Gen2 fixed ID '1' return length */
-#define LED_GEN2_FIXED_ID_CODE_LENGTH    30
+#define LED_GEN2_FIXED_ID_CODE_LENGTH    30U
 
 /* LED Gen2 capture source */
-#define CAPTURE_BPWM            BPWM0
-#define CAPTURE_BPWM_MODULE     BPWM0_MODULE
-#define CAPTURE_BPWM_PRESCALER  (CLK_GetPCLK0Freq() / 1000000)
-#define CAPTURE_BPWM_IRQN       BPWM0_IRQn
-#define CAPTURE_BPWM_HANDLER    BPWM0_IRQHandler
+#define LED_GEN2_CAPTURE_TIMER      0U
+#define CAPTURE_TIMER               TIMER0
+#define CAPTURE_TIMER_MODULE        TMR0_MODULE
+#define CAPTURE_TIMER_CLK_SRC       CLK_CLKSEL1_TMR0SEL_PCLK0
+#define CAPTURE_TIMER_PRESCALER     (CLK_GetPCLK0Freq() / 1000000U)
+#define CAPTURE_TIMER_IRQN          TMR0_IRQn
+#define CAPTURE_TIMER_HANDLER       TMR0_IRQHandler
+#define LED_GEN2_CAPTURE_BPWM       1U
+#define CAPTURE_BPWM                BPWM0
+#define CAPTURE_BPWM_MODULE         BPWM0_MODULE
+#define CAPTURE_BPWM_PRESCALER      (CLK_GetPCLK0Freq() / 1000000U)
+#define CAPTURE_BPWM_IRQN           BPWM0_IRQn
+#define CAPTURE_BPWM_HANDLER        BPWM0_IRQHandler
+#define LED_GEN2_CAPTURE_SOURCE     LED_GEN2_CAPTURE_BPWM
 
 /* Port supports Gen2 ARGB LED */
 enum eGen2TargetPort
@@ -33,6 +60,25 @@ enum eGen2TargetPort
     Gen2_FAN4LED = 5,
 };
 
+#define LED_GEN2_LEN_SETTING    16U   // FLASH1_T, FLASH2_T, FLASH3_T, Fixed_ID
+#define LED_GEN2_OFFSET_SETTING (LED_GEN2_LEN_SETTING * LED_GEN2_MAX_STRIP_COUNT)
+#define LED_GEN2_OFFSET_ENABLE  (LED_GEN2_OFFSET_SETTING * LED_GEN2_MAX_SUPPORT_PORT)
+
+#define Packet_Length_Gen2      ((LED_GEN2_LEN_SETTING * 15U) + 2U)
+
+/* LED Gen2 detect error code */
+#define DETECT_ERR_CODE_NOERR         0x00U
+#define DETECT_ERR_CODE_NUMOVERMAX    0x01U
+#define DETECT_ERR_CODE_STRIPOVERMAX  0x02U
+
+#define LED_GEN2_PDMA_DESC_NUM    8U   // Total dexcriptior table for single strip control
+
+/*@}*/ /* end of group LED_Gen2_Control_EXPORTED_CONSTANTS */
+
+/** @addtogroup LED_Gen2_Control_EXPORTED_STRUCT LED Gen2 Control Exported Struct
+  @{
+*/
+
 /* The setting of current Gen2 control port */
 typedef struct
 {
@@ -41,9 +87,6 @@ typedef struct
     volatile uint8_t  Current_Port;
     volatile uint8_t  PDMA_Number;
 } LED_Gen2_Ctrl_T;
-extern __attribute__((aligned (4))) volatile LED_Gen2_Ctrl_T Gen2_Ctrl;
-
-extern void * const Gen2Mode_Function[LED_MODE_COUNT];
 
 /* The store structure of LED Gen2 setting */
 typedef struct
@@ -71,16 +114,17 @@ typedef struct
     uint32_t Fixed_ID;
 } LED_Gen2_FLASH4_T;
 
-#define LED_GEN2_LEN_SETTING    16    // FLASH1_T, FLASH2_T, FLASH3_T, Fixed_ID
-#define LED_GEN2_OFFSET_SETTING (LED_GEN2_LEN_SETTING * LED_GEN2_MAX_STRIP_COUNT)
-#define LED_GEN2_OFFSET_ENABLE  (LED_GEN2_OFFSET_SETTING * LED_GEN2_MAX_SUPPORT_PORT)
+/*@}*/ /* end of group LED_Gen2_Control_EXPORTED_STRUCT */
 
-#define Packet_Length_Gen2      (LED_GEN2_LEN_SETTING * 15 + 2)
+/** @cond HIDDEN_SYMBOLS */
+extern __attribute__((aligned(4))) volatile LED_Gen2_Ctrl_T Gen2_Ctrl;
+extern void * const Gen2Mode_Function[LED_MODE_COUNT];
+extern volatile DSCT_T* LED_Gen2_PDMA_DESC[LED_GEN2_MAX_SUPPORT_PORT];
+/** @endcond HIDDEN_SYMBOLS */
 
-/* LED Gen2 detect error code */
-#define DETECT_ERR_CODE_NOERR         0x00
-#define DETECT_ERR_CODE_NUMOVERMAX    0x01
-#define DETECT_ERR_CODE_STRIPOVERMAX  0x02
+/** @addtogroup LED_Gen2_Control_EXPORTED_FUNCTIONS LED Gen2 Control Exported Functions
+  @{
+*/
 
 void Init_Gen2_LED_Capture(void);
 void LED_Gen2_Set_Ctrl_Setting(uint8_t target_port);
@@ -97,13 +141,30 @@ void LED_Gen2_Initial_Setting(uint8_t target_port);
 void LED_Gen2_Default_Setting(uint8_t target_port, uint8_t id);
 void LED_Effect_Setting(uint8_t LightingMode, uint8_t Color_R, uint8_t Color_G, uint8_t Color_B, uint8_t Brightness);
 void LED_Gen2_ReadStoredSetting(uint8_t target_port, uint8_t id);
-void LED_Gen2_Set_Setting(uint8_t target_port, uint8_t *setting);
+void LED_Gen2_Set_Setting(uint8_t target_port, const uint8_t *setting);
 void LED_Gen2_Control(uint8_t target_port);
 void LED_Gen2_Disable_Mode(uint8_t target_port);
 void LED_Gen2_Enable_Control(uint8_t target_port, uint8_t enable);
 void LED_Gen2_ACK(void);
+void LED_Gen2_Control_CMD_ID(uint8_t cmd, uint8_t id);
+void LED_Gen2_Capture_Rising(void);
+void LED_Gen2_Capture_Falling(void);
+#if (LED_GEN2_CAPTURE_SOURCE == LED_GEN2_CAPTURE_TIMER)
+void CAPTURE_TIMER_HANDLER(void);
+#elif (LED_GEN2_CAPTURE_SOURCE == LED_GEN2_CAPTURE_BPWM)
+void CAPTURE_BPWM_HANDLER(void);
+#endif
+void GPB_IRQHandler(void);
+void GPC_IRQHandler(void);
 
-#define LED_GEN2_PDMA_DESC_NUM    8    // Total dexcriptior table for single strip conctrol
-extern volatile DSCT_T* LED_Gen2_PDMA_DESC[LED_GEN2_MAX_SUPPORT_PORT];
+/*@}*/ /* end of group LED_Gen2_Control_EXPORTED_FUNCTIONS */
+
+/*@}*/ /* end of group LED_Gen2_Control_Driver */
+
+/*@}*/ /* end of group LLSI_Y_Cable_Library_Driver */
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  /* __LED_GEN2_CONTROL_H__ */

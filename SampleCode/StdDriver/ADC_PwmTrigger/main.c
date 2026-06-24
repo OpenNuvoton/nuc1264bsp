@@ -1,12 +1,10 @@
 /****************************************************************************
  * @file     main.c
- * @version  V3.0
- * $Revision: 3 $
- * $Date: 17/05/04 1:14p $
+ * @version  V3.00
  * @brief    Demonstrate how to trigger ADC by BPWM.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -22,7 +20,6 @@ void ADC_PWMTrigTest_SingleOpMode(void);
 
 void SYS_Init(void)
 {
-
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init System Clock                                                                                       */
     /*---------------------------------------------------------------------------------------------------------*/
@@ -33,7 +30,7 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
-    /* Set core clock to 72MHz */
+    /* Select HCLK clock source as HIRC */
     CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
@@ -45,7 +42,7 @@ void SYS_Init(void)
     /* Enable ADC module clock */
     CLK_EnableModuleClock(ADC_MODULE);
 
-    /* Select ADC module clock source as HIRC/2 and ADC module clock divider as 7 */
+    /* Select ADC module clock source as HIRC and ADC module clock divider as 7 */
     CLK_SetModuleClock(ADC_MODULE, CLK_CLKSEL1_ADCSEL_HIRC, CLK_CLKDIV0_ADC(7));
 
     /* Enable BPWM0 module clock */
@@ -55,19 +52,21 @@ void SYS_Init(void)
     /* Init I/O Multi-function                                                                                 */
     /*---------------------------------------------------------------------------------------------------------*/
 
-    /* Set PB multi-function pins for UART0 RXD and TXD */
-    SYS->GPB_MFPH = (SYS->GPB_MFPH & (~(UART0_RXD_PB12_Msk | UART0_TXD_PB13_Msk))) | UART0_RXD_PB12 | UART0_TXD_PB13;
+    /* Set multi-function pins for UART0 RXD and TXD */
+    SET_UART0_RXD_PB12();
+    SET_UART0_TXD_PB13();
 
     /* Disable digital input path of ADC analog pin to prevent leakage */
     GPIO_DISABLE_DIGITAL_PATH(PB, 0xF);
 
     /* Set multi-function pins for ADC channels */
-    SYS->GPB_MFPL &= ~(SYS_GPB_MFPL_PB0MFP_Msk | SYS_GPB_MFPL_PB1MFP_Msk | SYS_GPB_MFPL_PB2MFP_Msk | SYS_GPB_MFPL_PB3MFP_Msk);
-    SYS->GPB_MFPL |= SYS_GPB_MFPL_PB0MFP_ADC0_CH0 | SYS_GPB_MFPL_PB1MFP_ADC0_CH1 | SYS_GPB_MFPL_PB2MFP_ADC0_CH2 | SYS_GPB_MFPL_PB3MFP_ADC0_CH3;
+    SET_ADC0_CH0_PB0();
+    SET_ADC0_CH1_PB1();
+    SET_ADC0_CH2_PB2();
+    SET_ADC0_CH3_PB3();
 
-	/* Set multi-function pins for BPWM */
-    SYS->GPA_MFPL = (SYS->GPA_MFPL & (~SYS_GPA_MFPL_PA0MFP_Msk)) | SYS_GPA_MFPL_PA0MFP_BPWM0_CH0;
-
+	/* Set multi-function pin for BPWM */
+    SET_BPWM0_CH0_PA0();
 }
 
 /*---------------------------------------------------------------------------------------------------------*/
@@ -104,7 +103,7 @@ void ADC_PWMTrigTest_SingleOpMode()
     ADC_POWER_ON(ADC);
 
     /* Set the ADC operation mode as single, input mode as single-end and enable the analog input channel 2 */
-    ADC_Open(ADC, ADC_ADCR_DIFFEN_SINGLE_END, ADC_ADCR_ADMD_SINGLE, 0x1 << 2);
+    ADC_Open(ADC, (uint32_t)NULL, ADC_ADCR_ADMD_SINGLE, 0x1 << 2);
 
     /* Configure the hardware trigger condition and enable hardware trigger; PWM trigger delay: (4*10) system clock cycles*/
     ADC_EnableHWTrigger(ADC, ADC_ADCR_TRGS_BPWM, 0);
@@ -175,16 +174,11 @@ void ADC_PWMTrigTest_SingleOpMode()
     ADC_POWER_DOWN(ADC);
 }
 
-
-
-
-
 /*---------------------------------------------------------------------------------------------------------*/
 /* MAIN function                                                                                           */
 /*---------------------------------------------------------------------------------------------------------*/
 int32_t main(void)
 {
-
     /* Unlock protected registers */
     SYS_UnlockReg();
 
@@ -218,5 +212,4 @@ int32_t main(void)
     printf("\nExit ADC sample code\n");
 
     while(1);
-
 }

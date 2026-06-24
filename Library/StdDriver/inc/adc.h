@@ -4,7 +4,7 @@
  * @brief    ADC driver header file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #ifndef __ADC_H__
 #define __ADC_H__
@@ -37,13 +37,7 @@ extern "C"
 #define ADC_ADCR_ADMD_SINGLE_CYCLE      (2UL<<ADC_ADCR_ADMD_Pos)     /*!< Single cycle scan mode     */
 #define ADC_ADCR_ADMD_CONTINUOUS        (3UL<<ADC_ADCR_ADMD_Pos)     /*!< Continuous scan mode       */
 
-#define ADC_ADCR_DIFFEN_SINGLE_END      (0UL<<ADC_ADCR_DIFFEN_Pos)   /*!< Single end input mode      */
-#define ADC_ADCR_DIFFEN_DIFFERENTIAL    (1UL<<ADC_ADCR_DIFFEN_Pos)   /*!< Differential input type    */
-
-#define ADC_ADCR_DMOF_UNSIGNED_OUTPUT   (0UL<<ADC_ADCR_DMOF_Pos)     /*!< Select the straight binary format as the output format of the conversion result   */
-#define ADC_ADCR_DMOF_TWOS_COMPLEMENT   (1UL<<ADC_ADCR_DMOF_Pos)     /*!< Select the 2's complement format as the output format of the conversion result    */
-
-#define ADC_ADCR_TRGEN_DISABLE          (0UL<<ADC_ADCR_TRGEN_Pos)    /*!< Disable triggering of A/D conversion by external STADC pin or BPWM   */
+#define ADC_ADCR_TRGEN_DISABLE          (0UL<<ADC_ADCR_TRGEN_Pos)    /*!< Disable triggering of A/D conversion by external STADC pin or BPWM */
 #define ADC_ADCR_TRGEN_ENABLE           (1UL<<ADC_ADCR_TRGEN_Pos)    /*!< Enable triggering of A/D conversion by external STADC pin or BPWM  */
 
 #define ADC_ADCR_TRGS_STADC             (0UL<<ADC_ADCR_TRGS_Pos)     /*!< A/D conversion is started by external STADC pin */
@@ -54,15 +48,6 @@ extern "C"
 #define ADC_ADCR_TRGCOND_HIGH_LEVEL     (1UL<<ADC_ADCR_TRGCOND_Pos)  /*!< STADC High level active    */
 #define ADC_ADCR_TRGCOND_FALLING_EDGE   (2UL<<ADC_ADCR_TRGCOND_Pos)  /*!< STADC Falling edge active  */
 #define ADC_ADCR_TRGCOND_RISING_EDGE    (3UL<<ADC_ADCR_TRGCOND_Pos)  /*!< STADC Rising edge active   */
-
-#define ADC_ADCR_SMPTSEL_4_CLOCK        (0UL<<ADC_ADCR_SMPTSEL_Pos)  /*!< A/D conversion sampling time is 4 ADC peripheral clock cycles */
-#define ADC_ADCR_SMPTSEL_5_CLOCK        (1UL<<ADC_ADCR_SMPTSEL_Pos)  /*!< A/D conversion sampling time is 5 ADC peripheral clock cycles */
-#define ADC_ADCR_SMPTSEL_6_CLOCK        (2UL<<ADC_ADCR_SMPTSEL_Pos)  /*!< A/D conversion sampling time is 6 ADC peripheral clock cycles */
-#define ADC_ADCR_SMPTSEL_7_CLOCK        (3UL<<ADC_ADCR_SMPTSEL_Pos)  /*!< A/D conversion sampling time is 7 ADC peripheral clock cycles */
-#define ADC_ADCR_SMPTSEL_8_CLOCK        (4UL<<ADC_ADCR_SMPTSEL_Pos)  /*!< A/D conversion sampling time is 8 ADC peripheral clock cycles */
-#define ADC_ADCR_SMPTSEL_9_CLOCK        (5UL<<ADC_ADCR_SMPTSEL_Pos)  /*!< A/D conversion sampling time is 9 ADC peripheral clock cycles */
-#define ADC_ADCR_SMPTSEL_10_CLOCK       (6UL<<ADC_ADCR_SMPTSEL_Pos)  /*!< A/D conversion sampling time is 10 ADC peripheral clock cycles */
-#define ADC_ADCR_SMPTSEL_11_CLOCK       (7UL<<ADC_ADCR_SMPTSEL_Pos)  /*!< A/D conversion sampling time is 11 ADC peripheral clock cycles */
 
 /*---------------------------------------------------------------------------------------------------------*/
 /* ADCMPR Constant Definitions                                                                             */
@@ -115,7 +100,7 @@ extern "C"
 /**
   * @brief Get conversion data of specified channel.
   * @param[in] adc The pointer of the specified ADC module.
-  * @param[in] u32ChNum ADC Channel, valid value are from 0 to 7 and 29 to 30.
+  * @param[in] u32ChNum ADC Channel, valid value are from 0 to 9 and 29 to 30.
   * @return  16-bit data.
   * @details Read RSLT bit field to get conversion data.
   */
@@ -143,7 +128,7 @@ extern "C"
   *                     - \ref ADC_CMP0_INT         :Comparator 0 interrupt flag.
   *                     - \ref ADC_CMP1_INT         :Comparator 1 interrupt flag.
   * @return  None
-  * @details ADF(ADC_ADSR[0])/CMPF0(ADC_ADSR[1])/CMPF2(ADC_ADSR[2]) can be cleared by writing 1 to itself.
+  * @details ADF(ADC_ADSR0[0])/CMPF0(ADC_ADSR0[1])/CMPF2(ADC_ADSR0[2]) can be cleared by writing 1 to itself.
   */
 #define ADC_CLR_INT_FLAG(adc, u32Mask) ((adc)->ADSR0 = (u32Mask))
 
@@ -159,7 +144,7 @@ extern "C"
 /**
   * @brief Check if the ADC conversion data is over written or not.
   * @param[in] adc The pointer of the specified ADC module.
-  * @param[in] u32ChNum ADC Channel, valid value are from 0 to 7 and 29 to 30.
+  * @param[in] u32ChNum ADC Channel, valid value are from 0 to 9 and 29 to 30.
   * @retval 0 ADC data is not overrun.
   * @retval 1 ADC data is overrun.
   * @details OVERRUN(ADC_ADSR2[30:0]) is the mirror of OVERRUN(ADC_ADDR0~30[16]) bits.
@@ -169,20 +154,12 @@ extern "C"
 /**
   * @brief Check if the ADC conversion data is valid or not.
   * @param[in] adc The pointer of the specified ADC module.
-  * @param[in] u32ChNum ADC Channel, valid value are from 0 to 15 and 29 to 30.
+  * @param[in] u32ChNum ADC Channel, valid value are from 0 to 9 and 29 to 30.
   * @retval 0 ADC data is not valid.
   * @retval 1 ADC data is valid.
   * @details VALID(ADC_ADDR0~30[17]) is set to 1 when corresponding channel analog input conversion is completed and cleared by hardware after ADC_ADDR register is read.
   */
 #define ADC_IS_DATA_VALID(adc, u32ChNum) ((adc)->ADSR1 & (0x1<<(u32ChNum)) ? 1 : 0)
-
-/**
-  * @brief Power down ADC module.
-  * @param[in] adc The pointer of the specified ADC module.
-  * @return None
-  * @details Disable A/D converter analog circuit for saving power consumption.
-  */
-#define ADC_POWER_DOWN(adc) ((adc)->ADCR &= ~ADC_ADCR_ADEN_Msk)
 
 /**
   * @brief Power on ADC module.
@@ -193,9 +170,17 @@ extern "C"
 #define ADC_POWER_ON(adc) ((adc)->ADCR |= ADC_ADCR_ADEN_Msk)
 
 /**
+  * @brief Power down ADC module.
+  * @param[in] adc The pointer of the specified ADC module.
+  * @return None
+  * @details Disable A/D converter analog circuit for saving power consumption.
+  */
+#define ADC_POWER_DOWN(adc) ((adc)->ADCR &= ~ADC_ADCR_ADEN_Msk)
+
+/**
   * @brief Configure the comparator 0 and enable it.
   * @param[in] adc The pointer of the specified ADC module.
-  * @param[in] u32ChNum  Specifies the source channel, valid value are from 0 to 15.
+  * @param[in] u32ChNum  Specifies the source channel, valid value are from 0 to 9.
   * @param[in] u32Condition Specifies the compare condition. Valid values are:
   *                          - \ref ADC_ADCMPR_CMPCOND_LESS_THAN            :The compare condition is "less than the compare value".
   *                          - \ref ADC_ADCMPR_CMPCOND_GREATER_OR_EQUAL     :The compare condition is "greater than or equal to the compare value".
@@ -227,7 +212,7 @@ extern "C"
 /**
   * @brief Configure the comparator 1 and enable it.
   * @param[in] adc The pointer of the specified ADC module.
-  * @param[in] u32ChNum  Specifies the source channel, valid value are from 0 to 15.
+  * @param[in] u32ChNum  Specifies the source channel, valid value are from 0 to 9.
   * @param[in] u32Condition Specifies the compare condition. Valid values are:
   *                          - \ref ADC_ADCMPR_CMPCOND_LESS_THAN            :The compare condition is "less than the compare value".
   *                          - \ref ADC_ADCMPR_CMPCOND_GREATER_OR_EQUAL     :The compare condition is "greater than or equal to the compare value".
@@ -265,18 +250,6 @@ extern "C"
   * @note In single mode, ADC can only convert 1 channel. If more than 1 channel are enabled, only the channel with smallest number will be converted.
   */
 #define ADC_SET_INPUT_CHANNEL(adc, u32Mask) ((adc)->ADCHER = ((adc)->ADCHER & ~ADC_ADCHER_CHEN_Msk) | (u32Mask))
-
-/**
-  * @brief Set the output format mode.
-  * @param[in] adc The pointer of the specified ADC module.
-  * @param[in] u32Format Decides the output format. Valid values are:
-  *                      - \ref ADC_ADCR_DMOF_UNSIGNED_OUTPUT      : Select the straight binary format as the output format of the conversion result.
-  *                      - \ref ADC_ADCR_DMOF_TWOS_COMPLEMENT      : Select the 2's complement format as the output format of the conversion result.
-  * @return None
-  * @details  The macro is used to set the output format of ADC differential input mode.
-  * @note ADC compare function can not support 2's complement output format, u32Format should be set to 0.
-  */
-#define ADC_SET_DMOF(adc, u32Format) ((adc)->ADCR = ((adc)->ADCR & ~ADC_ADCR_DMOF_Msk) | (u32Format))
 
 /**
   * @brief Start the A/D conversion.
@@ -350,4 +323,3 @@ void ADC_DisableInt(ADC_T *adc, uint32_t u32Mask);
 #endif
 
 #endif //__ADC_H__
-

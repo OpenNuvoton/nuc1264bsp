@@ -1,12 +1,10 @@
 /****************************************************************************
  * @file     main.c
- * @version  V3.0
- * $Revision: 3 $
- * $Date: 17/05/04 1:13p $
+ * @version  V3.00
  * @brief    Perform A/D Conversion with ADC single mode.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -26,7 +24,6 @@ void AdcSingleModeTest(void);
 volatile uint32_t g_u32AdcIntFlag;
 
 
-
 void SYS_Init(void)
 {
     uint32_t u32TimeOutCnt;
@@ -43,8 +40,6 @@ void SYS_Init(void)
     while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
 		if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
     /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
@@ -79,7 +74,6 @@ void SYS_Init(void)
     /* Set multi-function pins for ADC channels */
     SYS->GPB_MFPL &= ~(SYS_GPB_MFPL_PB0MFP_Msk | SYS_GPB_MFPL_PB1MFP_Msk | SYS_GPB_MFPL_PB2MFP_Msk | SYS_GPB_MFPL_PB3MFP_Msk);
     SYS->GPB_MFPL |= SYS_GPB_MFPL_PB0MFP_ADC0_CH0 | SYS_GPB_MFPL_PB1MFP_ADC0_CH1 | SYS_GPB_MFPL_PB2MFP_ADC0_CH2 | SYS_GPB_MFPL_PB3MFP_ADC0_CH3;
-
 }
 
 /*---------------------------------------------------------------------------------------------------------*/
@@ -123,14 +117,13 @@ void AdcSingleModeTest()
     {
         printf("Select input mode:\n");
         printf("  [1] Single end input (channel 2 only)\n");
-        printf("  [2] Differential input (channel pair 1 only)\n");
         printf("  Other keys: exit single mode test\n");
         u8Option = getchar();
         if(u8Option == '1')
         {
             /* Set the ADC operation mode as single, input mode as single-end and enable the ADC converter */
-            ADC->ADCR = (ADC->ADCR & (~(ADC_ADCR_DIFFEN_Msk | ADC_ADCR_ADMD_Msk))) | \
-                        (ADC_ADCR_ADMD_SINGLE | ADC_ADCR_DIFFEN_SINGLE_END | ADC_ADCR_ADEN_CONVERTER_ENABLE);
+            ADC->ADCR = (ADC->ADCR & ~ADC_ADCR_ADMD_Msk) | \
+                        (ADC_ADCR_ADMD_SINGLE | ADC_ADCR_ADEN_CONVERTER_ENABLE);
 
             /* Enable analog input channel 2 */
             ADC->ADCHER |= ((ADC->ADCHER & ~ADC_ADCHER_CHEN_Msk) | (1 << 2));
@@ -164,51 +157,10 @@ void AdcSingleModeTest()
             i32ConversionData = (ADC->ADDR[(2)] & ADC_ADDR_RSLT_Msk) >> ADC_ADDR_RSLT_Pos;
             printf("Conversion result of channel 2: 0x%X (%d)\n\n", i32ConversionData, i32ConversionData);
         }
-        else if(u8Option == '2')
-        {
-            /* Set the ADC operation mode as single, input mode as differential and enable the ADC converter */
-            ADC->ADCR = (ADC->ADCR & (~(ADC_ADCR_DIFFEN_Msk | ADC_ADCR_ADMD_Msk))) | \
-                        (ADC_ADCR_ADMD_SINGLE | ADC_ADCR_DIFFEN_DIFFERENTIAL | ADC_ADCR_ADEN_CONVERTER_ENABLE);
-
-            /* Enable analog input channel 2 for differential input channel pair 1 */
-            ADC->ADCHER |= ((ADC->ADCHER & ~ADC_ADCHER_CHEN_Msk) | (1 << 2));
-
-            /* Clear the A/D interrupt flag for safe */
-            ADC->ADSR0 = ADC_ADSR0_ADF_Msk;
-
-            /* Enable the ADC interrupt */
-            ADC->ADCR |= ADC_ADCR_ADIE_Msk;
-            NVIC_EnableIRQ(ADC_IRQn);
-
-            /* Reset the ADC interrupt indicator and Start A/D conversion */
-            g_u32AdcIntFlag = 0;
-            ADC->ADCR |= ADC_ADCR_ADST_Msk;
-
-            /* Wait ADC interrupt (g_u32AdcIntFlag will be set at IRQ_Handler function)*/
-            u32TimeOutCnt = SystemCoreClock; /* 1 second time-out */
-            while(g_u32AdcIntFlag == 0)
-            {
-                if(--u32TimeOutCnt == 0)
-                {
-                    printf("Wait for ADC interrupt time-out!\n");
-                    return;
-                }
-            }
-
-            /* Disable the ADC interrupt */
-            ADC->ADCR &= ~ADC_ADCR_ADIE_Msk;
-
-            /* Get the conversion result of the specified ADC channel */
-            i32ConversionData = (ADC->ADDR[(2)] & ADC_ADDR_RSLT_Msk) >> ADC_ADDR_RSLT_Pos;
-            printf("Conversion result of channel pair 1: 0x%X (%d)\n\n", i32ConversionData, i32ConversionData);
-        }
         else
             return ;
-
     }
 }
-
-
 
 /*---------------------------------------------------------------------------------------------------------*/
 /* ADC interrupt handler                                                                                   */
@@ -219,13 +171,11 @@ void ADC_IRQHandler(void)
     ADC->ADSR0 = ADC_ADSR0_ADF_Msk;      /* clear the A/D conversion flag */
 }
 
-
 /*---------------------------------------------------------------------------------------------------------*/
 /* MAIN function                                                                                           */
 /*---------------------------------------------------------------------------------------------------------*/
 int32_t main(void)
 {
-
     /* Unlock protected registers */
     SYS_UnlockReg();
 
@@ -260,5 +210,4 @@ int32_t main(void)
     printf("Exit ADC sample code\n");
 
     while(1);
-
 }

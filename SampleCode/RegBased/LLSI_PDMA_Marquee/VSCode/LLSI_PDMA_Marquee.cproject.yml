@@ -35,12 +35,7 @@ project:
         - file: ../../../../Library/Device/Nuvoton/nuc1264/Source/system_nuc1264.c
     - group: Library
       files:
-        - file: ../../../../Library/StdDriver/src/clk.c
-        - file: ../../../../Library/StdDriver/src/sys.c
-        - file: ../../../../Library/StdDriver/src/uart.c
         - file: ../../../../Library/StdDriver/src/retarget.c
-        - file: ../../../../Library/StdDriver/src/llsi.c
-        - file: ../../../../Library/StdDriver/src/pdma.c
     - group: User
       files:
         - file: ../main.c

@@ -5,7 +5,7 @@
  *           It needs to be used with WS2812 LED strip.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
 *****************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -48,8 +48,6 @@ void SYS_Init(void)
     while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
 		if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
     /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
@@ -70,6 +68,7 @@ void SYS_Init(void)
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init I/O Multi-function                                                                                 */
     /*---------------------------------------------------------------------------------------------------------*/
+
     /* Set PB multi-function pins for UART0 RXD and TXD */
     SYS->GPB_MFPH = (SYS->GPB_MFPH & (~(UART0_RXD_PB12_Msk | UART0_TXD_PB13_Msk))) | UART0_RXD_PB12 | UART0_TXD_PB13;
 
@@ -96,14 +95,14 @@ void LLSI_Init(void)
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init LLSI                                                                                               */
     /*---------------------------------------------------------------------------------------------------------*/
-    /* Set clock divider. LLSI clock rate = f_APBCLK / (5+1) */
-    LLSI0->CLKDIV = (LLSI0->CLKDIV & (~LLSI_CLKDIV_DIVIDER_Msk)) | 0x5;
-    /* Set transfer period. f_Period = f_APBCLK / (5+1) / 15 */
-    LLSI0->PERIOD = (LLSI0->PERIOD & (~LLSI_PERIOD_PERIOD_Msk)) | 0xF;
-    /* Set duty period. f_T0H = f_APBCLK / (5+1) / 5; f_T1H = f_APBCLK / (5+1) / 10 */
-    LLSI0->DUTY = (0x5 << LLSI_DUTY_T0H_Pos) | (0xA << LLSI_DUTY_T1H_Pos);
-    /* Set reset period. f_ResetPeriod = f_APBCLK / (5+1) / 600 */
-    LLSI0->RSTPERIOD = (LLSI0->RSTPERIOD & (~LLSI_RSTPERIOD_RSTPERIOD_Msk)) | 0x258;
+    /* Set clock divider. LLSI clock rate = f_APBCLK / (3+1) */
+    LLSI0->CLKDIV = (LLSI0->CLKDIV & (~LLSI_CLKDIV_DIVIDER_Msk)) | 0x3;
+    /* Set transfer period. f_Period = f_APBCLK / (3+1) / 12 */
+    LLSI0->PERIOD = (LLSI0->PERIOD & (~LLSI_PERIOD_PERIOD_Msk)) | 0xC;
+    /* Set duty period. f_T0H = f_APBCLK / (3+1) / 4; f_T1H = f_APBCLK / (3+1) / 8 */
+    LLSI0->DUTY = (0x4 << LLSI_DUTY_T0H_Pos) | (0x8 << LLSI_DUTY_T1H_Pos);
+    /* Set reset period. f_ResetPeriod = f_APBCLK / (3+1) / 500 */
+    LLSI0->RSTPERIOD = (LLSI0->RSTPERIOD & (~LLSI_RSTPERIOD_RSTPERIOD_Msk)) | 0x1F4;
     /* Set 6 pixels in a frame and idle output low */
     LLSI0->PCNT = 6;
     LLSI0->OCTL = LLSI_IDLE_LOW;
