@@ -4,7 +4,7 @@
  * @brief    Show the usage of GPIO interrupt function.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -56,11 +56,11 @@ void GPCDF_IRQHandler(void)
 {
     uint32_t u32PCINTSRC, u32PDINTSRC, u32PFINTSRC;
 
-    /* To check if PA.2 interrupt occurred */
-    if(PC->INTSRC & BIT4)
+    /* To check if PC.3 interrupt occurred */
+    if(PC->INTSRC & BIT3)
     {
-        PC->INTSRC = BIT4;
-        printf("PA.2 INT occurred.\n");
+        PC->INTSRC = BIT3;
+        printf("PC.3 INT occurred.\n");
     }
     else
     {
@@ -77,7 +77,7 @@ void GPCDF_IRQHandler(void)
 
 void SYS_Init(void)
 {
-	uint32_t u32TimeOutCnt;
+    uint32_t u32TimeOutCnt;
 
 
     /*---------------------------------------------------------------------------------------------------------*/
@@ -90,10 +90,8 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     u32TimeOutCnt = __HIRC;
     while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
+        if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
     /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
@@ -150,13 +148,13 @@ int main(void)
 
     printf("\n\nCPU @ %d Hz\n", SystemCoreClock);
     printf("+------------------------------------------------+\n");
-    printf("|    GPIO PB.3 and PA.2 Interrupt Sample Code    |\n");
+    printf("|    GPIO PB.3 and PC.3 Interrupt Sample Code    |\n");
     printf("+------------------------------------------------+\n\n");
 
     /*-----------------------------------------------------------------------------------------------------*/
     /* GPIO Interrupt Function Test                                                                        */
     /*-----------------------------------------------------------------------------------------------------*/
-    printf("PB.3 and PA.2 are used to test interrupt ......\n");
+    printf("PB.3 and PC.3 are used to test interrupt ......\n");
 
     /* Configure PB.3 as Input mode and enable interrupt by rising edge trigger */
     PB->MODE = (PB->MODE & (~GPIO_MODE_MODE3_Msk)) | (GPIO_MODE_INPUT << GPIO_MODE_MODE3_Pos);
@@ -164,16 +162,16 @@ int main(void)
     PB->INTEN |= GPIO_INTEN_RHIEN3_Msk;
     NVIC_EnableIRQ(GPAB_IRQn);
 
-    /*  Configure PA.2 as Quasi-bidirection mode and enable interrupt by falling edge trigger */
-    PC->MODE = (PC->MODE & (~GPIO_MODE_MODE4_Msk)) | (GPIO_MODE_QUASI << GPIO_MODE_MODE4_Pos);
-    PC->INTTYPE |= (GPIO_INTTYPE_EDGE << GPIO_INTTYPE_TYPE4_Pos);
-    PC->INTEN |= GPIO_INTEN_FLIEN4_Msk;
+    /*  Configure PC.3 as Quasi-bidirection mode and enable interrupt by falling edge trigger */
+    PC->MODE = (PC->MODE & (~GPIO_MODE_MODE3_Msk)) | (GPIO_MODE_QUASI << GPIO_MODE_MODE3_Pos);
+    PC->INTTYPE |= (GPIO_INTTYPE_EDGE << GPIO_INTTYPE_TYPE3_Pos);
+    PC->INTEN |= GPIO_INTEN_FLIEN3_Msk;
     NVIC_EnableIRQ(GPCDF_IRQn);
 
     /* Enable interrupt de-bounce function and select de-bounce sampling cycle time is 1024 clocks of LIRC clock */
     GPIO->DBCTL = (GPIO_DBCTL_ICLK_ON | GPIO_DBCTL_DBCLKSRC_LIRC | GPIO_DBCTL_DBCLKSEL_1024);
     PB->DBEN |= BIT3;
-    PC->DBEN |= BIT4;
+    PC->DBEN |= BIT3;
 
     /* Waiting for interrupts */
     while(1);

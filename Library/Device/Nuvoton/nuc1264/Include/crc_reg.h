@@ -1,10 +1,10 @@
 /**************************************************************************//**
  * @file     crc_reg.h
- * @version  V3.0
+ * @version  V1.0
  * @brief    CRC register definition header file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #ifndef __CRC_REG_H__
 #define __CRC_REG_H__
@@ -46,7 +46,7 @@ typedef struct
      * |        |          |0 = No effect.
      * |        |          |1 = CRC generator is active.
      * |[1]     |CHKSINIT  |Checksum Initialization
-     * |        |          |Set this bit will auto reolad SEED (CRC_SEED [31:0]) to CHECKSUM (CRC_CHECKSUM[31:0]) as CRC operation initial value.
+     * |        |          |Set this bit will auto reload SEED (CRC_SEED [31:0]) to CHECKSUM (CRC_CHECKSUM[31:0]) as CRC operation initial value.
      * |        |          |0 = No effect.
      * |        |          |1 = Reload SEED value to CHECKSUM as CRC operation initial value.
      * |        |          |The others contents of CRC_CTL register will not be cleared.

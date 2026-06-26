@@ -4,7 +4,7 @@
  * @brief    Show how to set GPIO pin mode and use pin data input/output control.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include "stdio.h"
 #include "NuMicro.h"
@@ -25,7 +25,7 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
-    /* Set core clock to 72MHz */
+    /* Select HCLK clock source as HIRC */
     CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
@@ -77,22 +77,22 @@ int32_t main(void)
 
     printf("\n\nCPU @ %d Hz\n", SystemCoreClock);
     printf("+-------------------------------------------------+\n");
-    printf("|    PB.2(Output) and PA.11(Input) Sample Code    |\n");
+    printf("|    PB.2(Output) and PA.3(Input) Sample Code    |\n");
     printf("+-------------------------------------------------+\n\n");
 
     /*-----------------------------------------------------------------------------------------------------*/
     /* GPIO Basic Mode Test --- Use Pin Data Input/Output to control GPIO pin                              */
     /*-----------------------------------------------------------------------------------------------------*/
-    printf("  >> Please connect PB.2 and PA.11 first << \n");
+    printf("  >> Please connect PB.2 and PA.3 first << \n");
     printf("     Press any key to start test by using [Pin Data Input/Output Control] \n\n");
     getchar();
 
-    /* Configure PB.2 as Output mode and PA.11 as Input mode then close it */
+    /* Configure PB.2 as Output mode and PA.3 as Input mode then close it */
     GPIO_SetMode(PB, BIT2, GPIO_MODE_OUTPUT);
-    GPIO_SetMode(PA, BIT11, GPIO_MODE_INPUT);
+    GPIO_SetMode(PA, BIT3, GPIO_MODE_INPUT);
 
     i32Err = 0;
-    printf("GPIO PB.2(output mode) connect to PA.11(input mode) ......");
+    printf("GPIO PB.2(output mode) connect to PA.3(input mode) ......");
 
     /* Use Pin Data Input/Output Control to pull specified I/O or get I/O pin status */
     /* Set PB.2 output pin value is low */
@@ -101,8 +101,8 @@ int32_t main(void)
     /* Set time out counter */
     i32TimeOutCnt = 100;
 
-    /* Wait for PA.11 input pin status is low for a while */
-    while(PA11 != 0)
+    /* Wait for PA.3 input pin status is low for a while */
+    while(PA3 != 0)
     {
         if(i32TimeOutCnt > 0)
         {
@@ -121,8 +121,8 @@ int32_t main(void)
     /* Set time out counter */
     i32TimeOutCnt = 100;
 
-    /* Wait for PA.11 input pin status is high for a while */
-    while(PA11 != 1)
+    /* Wait for PA.3 input pin status is high for a while */
+    while(PA3 != 1)
     {
         if(i32TimeOutCnt > 0)
         {
@@ -145,9 +145,9 @@ int32_t main(void)
         printf("  [OK].\n");
     }
 
-    /* Configure PB.2 and PA.11 to default Quasi-bidirectional mode */
+    /* Configure PB.2 and PA.3 to default Quasi-bidirectional mode */
     GPIO_SetMode(PB, BIT2, GPIO_MODE_QUASI);
-    GPIO_SetMode(PA, BIT11, GPIO_MODE_QUASI);
+    GPIO_SetMode(PA, BIT3, GPIO_MODE_QUASI);
 
     while(1);
 

@@ -1,10 +1,10 @@
 /**************************************************************************//**
  * @file     wdt_reg.h
- * @version  V3.0
+ * @version  V1.0
  * @brief    WDT register definition header file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #ifndef __WDT_REG_H__
 #define __WDT_REG_H__
@@ -61,7 +61,7 @@ typedef struct
      * |        |          |0 = Trigger wake-up event function Disabled if WDT time-out interrupt signal generated.
      * |        |          |1 = Trigger wake-up event function Enabled if WDT time-out interrupt signal generated.
      * |        |          |Note1: This bit is write protected. Refer to the SYS_REGLCTL register.
-     * |        |          |Note2: Chip can be woken-up by while WDT time-out interrupt signal generated only if WDT clock source is selected to LIRC (10 kHz) or LXT (32 kHz).
+     * |        |          |Note2: Chip can be woken-up by while WDT time-out interrupt signal generated only if WDT clock source is selected to LIRC (10 kHz).
      * |[5]     |WKF       |WDT Time-out Wake-up Flag (Write Protect)
      * |        |          |This bit indicates the WDT time-out event has triggered chip wake-up or not.
      * |        |          |0 = WDT does not cause chip wake-up.
@@ -76,7 +76,7 @@ typedef struct
      * |        |          |0 = Set WDT counter stop, and internal up counter value will be reset also.
      * |        |          |1 = Set WDT counter start.
      * |        |          |Note1: This bit is write protected. Refer to the SYS_REGLCTL register.
-     * |        |          |Note2: Perform enable or disable WDTEN bit needs 2 * WDT_CLK period to become active, user can read SYNC (WDT_CTL[30]) to check enabe/disable command is completed or not.
+     * |        |          |Note2: Perform enable or disable WDTEN bit needs 4 * WDT_CLK period to become active, user can read SYNC (WDT_CTL[30]) to check enable/disable command is completed or not.
      * |        |          |Note3: If CWDTEN[2:0] (combined by with Config0[31] and Config0[4:3]) bits is not configure to 0x111, this bit is forced as 1 and user cannot change this bit to 0.
      * |[10:8]  |TOUTSEL   |WDT Time-out Interval Selection (Write Protect)
      * |        |          |These three bits select the time-out interval period after WDT starts counting.
@@ -93,7 +93,7 @@ typedef struct
      * |        |          |If user execute enable/disable WDTEN (WDT_CTL[7]), this flag can be indicated enable/disable WDTEN function is completed or not.
      * |        |          |0 = Set WDTEN bit is completed.
      * |        |          |1 = Set WDTEN bit is synchronizing and not become active yet.
-     * |        |          |Note: Perform enable or disable WDTEN bit needs 2 * WDT_CLK period to become active.
+     * |        |          |Note: Perform enable or disable WDTEN bit needs 4 * WDT_CLK period to become active.
      * |[31]    |ICEDEBUG  |ICE Debug Mode Acknowledge Disable Bit (Write Protect)
      * |        |          |0 = ICE debug mode acknowledgement affects WDT counting.
      * |        |          |WDT up counter will be held while CPU is held by ICE.

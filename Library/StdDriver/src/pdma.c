@@ -1,12 +1,10 @@
 /**************************************************************************//**
  * @file     pdma.c
- * @version  V3.00
- * $Revision: 6 $
- * $Date: 16/10/25 4:25p $
- * @brief    PDMA driver source file
+ * @version  V1.00
+ * @brief    NUC1264 series PDMA driver source file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
 *****************************************************************************/
 #include "NuMicro.h"
 
@@ -41,7 +39,7 @@ void PDMA_Open(uint32_t u32Mask)
 
     for(i = 0UL; i < PDMA_CH_MAX; i++)
     {
-        if((1 << i) & u32Mask)
+        if((1UL << i) & u32Mask)
         {
             PDMA->DSCT[i].CTL = 0UL;
             u32ChSelect[i] = PDMA_MEM;
@@ -82,7 +80,7 @@ void PDMA_Close(void)
 void PDMA_SetTransferCnt(uint32_t u32Ch, uint32_t u32Width, uint32_t u32TransCount)
 {
     PDMA->DSCT[u32Ch].CTL &= ~(PDMA_DSCT_CTL_TXCNT_Msk | PDMA_DSCT_CTL_TXWIDTH_Msk);
-    PDMA->DSCT[u32Ch].CTL |= (u32Width | ((u32TransCount - 1) << PDMA_DSCT_CTL_TXCNT_Pos));
+    PDMA->DSCT[u32Ch].CTL |= (u32Width | ((u32TransCount - 1UL) << PDMA_DSCT_CTL_TXCNT_Pos));
 }
 
 /**
@@ -122,19 +120,11 @@ void PDMA_SetTransferAddr(uint32_t u32Ch, uint32_t u32SrcAddr, uint32_t u32SrcCt
  *                - \ref PDMA_UART1_RX
  *                - \ref PDMA_UART2_TX
  *                - \ref PDMA_UART2_RX
- *                - \ref PDMA_DAC0_TX
- *                - \ref PDMA_DAC1_TX
- *                - \ref PDMA_DAC2_TX
- *                - \ref PDMA_DAC3_TX
  *                - \ref PDMA_SPI0_TX
  *                - \ref PDMA_SPI0_RX
  *                - \ref PDMA_SPI1_TX
  *                - \ref PDMA_SPI1_RX
- *                - \ref PDMA_ADC_RX
- *                - \ref PDMA_I3C0_TX
- *                - \ref PDMA_I3C0_RX
- *                - \ref PDMA_I3C1_TX
- *                - \ref PDMA_I3C1_RX
+ *                - \ref PDMA_ADC0_RX
  *                - \ref PDMA_I2C0_TX
  *                - \ref PDMA_I2C0_RX
  *                - \ref PDMA_I2C1_TX
@@ -194,17 +184,20 @@ void PDMA_SetTransferMode(uint32_t u32Ch, uint32_t u32Peripheral, uint32_t u32Sc
             break;
         case 9:
             PDMA->REQSEL8_9 = (PDMA->REQSEL8_9 & ~PDMA_REQSEL8_9_REQSRC9_Msk) | (u32Peripheral << PDMA_REQSEL8_9_REQSRC9_Pos);
+            break;
         default:
-            ;
+            break;
     }
 
     if(u32ScatterEn)
     {
         PDMA->DSCT[u32Ch].CTL = (PDMA->DSCT[u32Ch].CTL & ~PDMA_DSCT_CTL_OPMODE_Msk) | PDMA_OP_SCATTER;
-        PDMA->DSCT[u32Ch].FIRST = u32DescAddr - (PDMA->SCATBA);
+        PDMA->DSCT[u32Ch].NEXT = u32DescAddr - (PDMA->SCATBA);
     }
     else
+    {
         PDMA->DSCT[u32Ch].CTL = (PDMA->DSCT[u32Ch].CTL & ~PDMA_DSCT_CTL_OPMODE_Msk) | PDMA_OP_BASIC;
+    }
 }
 
 /**
@@ -281,19 +274,23 @@ void PDMA_SetTimeOut(uint32_t u32Ch, uint32_t u32OnOff, uint32_t u32TimeOutCnt)
     switch(u32Ch)
     {
         case 0:
-            PDMA->TOC0_1 = (PDMA->TOC0_1 & ~PDMA_TOC0_1_TOC0_Msk) | u32TimeOutCnt;
+            PDMA->TOC = (PDMA->TOC & ~PDMA_TOC_TOC0_Msk) | u32TimeOutCnt;
             break;
         case 1:
-            PDMA->TOC0_1 = (PDMA->TOC0_1 & ~PDMA_TOC0_1_TOC1_Msk) | (u32TimeOutCnt << PDMA_TOC0_1_TOC1_Pos);
+            PDMA->TOC = (PDMA->TOC & ~PDMA_TOC_TOC1_Msk) | (u32TimeOutCnt << PDMA_TOC_TOC1_Pos);
             break;
 
         default:
-            ;
+            break;
     }
     if(u32OnOff)
-        PDMA->TOUTEN |= (1 << u32Ch);
+    {
+        PDMA->TOUTEN |= (1UL << u32Ch);
+    }
     else
-        PDMA->TOUTEN &= ~(1 << u32Ch);
+    {
+        PDMA->TOUTEN &= ~(1UL << u32Ch);
+    }
 }
 
 /**
@@ -308,7 +305,9 @@ void PDMA_SetTimeOut(uint32_t u32Ch, uint32_t u32OnOff, uint32_t u32TimeOutCnt)
 void PDMA_Trigger(uint32_t u32Ch)
 {
     if(u32ChSelect[u32Ch] == PDMA_MEM)
-        PDMA->SWREQ = (1 << u32Ch);
+    {
+        PDMA->SWREQ = (1UL << u32Ch);
+    }
 }
 
 /**
@@ -329,7 +328,7 @@ void PDMA_EnableInt(uint32_t u32Ch, uint32_t u32Mask)
 {
     if(u32Mask & PDMA_INT_TRANS_DONE)
     {
-        PDMA->INTEN |= (1 << u32Ch);
+        PDMA->INTEN |= (1UL << u32Ch);
     }
 
     if(u32Mask & PDMA_INT_TEMPTY)
@@ -339,7 +338,7 @@ void PDMA_EnableInt(uint32_t u32Ch, uint32_t u32Mask)
 
     if(u32Mask & PDMA_INT_TIMEOUT)
     {
-        PDMA->TOUTIEN |= (1 << u32Ch);
+        PDMA->TOUTIEN |= (1UL << u32Ch);
     }
 }
 
@@ -362,7 +361,7 @@ void PDMA_DisableInt(uint32_t u32Ch, uint32_t u32Mask)
 {
     if(u32Mask & PDMA_INT_TRANS_DONE)
     {
-        PDMA->INTEN &= ~(1 << u32Ch);
+        PDMA->INTEN &= ~(1UL << u32Ch);
     }
 
     if(u32Mask & PDMA_INT_TEMPTY)
@@ -372,7 +371,7 @@ void PDMA_DisableInt(uint32_t u32Ch, uint32_t u32Mask)
 
     if(u32Mask & PDMA_INT_TIMEOUT)
     {
-        PDMA->TOUTIEN &= ~(1 << u32Ch);
+        PDMA->TOUTIEN &= ~(1UL << u32Ch);
     }
 
 }

@@ -280,7 +280,7 @@ void LLSI_Underflow_Handler(uint8_t target_port)
         {
             LED_Gen2_Port_Setting[target_port].LLSI_INT_Count = 0;
         }
-        PDMA->RESET = 1UL << target_port;
+        PDMA->CHRST = 1UL << target_port;
         while((PDMA->CHCTL & (1UL << target_port)) != 0U)
         {
             /* Wait for PDMA reset */
@@ -378,7 +378,7 @@ void Polling_PDMA_Abort(void)
                     {
                         LED_Gen2_Port_Setting[abort_port].LLSI_INT_Count = 0;
                     }
-                    PDMA->RESET = 1UL << abort_port;
+                    PDMA->CHRST = 1UL << abort_port;
                     while((PDMA->CHCTL & (1UL << abort_port)) != 0U)
                     {
                         /* Wait for PDMA reset */

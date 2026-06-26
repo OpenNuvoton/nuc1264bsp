@@ -1,10 +1,10 @@
 /**************************************************************************//**
  * @file     crc.c
- * @version  V3.00
+ * @version  V1.00
  * @brief    NUC1264 series Cyclic Redundancy Check(CRC) driver source file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include "NuMicro.h"
 
@@ -50,7 +50,7 @@ void CRC_Open(uint32_t u32Mode, uint32_t u32Attribute, uint32_t u32Seed, uint32_
     CRC->SEED = u32Seed;
     CRC->CTL = u32Mode | u32Attribute | u32DataLen | CRC_CTL_CRCEN_Msk;
 
-    /* Setting CRCRST bit will reload the initial seed value(CRC_SEED register) to CRC controller */
+    /* Setting CHKSINIT bit will reload the initial seed value(CRC_SEED register) to CRC controller */
     CRC->CTL |= CRC_CTL_CHKSINIT_Msk;
 }
 
@@ -61,7 +61,7 @@ void CRC_Open(uint32_t u32Mode, uint32_t u32Attribute, uint32_t u32Seed, uint32_
   *
   * @return     Checksum Result
   *
-  * @details    This macro gets the CRC checksum result by current CRC polynomial mode.
+  * @details    This function gets the CRC checksum result by current CRC polynomial mode.
   */
 uint32_t CRC_GetChecksum(void)
 {
@@ -69,13 +69,13 @@ uint32_t CRC_GetChecksum(void)
     {
         case CRC_CCITT:
         case CRC_16:
-            return (CRC->CHECKSUM & 0xFFFF);
+            return (CRC->CHECKSUM & 0xFFFFU);
 
         case CRC_32:
             return (CRC->CHECKSUM);
 
         case CRC_8:
-            return (CRC->CHECKSUM & 0xFF);
+            return (CRC->CHECKSUM & 0xFFU);
 
         default:
             return 0;

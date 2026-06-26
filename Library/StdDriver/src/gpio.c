@@ -1,10 +1,10 @@
 /**************************************************************************//**
  * @file     gpio.c
- * @version  V3.00
+ * @version  V1.00
  * @brief    NUC1264 series General Purpose I/O (GPIO) driver source file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
 *****************************************************************************/
 #include "NuMicro.h"
 
@@ -26,11 +26,11 @@
  *
  * @param[in]   port        GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32PinMask  The single or multiple pins of specified GPIO port. \n
- *                          It could be BIT0 ~ BIT11 for PA. \n
- *                          It could be BIT0 ~ BIT15 for PB. \n
- *                          It could be BIT0 ~ BIT7, BIT14 for PC. \n
- *                          It could be BIT0 ~ BIT3, BIT15 for PD. \n
- *                          It could be BIT0 ~ BIT6 for PF.
+ *                          It could be BIT0 ~ BIT3 for PA. \n
+ *                          It could be BIT0 ~ BIT5,  BIT12 ~ BIT15 for PB. \n
+ *                          It could be BIT0 ~ BIT3 for PC. \n
+ *                          It could be BIT2 ~ BIT3 for PD. \n
+ *                          It could be BIT0 ~ BIT5 for PF.
  * @param[in]   u32Mode     Operation mode.  It could be
  *                          - \ref GPIO_MODE_INPUT
  *                          - \ref GPIO_MODE_OUTPUT
@@ -45,11 +45,11 @@ void GPIO_SetMode(GPIO_T *port, uint32_t u32PinMask, uint32_t u32Mode)
 {
     uint32_t i;
 
-    for(i = 0; i < GPIO_PIN_MAX; i++)
+    for(i = 0UL; i < GPIO_PIN_MAX; i++)
     {
-        if(u32PinMask & (1 << i))
+        if(u32PinMask & (1UL << i))
         {
-            port->MODE = (port->MODE & ~(0x3 << (i << 1))) | (u32Mode << (i << 1));
+            port->MODE = (port->MODE & ~(0x3U << (i << 1U))) | (u32Mode << (i << 1U));
         }
     }
 }
@@ -59,11 +59,11 @@ void GPIO_SetMode(GPIO_T *port, uint32_t u32PinMask, uint32_t u32Mode)
  *
  * @param[in]   port            GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32Pin          The pin of specified GPIO port. \n
- *                              It could be 0 ~ 11 for PA GPIO port. \n
- *                              It could be 0 ~ 15 for PB GPIO port. \n
- *                              It could be 0 ~ 7, 14 for PC GPIO port. \n
- *                              It could be 0 ~ 3, 15 for PD GPIO port. \n
- *                              It could be 0 ~ 6 for PF GPIO port.
+ *                              It could be 0 ~ 3 for PA GPIO port. \n
+ *                              It could be 0 ~ 5, 12 ~ 15 for PB GPIO port. \n
+ *                              It could be 0 ~ 3, for PC GPIO port. \n
+ *                              It could be 2 ~ 3 for PD GPIO port. \n
+ *                              It could be 0 ~ 5 for PF GPIO port.
  * @param[in]   u32IntAttribs   The interrupt attribute of specified GPIO pin. It could be
  *                              - \ref GPIO_INT_RISING
  *                              - \ref GPIO_INT_FALLING
@@ -78,10 +78,10 @@ void GPIO_SetMode(GPIO_T *port, uint32_t u32PinMask, uint32_t u32Mode)
 void GPIO_EnableInt(GPIO_T *port, uint32_t u32Pin, uint32_t u32IntAttribs)
 {
     /* Configure interrupt mode of specified pin */
-    port->INTTYPE = (port->INTTYPE & ~(1ul << u32Pin)) | (((u32IntAttribs >> 24) & 0xFFUL) << u32Pin);
+    port->INTTYPE = (port->INTTYPE & ~(1UL << u32Pin)) | (((u32IntAttribs >> 24) & 0xFFUL) << u32Pin);
 
     /* Enable interrupt function of specified pin */
-    port->INTEN = (port->INTEN & ~(0x00010001ul << u32Pin)) | ((u32IntAttribs & 0xFFFFFFUL) << u32Pin);
+    port->INTEN = (port->INTEN & ~(0x00010001UL << u32Pin)) | ((u32IntAttribs & 0xFFFFFFUL) << u32Pin);
 }
 
 /**
@@ -89,11 +89,11 @@ void GPIO_EnableInt(GPIO_T *port, uint32_t u32Pin, uint32_t u32IntAttribs)
  *
  * @param[in]   port        GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32Pin      The pin of specified GPIO port. \n
- *                          It could be 0 ~ 11 for PA GPIO port. \n
- *                          It could be 0 ~ 15 for PB GPIO port. \n
- *                          It could be 0 ~ 7, 14 for PC GPIO port. \n
- *                          It could be 0 ~ 3, 15 for PD GPIO port. \n
- *                          It could be 0 ~ 6 for PF GPIO port.
+ *                          It could be 0 ~ 3 for PA GPIO port. \n
+ *                          It could be 0 ~ 5, 12 ~ 15 for PB GPIO port. \n
+ *                          It could be 0 ~ 3, for PC GPIO port. \n
+ *                          It could be 2 ~ 3 for PD GPIO port. \n
+ *                          It could be 0 ~ 5 for PF GPIO port.
  *
  * @return      None
  *
@@ -113,62 +113,61 @@ void GPIO_DisableInt(GPIO_T *port, uint32_t u32Pin)
  *
  * @param[in]   port        GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32PinMask  The single or multiple pins of specified GPIO port. \n
- *                          It could be BIT0 ~ BIT11 for PA. \n
- *                          It could be BIT0 ~ BIT15 for PB. \n
- *                          It could be BIT0 ~ BIT7, BIT14 for PC. \n
- *                          It could be BIT0 ~ BIT3, BIT15 for PD. \n
- *                          It could be BIT0 ~ BIT6 for PF.
+ *                          It could be BIT0 ~ BIT3 for PA. \n
+ *                          It could be BIT0 ~ BIT5,  BIT12 ~ BIT15 for PB. \n
+ *                          It could be BIT0 ~ BIT3 for PC. \n
+ *                          It could be BIT2 ~ BIT3 for PD. \n
+ *                          It could be BIT0 ~ BIT5 for PF.
  * @param[in]   u32Mode     Slew rate mode. It could be
 *                           - \ref GPIO_SLEWCTL_NORMAL     : basic slew rate
  *                          - \ref GPIO_SLEWCTL_HIGH       : higher slew rate
- *                          - \ref GPIO_SLEWCTL_ULTRA_HIGH : ultra higher slew rate
  *
  * @return      None
  *
  * @details     This function is used to set specified GPIO slew rate control.
- *              Ultra higher slew rate function is used to match I3C and SPI application when releate pins VDDIO0/1/2 are in 1.8V domain.
  */
 void GPIO_SetSlewCtl(GPIO_T *port, uint32_t u32PinMask, uint32_t u32Mode)
 {
     uint32_t u32Idx;
 
-    for(u32Idx = 0ul; u32Idx < GPIO_PIN_MAX; u32Idx++)
+    for(u32Idx = 0UL; u32Idx < GPIO_PIN_MAX; u32Idx++)
     {
-        if(u32PinMask & (1ul << u32Idx))
+        if(u32PinMask & (1UL << u32Idx))
         {
-            port->SLEWCTL = (port->SLEWCTL & ~(0x10001ul << u32Idx)) | (u32Mode << u32Idx);
+            port->SLEWCTL = (port->SLEWCTL & ~(0x10001UL << u32Idx)) | (u32Mode << u32Idx);
         }
     }
 }
 
 /**
- * @brief       Set GPIO Pull-up control
+ * @brief       Set GPIO Pull-up and Pull-down control
  *
 
  * @param[in]   port        GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32PinMask  The single or multiple pins of specified GPIO port. \n
- *                          It could be BIT0 ~ BIT11 for PA. \n
- *                          It could be BIT0 ~ BIT15 for PB. \n
- *                          It could be BIT0 ~ BIT7, BIT14 for PC. \n
- *                          It could be BIT0 ~ BIT3, BIT15 for PD. \n
- *                          It could be BIT0 ~ BIT6 for PF.
+ *                          It could be BIT0 ~ BIT3 for PA. \n
+ *                          It could be BIT0 ~ BIT5,  BIT12 ~ BIT15 for PB. \n
+ *                          It could be BIT0 ~ BIT3 for PC. \n
+ *                          It could be BIT2 ~ BIT3 for PD. \n
+ *                          It could be BIT0 ~ BIT5 for PF.
  * @param[in]   u32Mode     The pin mode of specified GPIO pin. It could be
  *                          - \ref GPIO_PUSEL_DISABLE
  *                          - \ref GPIO_PUSEL_PULL_UP
+ *                          - \ref GPIO_PUSEL_PULL_DOWN
  *
  * @return      None
  *
- * @details     This function is used to set specified GPIO pull-up control.
+ * @details     This function is used to set specified GPIO pull-up and pull-down control.
  */
 void GPIO_SetPullCtl(GPIO_T *port, uint32_t u32PinMask, uint32_t u32Mode)
 {
     uint32_t u32Idx;
 
-    for(u32Idx = 0ul; u32Idx < GPIO_PIN_MAX; u32Idx++)
+    for(u32Idx = 0UL; u32Idx < GPIO_PIN_MAX; u32Idx++)
     {
-        if(u32PinMask & (1ul << u32Idx))
+        if(u32PinMask & (1UL << u32Idx))
         {
-            port->PUSEL = (port->PUSEL & ~(0x3ul << (u32Idx << 1))) | (u32Mode << (u32Idx << 1));
+            port->PUSEL = (port->PUSEL & ~(0x3UL << (u32Idx << 1))) | (u32Mode << (u32Idx << 1));
         }
     }
 }

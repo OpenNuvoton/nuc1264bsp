@@ -1,13 +1,10 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * $Revision: 2 $
- * $Date: 16/10/25 4:27p $
- * @brief
- *           Use PDMA to implement Ping-Pong buffer by scatter-gather mode(memory to memory).
+ * @brief    Use PDMA to implement Ping-Pong buffer by scatter-gather mode(memory to memory).
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -71,8 +68,6 @@ void PDMA_IRQHandler(void)
             DMA_DESC[1].ctl &= ~PDMA_DSCT_CTL_OPMODE_Msk;
             g_u32IsTestOver = 1;
 
-            /* Clear table empty flag of channel 4 */
-            PDMA_CLR_EMPTY_FLAG(PDMA_SCATSTS_TEMPTYF4_Msk);
         }
         /* Clear transfer done flag of channel 4 */
         PDMA_CLR_TD_FLAG(PDMA_TDSTS_TDIF4_Msk);
@@ -93,10 +88,8 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     u32TimeOutCnt = __HIRC;
     while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
+        if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
     /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
@@ -198,7 +191,7 @@ int main(void)
     /* Enable Scatter Gather mode */
     PDMA->DSCT[4].CTL = PDMA_OP_SCATTER;
     /* Assign the first scatter-gather descriptor table is table 1 */
-    PDMA->DSCT[4].FIRST = (uint32_t)&DMA_DESC[0] - (PDMA->SCATBA);
+    PDMA->DSCT[4].NEXT = (uint32_t)&DMA_DESC[0] - (PDMA->SCATBA);
 
 
     /* Scatter-Gather descriptor table configuration in SRAM */

@@ -1,10 +1,10 @@
 /**************************************************************************//**
  * @file     pdma_reg.h
- * @version  V3.00
+ * @version  V1.00
  * @brief    PDMA register definition header file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #ifndef __PDMA_REG_H__
 #define __PDMA_REG_H__
@@ -35,10 +35,12 @@ typedef struct
      * |[1:0]   |OPMODE    |PDMA Operation Mode Selection
      * |        |          |00 = Idle state: Channel is stopped or this table is complete, when PDMA finish channel table task, OPMODE will be cleared to idle state automatically.
      * |        |          |01 = Basic mode: The descriptor table only has one task
-     * |        |          |When this task is finished, the TDIF(PDMA_INTSTS[1]) will be asserted.
-     * |        |          |10 = Scatter-Gather mode: When operating in this mode, user must give the first descriptor table address in PDMA_DSCT_FIRST register; PDMA controller will ignore this task, then load the next task to execute.
+     * |        |          |When this task is finished, PDMAx_INTSTS[1] will be asserted.
+     * |        |          |10 = Scatter-Gather mode: When operating in this mode, user must give the next descriptor table address in PDMAx_DSCTn_NEXT register; PDMA controller will ignore this task, then load the next task to execute.
      * |        |          |11 = Reserved.
-     * |        |          |Note: Before filling transfer task in the Descriptor Table, user must check if the descriptor table is complete.
+     * |        |          |Note 1: Before filling new transfer task in the Descriptor Table, user must check PDMAx_INTSTS[1] to make sure the current task is complete.
+     * |        |          |Note 2: User must fill the PDMAx_DSCTn_NEXT register firstly if opmode is set to 0x2(scatter-gather mode)
+     * |        |          |When opmode is in scatter-gather mode, PDMA controller will get information from address written in PDMAx_DSCTn_NEXT register in any time, so the PDMAx_DSCTn_NEXT register must be ready before setting the opmode.
      * |[2]     |TXTYPE    |Transfer Type
      * |        |          |0 = Burst transfer type.
      * |        |          |1 = Single transfer type.
@@ -55,62 +57,69 @@ typedef struct
      * |        |          |Note: This field is only useful in burst transfer type.
      * |[7]     |TBINTDIS  |Table Interrupt Disable Bit
      * |        |          |This field can be used to decide whether to enable table interrupt or not
-     * |        |          |If the TBINTDIS bit is enabled when PDMA controller finishes transfer task, it will not generates transfer done interrupt.
+     * |        |          |If the TBINTDIS bit is 1, it will not generates TDIFn (PDMAx_TDSTS[8:0]) when PDMA controller finishes transfer task.
      * |        |          |0 = Table interrupt Enabled.
      * |        |          |1 = Table interrupt Disabled.
-     * |        |          |Note: If this bit set to 1, the TEMPTYF will not be set.
+     * |        |          |Note 1: This function is only for Scatter-gather mode.
+     * |        |          |Note 2: This bit must be set to 0 in basic mode.
      * |[9:8]   |SAINC     |Source Address Increment
-     * |        |          |This Field Is Used To Set The Source Address Increment Size.
-     * |        |          |11 = No Increment (Fixed Address).
-     * |        |          |Others = Increment And Size Is Depended On TXWIDTH Selection.
+     * |        |          |This field is used to set the source address increment size.
+     * |        |          |11 = No increment (fixed address).
+     * |        |          |Others = Increment and size is depended on TXWIDTH selection.
+     * |        |          |Note: The fixed address function does not support in memory to memory transfer type.
      * |[11:10] |DAINC     |Destination Address Increment
      * |        |          |This field is used to set the destination address increment size.
      * |        |          |11 = No increment (fixed address).
      * |        |          |Others = Increment and size is depended on TXWIDTH selection.
+     * |        |          |Note: The fixed address function does not support in memory to memory transfer type.
      * |[13:12] |TXWIDTH   |Transfer Width Selection
      * |        |          |This field is used for transfer width.
      * |        |          |00 = One byte (8 bit) is transferred for every operation.
      * |        |          |01 = One half-word (16 bit) is transferred for every operation.
      * |        |          |10 = One word (32-bit) is transferred for every operation.
      * |        |          |11 = Reserved.
-     * |        |          |Note: The PDMA transfer source address (PDMA_DSCT_SA) and PDMA transfer destination address (PDMA_DSCT_DA) should be alignment under the TXWIDTH selection
-     * |        |          |For example, if source address is 0x2000_0202, but TXWIDTH is word transfer, the source address is not word alignment
-     * |        |          |The source address is aligned when TXWIDTH is byte or half-word transfer.
-     * |[29:16] |TXCNT     |Transfer Count
-     * |        |          |The TXCNT represents the required number of PDMA transfer, the real transfer count is (TXCNT + 1); The maximum transfer count is 16384 , every transfer may be byte, half-word or word that is dependent on TXWIDTH field.
-     * |        |          |Note: When PDMA finish each transfer data, this field will be decrease immediately.
+     * |        |          |Note: PDMA transfer source address (PDMAx_DSCTn_SA) and PDMA transfer destination address (PDMAx_DSCTn_DA) should be alignment under the TXWIDTH selection
+     * |[14]    |TXACK     |Transfer Acknowledge Selection
+     * |        |          |0 = transfer ack when transfer done.
+     * |        |          |1 = transfer ack when PDMA get transfer data.
+     * |[31:16] |TXCNT     |Transfer Count
+     * |        |          |The TXCNT represents the required number of PDMA transfer, the real transfer count is (TXCNT + 1); The maximum transfer count is 65536, every transfer may be byte, half-word or word that is dependent on TXWIDTH field.
+     * |        |          |Note: When PDMA finishes each transfer data, this field will be decreased immediately.
      * @var DSCT_T::SA
      * Offset: 0x04/0x14/0x24/0x34/0x44/0x54/0x64/0x74/0x84/0x94  Source Address Register of PDMA Channel 0~9
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[31:0]  |SA        |PDMA Transfer Source Address Register
+     * |[31:0]  |SA        |PDMA Transfer Source Address
      * |        |          |This field indicates a 32-bit source address of PDMA controller.
-     * |        |          |Note: The PDMA transfer source address should be aligned with the TXWIDTH(PDMA_DSCTn_CTL[13:12], n=0,1..9) selection.
      * @var DSCT_T::DA
      * Offset: 0x08/0x18/0x28/0x38/0x48/0x58/0x68/0x78/0x88/0x98  Destination Address Register of PDMA Channel 0~9
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[31:0]  |DA        |PDMA Transfer Destination Address Register
+     * |[31:0]  |DA        |PDMA Transfer Destination Address
      * |        |          |This field indicates a 32-bit destination address of PDMA controller.
-     * |        |          |Note: The PDMA transfer destination address should be aligned with the TXWIDTH(PDMA_DSCTn_CTL[13:12], n=0,1..9) selection.
      * @var DSCT_T::FIRST
      * Offset: 0x0C/0x1C/0x2C/0x3C/0x4C/0x5C/0x6C/0x7C/0x8C/0x9C  First Scatter-Gather Descriptor Table Offset of PDMA Channel 0~9
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[15:0]  |FIRST     |PDMA First Descriptor Table Offset
-     * |        |          |This field indicates the offset of the first descriptor table address in system memory.
+     * |[15:0]  |NEXT      |PDMA Next Descriptor Table Offset
+     * |        |          |This field indicates the offset of the next descriptor table address in system memory.
      * |        |          |Write Operation:
-     * |        |          |If the system memory based address is 0x2000_0000 (PDMA_SCATBA), and the first descriptor table is start from 0x2000_0100, then this field must fill in 0x0100.
+     * |        |          |If the system memory based address is 0x2000_0000 (PDMAx_SCATBA), and the next descriptor table is start from 0x2000_0100, then this field must fill in 0x0100.
      * |        |          |Read Operation:
-     * |        |          |When operating in scatter-gather mode, the last two bits FIRST[1:0] will become reserved.
-     * |        |          |Note1: The first descriptor table address must be word boundary.
-     * |        |          |Note2: Before filled transfer task in the descriptor table, user must check if the descriptor table is complete.
-     * |[31:16] |NEXT      |PDMA Next Descriptor Table Offset
-     * |        |          |This field indicates the offset of next descriptor table address in system memory.
-     * |        |          |Note: write operation is useless in this field.
+     * |        |          |When operating in Scatter-gather mode, the last two bits NEXT[1:0] will become reserved, and indicate the first next address of system memory.
+     * |        |          |When operating in Scatter-gather mode, the last two bits NEXT[1:0] will become Scatter-gather mode control indicator as below.
+     * |        |          |0 = Idle mode.
+     * |        |          |1 = operating in the basic mode (final Scatter-gather table).
+     * |        |          |2 = loading Scatter-gather table from SRAM.
+     * |        |          |3 = operating in the Scatter-gather mode.
+     * |        |          |Note 1: The descriptor table address must be word boundary.
+     * |        |          |Note 2: Before filling transfer task in the descriptor table, user must check if the descriptor table is complete.
+     * |[31:16] |EXENEXT   |PDMA Execution Next Descriptor Table Offset
+     * |        |          |This field indicates the offset of next descriptor table address of current execution descriptor table in system memory.
+     * |        |          |Note: Write operation is useless in this field.
      */
 
     __IO uint32_t CTL;             /*!< [0x00/0x10/0x20/0x30/0x40/0x50/0x60/0x70/0x80/0x90] Descriptor Table Control Register of PDMA Channel 0~9              */
@@ -118,8 +127,8 @@ typedef struct
     __IO uint32_t DA;              /*!< [0x08/0x18/0x28/0x38/0x48/0x58/0x68/0x78/0x88/0x98] Destination Address Register of PDMA Channel 0~9                   */
     union
     {
-        __IO uint32_t FIRST;       /*!< [0x0C/0x1C/0x2C/0x3C/0x4C/0x5C/0x6C/0x7C/0x8C/0x9C] First Scatter-Gather Descriptor Table Offset of PDMA Channel 0~9   */
-        __IO uint32_t NEXT;        /*!< Next Scatter-Gather Descriptor Table Offset                                                   */
+        __IO uint32_t NEXT;       /*!< [0x0C/0x1C/0x2C/0x3C/0x4C/0x5C/0x6C/0x7C/0x8C/0x9C] First Scatter-Gather Descriptor Table Offset of PDMA Channel 0~9   */
+        __IO uint32_t EXENEXT;    /*!< Next Scatter-Gather Descriptor Table Offset                                                   */
     };
 
 } DSCT_T;
@@ -134,9 +143,9 @@ typedef struct
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[31:0]  |CURADDR   |PDMA Current Description Address Register (Read Only)
+     * |[31:0]  |CURADDR   |PDMA Current Description Address (Read Only)
      * |        |          |This field indicates a 32-bit current external description address of PDMA controller.
-     * |        |          |Note: This field is read only and only used for Scatter-Gather mode to indicate the current external description address.
+     * |        |          |Note: This field is read only and used for Scatter-gather mode only to indicate the current external description address.
      * @var PDMA_T::CHCTL
      * Offset: 0x400  PDMA Channel Control Register
      * ---------------------------------------------------------------------------------------------------
@@ -146,52 +155,52 @@ typedef struct
      * |        |          |Set this bit to 1 to enable PDMAn operation. Channel cannot be active if it is not set as enabled.
      * |        |          |0 = PDMA channel [n] Disabled.
      * |        |          |1 = PDMA channel [n] Enabled.
-     * |        |          |Note: Set PDMA_PAUSE or PDMA_RESET register will also clear this bit.
+     * |        |          |Note: Setting the corresponding bit of PDMAx_PAUSE or PDMAx_CHRST register will also clear this bit.
      * |[1]     |CHEN1     |PDMA Channel N Enable Bit
      * |        |          |Set this bit to 1 to enable PDMAn operation. Channel cannot be active if it is not set as enabled.
      * |        |          |0 = PDMA channel [n] Disabled.
      * |        |          |1 = PDMA channel [n] Enabled.
-     * |        |          |Note: Set PDMA_PAUSE or PDMA_RESET register will also clear this bit.
+     * |        |          |Note: Setting the corresponding bit of PDMAx_PAUSE or PDMAx_CHRST register will also clear this bit.
      * |[2]     |CHEN2     |PDMA Channel N Enable Bit
      * |        |          |Set this bit to 1 to enable PDMAn operation. Channel cannot be active if it is not set as enabled.
      * |        |          |0 = PDMA channel [n] Disabled.
      * |        |          |1 = PDMA channel [n] Enabled.
-     * |        |          |Note: Set PDMA_PAUSE or PDMA_RESET register will also clear this bit.
+     * |        |          |Note: Setting the corresponding bit of PDMAx_PAUSE or PDMAx_CHRST register will also clear this bit.
      * |[3]     |CHEN3     |PDMA Channel N Enable Bit
      * |        |          |Set this bit to 1 to enable PDMAn operation. Channel cannot be active if it is not set as enabled.
      * |        |          |0 = PDMA channel [n] Disabled.
      * |        |          |1 = PDMA channel [n] Enabled.
-     * |        |          |Note: Set PDMA_PAUSE or PDMA_RESET register will also clear this bit.
+     * |        |          |Note: Setting the corresponding bit of PDMAx_PAUSE or PDMAx_CHRST register will also clear this bit.
      * |[4]     |CHEN4     |PDMA Channel N Enable Bit
      * |        |          |Set this bit to 1 to enable PDMAn operation. Channel cannot be active if it is not set as enabled.
      * |        |          |0 = PDMA channel [n] Disabled.
      * |        |          |1 = PDMA channel [n] Enabled.
-     * |        |          |Note: Set PDMA_PAUSE or PDMA_RESET register will also clear this bit.
+     * |        |          |Note: Setting the corresponding bit of PDMAx_PAUSE or PDMAx_CHRST register will also clear this bit.
      * |[5]     |CHEN5     |PDMA Channel N Enable Bit
      * |        |          |Set this bit to 1 to enable PDMAn operation. Channel cannot be active if it is not set as enabled.
      * |        |          |0 = PDMA channel [n] Disabled.
      * |        |          |1 = PDMA channel [n] Enabled.
-     * |        |          |Note: Set PDMA_PAUSE or PDMA_RESET register will also clear this bit.
+     * |        |          |Note: Setting the corresponding bit of PDMAx_PAUSE or PDMAx_CHRST register will also clear this bit.
      * |[6]     |CHEN6     |PDMA Channel N Enable Bit
      * |        |          |Set this bit to 1 to enable PDMAn operation. Channel cannot be active if it is not set as enabled.
      * |        |          |0 = PDMA channel [n] Disabled.
      * |        |          |1 = PDMA channel [n] Enabled.
-     * |        |          |Note: Set PDMA_PAUSE or PDMA_RESET register will also clear this bit.
+     * |        |          |Note: Setting the corresponding bit of PDMAx_PAUSE or PDMAx_CHRST register will also clear this bit.
      * |[7]     |CHEN7     |PDMA Channel N Enable Bit
      * |        |          |Set this bit to 1 to enable PDMAn operation. Channel cannot be active if it is not set as enabled.
      * |        |          |0 = PDMA channel [n] Disabled.
      * |        |          |1 = PDMA channel [n] Enabled.
-     * |        |          |Note: Set PDMA_PAUSE or PDMA_RESET register will also clear this bit.
+     * |        |          |Note: Setting the corresponding bit of PDMAx_PAUSE or PDMAx_CHRST register will also clear this bit.
      * |[8]     |CHEN8     |PDMA Channel N Enable Bit
      * |        |          |Set this bit to 1 to enable PDMAn operation. Channel cannot be active if it is not set as enabled.
      * |        |          |0 = PDMA channel [n] Disabled.
      * |        |          |1 = PDMA channel [n] Enabled.
-     * |        |          |Note: Set PDMA_PAUSE or PDMA_RESET register will also clear this bit.
+     * |        |          |Note: Setting the corresponding bit of PDMAx_PAUSE or PDMAx_CHRST register will also clear this bit.
      * |[9]     |CHEN9     |PDMA Channel N Enable Bit
      * |        |          |Set this bit to 1 to enable PDMAn operation. Channel cannot be active if it is not set as enabled.
      * |        |          |0 = PDMA channel [n] Disabled.
      * |        |          |1 = PDMA channel [n] Enabled.
-     * |        |          |Note: Set PDMA_PAUSE or PDMA_RESET register will also clear this bit.
+     * |        |          |Note: Setting the corresponding bit of PDMAx_PAUSE or PDMAx_CHRST register will also clear this bit.
      * @var PDMA_T::PAUSE
      * Offset: 0x404  PDMA Transfer Pause Control Register
      * ---------------------------------------------------------------------------------------------------
@@ -203,60 +212,111 @@ typedef struct
      * |        |          |If re-enable the paused channel agian, the remaining transfers will be processed.
      * |        |          |0 = No effect.
      * |        |          |1 = Pause PDMA channel n transfer.
-     * |[1]     |PAUSE1    |PDMA Channel N Transfer Pause Control Register (Write Only)
+     * |        |          |Note: Only for memory to memory transfer.
+     * |        |          |Why add note :This function will disable the channel
+     * |        |          |If channel want to get a new request that have to enable the channel first
+     * |        |          |The coming time of request from peripheral is hard to catch and there will have a situation is request from peripheral come earlier than software enable the channel
+     * |        |          |It will make channel hang on.
+     * |[1]     |PAUSE1    |PDMA Channel n Transfer Pause Control (Write Only)
      * |        |          |User can set PAUSEn bit field to pause the PDMA transfer
      * |        |          |When user sets PAUSEn bit, the PDMA controller will pause the on-going transfer, then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1..9) and clear request active flag
      * |        |          |If re-enable the paused channel agian, the remaining transfers will be processed.
      * |        |          |0 = No effect.
      * |        |          |1 = Pause PDMA channel n transfer.
-     * |[2]     |PAUSE2    |PDMA Channel N Transfer Pause Control Register (Write Only)
+     * |        |          |Note: Only for memory to memory transfer.
+     * |        |          |Why add note :This function will disable the channel
+     * |        |          |If channel want to get a new request that have to enable the channel first
+     * |        |          |The coming time of request from peripheral is hard to catch and there will have a situation is request from peripheral come earlier than software enable the channel
+     * |        |          |It will make channel hang on.
+     * |[2]     |PAUSE2    |PDMA Channel n Transfer Pause Control (Write Only)
      * |        |          |User can set PAUSEn bit field to pause the PDMA transfer
      * |        |          |When user sets PAUSEn bit, the PDMA controller will pause the on-going transfer, then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1..9) and clear request active flag
      * |        |          |If re-enable the paused channel agian, the remaining transfers will be processed.
      * |        |          |0 = No effect.
      * |        |          |1 = Pause PDMA channel n transfer.
-     * |[3]     |PAUSE3    |PDMA Channel N Transfer Pause Control Register (Write Only)
+     * |        |          |Note: Only for memory to memory transfer.
+     * |        |          |Why add note :This function will disable the channel
+     * |        |          |If channel want to get a new request that have to enable the channel first
+     * |        |          |The coming time of request from peripheral is hard to catch and there will have a situation is request from peripheral come earlier than software enable the channel
+     * |        |          |It will make channel hang on.
+     * |[3]     |PAUSE3    |PDMA Channel n Transfer Pause Control (Write Only)
      * |        |          |User can set PAUSEn bit field to pause the PDMA transfer
      * |        |          |When user sets PAUSEn bit, the PDMA controller will pause the on-going transfer, then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1..9) and clear request active flag
      * |        |          |If re-enable the paused channel agian, the remaining transfers will be processed.
      * |        |          |0 = No effect.
      * |        |          |1 = Pause PDMA channel n transfer.
-     * |[4]     |PAUSE4    |PDMA Channel N Transfer Pause Control Register (Write Only)
+     * |        |          |Note: Only for memory to memory transfer.
+     * |        |          |Why add note :This function will disable the channel
+     * |        |          |If channel want to get a new request that have to enable the channel first
+     * |        |          |The coming time of request from peripheral is hard to catch and there will have a situation is request from peripheral come earlier than software enable the channel
+     * |        |          |It will make channel hang on.
+     * |[4]     |PAUSE4    |PDMA Channel n Transfer Pause Control (Write Only)
+     * |        |          |User can set PAUSEn bit field to pause PDMA transfer
      * |        |          |User can set PAUSEn bit field to pause the PDMA transfer
      * |        |          |When user sets PAUSEn bit, the PDMA controller will pause the on-going transfer, then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1..9) and clear request active flag
      * |        |          |If re-enable the paused channel agian, the remaining transfers will be processed.
      * |        |          |0 = No effect.
      * |        |          |1 = Pause PDMA channel n transfer.
-     * |[5]     |PAUSE5    |PDMA Channel N Transfer Pause Control Register (Write Only)
+     * |        |          |Note: Only for memory to memory transfer.
+     * |        |          |Why add note :This function will disable the channel
+     * |        |          |If channel want to get a new request that have to enable the channel first
+     * |        |          |The coming time of request from peripheral is hard to catch and there will have a situation is request from peripheral come earlier than software enable the channel
+     * |        |          |It will make channel hang on.
+     * |[5]     |PAUSE5    |PDMA Channel n Transfer Pause Control (Write Only)
      * |        |          |User can set PAUSEn bit field to pause the PDMA transfer
      * |        |          |When user sets PAUSEn bit, the PDMA controller will pause the on-going transfer, then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1..9) and clear request active flag
      * |        |          |If re-enable the paused channel agian, the remaining transfers will be processed.
      * |        |          |0 = No effect.
      * |        |          |1 = Pause PDMA channel n transfer.
-     * |[6]     |PAUSE6    |PDMA Channel N Transfer Pause Control Register (Write Only)
+     * |        |          |Note: Only for memory to memory transfer.
+     * |        |          |Why add note :This function will disable the channel
+     * |        |          |If channel want to get a new request that have to enable the channel first
+     * |        |          |The coming time of request from peripheral is hard to catch and there will have a situation is request from peripheral come earlier than software enable the channel
+     * |        |          |It will make channel hang on.
+     * |[6]     |PAUSE6    |PDMA Channel n Transfer Pause Control (Write Only)
      * |        |          |User can set PAUSEn bit field to pause the PDMA transfer
      * |        |          |When user sets PAUSEn bit, the PDMA controller will pause the on-going transfer, then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1..9) and clear request active flag
      * |        |          |If re-enable the paused channel agian, the remaining transfers will be processed.
      * |        |          |0 = No effect.
      * |        |          |1 = Pause PDMA channel n transfer.
-     * |[7]     |PAUSE7    |PDMA Channel N Transfer Pause Control Register (Write Only)
+     * |        |          |Note: Only for memory to memory transfer.
+     * |        |          |Why add note :This function will disable the channel
+     * |        |          |If channel want to get a new request that have to enable the channel first
+     * |        |          |The coming time of request from peripheral is hard to catch and there will have a situation is request from peripheral come earlier than software enable the channel
+     * |        |          |It will make channel hang on.
+     * |[7]     |PAUSE7    |PDMA Channel n Transfer Pause Control (Write Only)
      * |        |          |User can set PAUSEn bit field to pause the PDMA transfer
      * |        |          |When user sets PAUSEn bit, the PDMA controller will pause the on-going transfer, then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1..9) and clear request active flag
      * |        |          |If re-enable the paused channel agian, the remaining transfers will be processed.
      * |        |          |0 = No effect.
      * |        |          |1 = Pause PDMA channel n transfer.
-     * |[8]     |PAUSE8    |PDMA Channel N Transfer Pause Control Register (Write Only)
+     * |        |          |Note: Only for memory to memory transfer.
+     * |        |          |Why add note :This function will disable the channel
+     * |        |          |If channel want to get a new request that have to enable the channel first
+     * |        |          |The coming time of request from peripheral is hard to catch and there will have a situation is request from peripheral come earlier than software enable the channel
+     * |        |          |It will make channel hang on.
+     * |[8]     |PAUSE8    |PDMA Channel n Transfer Pause Control (Write Only)
      * |        |          |User can set PAUSEn bit field to pause the PDMA transfer
      * |        |          |When user sets PAUSEn bit, the PDMA controller will pause the on-going transfer, then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1..9) and clear request active flag
      * |        |          |If re-enable the paused channel agian, the remaining transfers will be processed.
      * |        |          |0 = No effect.
      * |        |          |1 = Pause PDMA channel n transfer.
-     * |[9]     |PAUSE9    |PDMA Channel N Transfer Pause Control Register (Write Only)
+     * |        |          |Note: Only for memory to memory transfer.
+     * |        |          |Why add note :This function will disable the channel
+     * |        |          |If channel want to get a new request that have to enable the channel first
+     * |        |          |The coming time of request from peripheral is hard to catch and there will have a situation is request from peripheral come earlier than software enable the channel
+     * |        |          |It will make channel hang on.
+     * |[9]     |PAUSE9    |PDMA Channel n Transfer Pause Control (Write Only)
      * |        |          |User can set PAUSEn bit field to pause the PDMA transfer
      * |        |          |When user sets PAUSEn bit, the PDMA controller will pause the on-going transfer, then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1..9) and clear request active flag
      * |        |          |If re-enable the paused channel agian, the remaining transfers will be processed.
      * |        |          |0 = No effect.
      * |        |          |1 = Pause PDMA channel n transfer.
+     * |        |          |Note: Only for memory to memory transfer.
+     * |        |          |Why add note :This function will disable the channel
+     * |        |          |If channel want to get a new request that have to enable the channel first
+     * |        |          |The coming time of request from peripheral is hard to catch and there will have a situation is request from peripheral come earlier than software enable the channel
+     * |        |          |It will make channel hang on.
      * @var PDMA_T::SWREQ
      * Offset: 0x408  PDMA Software Request Register
      * ---------------------------------------------------------------------------------------------------
@@ -342,61 +402,61 @@ typedef struct
      * |        |          |When PDMA controller finishes channel transfer, this bit will be cleared automatically.
      * |        |          |0 = PDMA Channel n has no request.
      * |        |          |1 = PDMA Channel n has a request.
-     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_RESET register respectively, this bit will be cleared automatically after finishing current transfer.
+     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_CHRST register respectively, this bit will be cleared automatically after finishing current transfer.
      * |[1]     |REQSTS1   |PDMA Channel N Request Status (Read Only)
      * |        |          |This flag indicates whether channel[n] have a request or not, no matter request from software or peripheral
      * |        |          |When PDMA controller finishes channel transfer, this bit will be cleared automatically.
      * |        |          |0 = PDMA Channel n has no request.
      * |        |          |1 = PDMA Channel n has a request.
-     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_RESET register respectively, this bit will be cleared automatically after finishing current transfer.
+     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_CHRST register respectively, this bit will be cleared automatically after finishing current transfer.
      * |[2]     |REQSTS2   |PDMA Channel N Request Status (Read Only)
      * |        |          |This flag indicates whether channel[n] have a request or not, no matter request from software or peripheral
      * |        |          |When PDMA controller finishes channel transfer, this bit will be cleared automatically.
      * |        |          |0 = PDMA Channel n has no request.
      * |        |          |1 = PDMA Channel n has a request.
-     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_RESET register respectively, this bit will be cleared automatically after finishing current transfer.
+     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_CHRST register respectively, this bit will be cleared automatically after finishing current transfer.
      * |[3]     |REQSTS3   |PDMA Channel N Request Status (Read Only)
      * |        |          |This flag indicates whether channel[n] have a request or not, no matter request from software or peripheral
      * |        |          |When PDMA controller finishes channel transfer, this bit will be cleared automatically.
      * |        |          |0 = PDMA Channel n has no request.
      * |        |          |1 = PDMA Channel n has a request.
-     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_RESET register respectively, this bit will be cleared automatically after finishing current transfer.
+     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_CHRST register respectively, this bit will be cleared automatically after finishing current transfer.
      * |[4]     |REQSTS4   |PDMA Channel N Request Status (Read Only)
      * |        |          |This flag indicates whether channel[n] have a request or not, no matter request from software or peripheral
      * |        |          |When PDMA controller finishes channel transfer, this bit will be cleared automatically.
      * |        |          |0 = PDMA Channel n has no request.
      * |        |          |1 = PDMA Channel n has a request.
-     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_RESET register respectively, this bit will be cleared automatically after finishing current transfer.
+     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_CHRST register respectively, this bit will be cleared automatically after finishing current transfer.
      * |[5]     |REQSTS5   |PDMA Channel N Request Status (Read Only)
      * |        |          |This flag indicates whether channel[n] have a request or not, no matter request from software or peripheral
      * |        |          |When PDMA controller finishes channel transfer, this bit will be cleared automatically.
      * |        |          |0 = PDMA Channel n has no request.
      * |        |          |1 = PDMA Channel n has a request.
-     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_RESET register respectively, this bit will be cleared automatically after finishing current transfer.
+     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_CHRST register respectively, this bit will be cleared automatically after finishing current transfer.
      * |[6]     |REQSTS6   |PDMA Channel N Request Status (Read Only)
      * |        |          |This flag indicates whether channel[n] have a request or not, no matter request from software or peripheral
      * |        |          |When PDMA controller finishes channel transfer, this bit will be cleared automatically.
      * |        |          |0 = PDMA Channel n has no request.
      * |        |          |1 = PDMA Channel n has a request.
-     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_RESET register respectively, this bit will be cleared automatically after finishing current transfer.
+     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_CHRST register respectively, this bit will be cleared automatically after finishing current transfer.
      * |[7]     |REQSTS7   |PDMA Channel N Request Status (Read Only)
      * |        |          |This flag indicates whether channel[n] have a request or not, no matter request from software or peripheral
      * |        |          |When PDMA controller finishes channel transfer, this bit will be cleared automatically.
      * |        |          |0 = PDMA Channel n has no request.
      * |        |          |1 = PDMA Channel n has a request.
-     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_RESET register respectively, this bit will be cleared automatically after finishing current transfer.
+     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_CHRST register respectively, this bit will be cleared automatically after finishing current transfer.
      * |[8]     |REQSTS8   |PDMA Channel N Request Status (Read Only)
      * |        |          |This flag indicates whether channel[n] have a request or not, no matter request from software or peripheral
      * |        |          |When PDMA controller finishes channel transfer, this bit will be cleared automatically.
      * |        |          |0 = PDMA Channel n has no request.
      * |        |          |1 = PDMA Channel n has a request.
-     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_RESET register respectively, this bit will be cleared automatically after finishing current transfer.
+     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_CHRST register respectively, this bit will be cleared automatically after finishing current transfer.
      * |[9]     |REQSTS9   |PDMA Channel N Request Status (Read Only)
      * |        |          |This flag indicates whether channel[n] have a request or not, no matter request from software or peripheral
      * |        |          |When PDMA controller finishes channel transfer, this bit will be cleared automatically.
      * |        |          |0 = PDMA Channel n has no request.
      * |        |          |1 = PDMA Channel n has a request.
-     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_RESET register respectively, this bit will be cleared automatically after finishing current transfer.
+     * |        |          |Note: If user pauses or resets each PDMA transfer by setting PDMA_PAUSE or PDMA_CHRST register respectively, this bit will be cleared automatically after finishing current transfer.
      * @var PDMA_T::PRISET
      * Offset: 0x410  PDMA Fixed Priority Setting Register
      * ---------------------------------------------------------------------------------------------------
@@ -576,42 +636,52 @@ typedef struct
      * |        |          |This field is used for enabling PDMA channel[n] interrupt.
      * |        |          |0 = PDMA channel n interrupt Disabled.
      * |        |          |1 = PDMA channel n interrupt Enabled.
+     * |        |          |Note: The interrupt flag is time-out, abort, transfer done and align.
      * |[1]     |INTEN1    |PDMA Channel N Interrupt Enable Register
      * |        |          |This field is used for enabling PDMA channel[n] interrupt.
      * |        |          |0 = PDMA channel n interrupt Disabled.
      * |        |          |1 = PDMA channel n interrupt Enabled.
+     * |        |          |Note: The interrupt flag is time-out, abort, transfer done and align.
      * |[2]     |INTEN2    |PDMA Channel N Interrupt Enable Register
      * |        |          |This field is used for enabling PDMA channel[n] interrupt.
      * |        |          |0 = PDMA channel n interrupt Disabled.
      * |        |          |1 = PDMA channel n interrupt Enabled.
+     * |        |          |Note: The interrupt flag is time-out, abort, transfer done and align.
      * |[3]     |INTEN3    |PDMA Channel N Interrupt Enable Register
      * |        |          |This field is used for enabling PDMA channel[n] interrupt.
      * |        |          |0 = PDMA channel n interrupt Disabled.
      * |        |          |1 = PDMA channel n interrupt Enabled.
+     * |        |          |Note: The interrupt flag is time-out, abort, transfer done and align.
      * |[4]     |INTEN4    |PDMA Channel N Interrupt Enable Register
      * |        |          |This field is used for enabling PDMA channel[n] interrupt.
      * |        |          |0 = PDMA channel n interrupt Disabled.
      * |        |          |1 = PDMA channel n interrupt Enabled.
+     * |        |          |Note: The interrupt flag is time-out, abort, transfer done and align.
      * |[5]     |INTEN5    |PDMA Channel N Interrupt Enable Register
      * |        |          |This field is used for enabling PDMA channel[n] interrupt.
      * |        |          |0 = PDMA channel n interrupt Disabled.
      * |        |          |1 = PDMA channel n interrupt Enabled.
+     * |        |          |Note: The interrupt flag is time-out, abort, transfer done and align.
      * |[6]     |INTEN6    |PDMA Channel N Interrupt Enable Register
      * |        |          |This field is used for enabling PDMA channel[n] interrupt.
      * |        |          |0 = PDMA channel n interrupt Disabled.
      * |        |          |1 = PDMA channel n interrupt Enabled.
+     * |        |          |Note: The interrupt flag is time-out, abort, transfer done and align.
      * |[7]     |INTEN7    |PDMA Channel N Interrupt Enable Register
      * |        |          |This field is used for enabling PDMA channel[n] interrupt.
      * |        |          |0 = PDMA channel n interrupt Disabled.
      * |        |          |1 = PDMA channel n interrupt Enabled.
+     * |        |          |Note: The interrupt flag is time-out, abort, transfer done and align.
      * |[8]     |INTEN8    |PDMA Channel N Interrupt Enable Register
      * |        |          |This field is used for enabling PDMA channel[n] interrupt.
      * |        |          |0 = PDMA channel n interrupt Disabled.
      * |        |          |1 = PDMA channel n interrupt Enabled.
+     * |        |          |Note: The interrupt flag is time-out, abort, transfer done and align.
      * |[9]     |INTEN9    |PDMA Channel N Interrupt Enable Register
      * |        |          |This field is used for enabling PDMA channel[n] interrupt.
      * |        |          |0 = PDMA channel n interrupt Disabled.
      * |        |          |1 = PDMA channel n interrupt Enabled.
+     * |        |          |Note: The interrupt flag is time-out, abort, transfer done and align.
      * @var PDMA_T::INTSTS
      * Offset: 0x41C  PDMA Interrupt Status Register
      * ---------------------------------------------------------------------------------------------------
@@ -625,19 +695,25 @@ typedef struct
      * |        |          |This bit indicates that PDMA controller has finished transmission; User can read PDMA_TDSTS register to indicate which channel finished transfer.
      * |        |          |0 = Not finished yet.
      * |        |          |1 = PDMA channel has finished transmission.
-     * |[2]     |TEIF      |Table Empty Interrupt Flag (Read Only)
-     * |        |          |This bit indicates PDMA channel scatter-gather table is empty
-     * |        |          |User can read PDMA_SCATSTS register to indicate which channel scatter-gather table is empty.
-     * |        |          |0 = PDMA channel scatter-gather table is not empty.
-     * |        |          |1 = PDMA channel scatter-gather table is empty.
+     * |[2]     |ALIGNF    |Transfer Alignment Interrupt Flag (Read Only)
+     * |        |          |0 = PDMA channel source address and destination address both follow transfer width setting.
+     * |        |          |1 = PDMA channel source address or destination address is not follow transfer width setting.
+     * |[3]     |WKF       |Wake Up Flag
+     * |        |          |0 = PDMA no wake up event.
+     * |        |          |1 = PDMA wake up event happened.
+     * |        |          |Note: User can write 1 to clear this bit.
      * |[8]     |REQTOF0   |PDMA Channel N Request Time-out Flag for Each Channel [N]
      * |        |          |This flag indicates that PDMA controller has waited peripheral request for a period defined by PDMA_TOC0, user can write 1 to clear these bits.
      * |        |          |0 = No request time-out.
      * |        |          |1 = Peripheral request time-out.
+     * |        |          |Note 1: Please disable time-out function before clearing this bit.
+     * |        |          |Note 2: User can write 1 to clear this bit.
      * |[9]     |REQTOF1   |PDMA Channel N Request Time-out Flag for Each Channel [N]
-     * |        |          |This flag indicates that PDMA controller has waited peripheral request for a period defined by PDMA_TOC10, user can write 1 to clear these bits.
+     * |        |          |This flag indicates that PDMA controller has waited peripheral request for a period defined by PDMA_TOC1, user can write 1 to clear these bits.
      * |        |          |0 = No request time-out.
      * |        |          |1 = Peripheral request time-out.
+     * |        |          |Note 1: Please disable time-out function before clearing this bit.
+     * |        |          |Note 2: User can write 1 to clear this bit.
      * @var PDMA_T::ABTSTS
      * Offset: 0x420  PDMA Channel Read/Write Target Abort Flag Register
      * ---------------------------------------------------------------------------------------------------
@@ -647,42 +723,52 @@ typedef struct
      * |        |          |This bit indicates which PDMA controller has target abort error; User can write 1 to clear these bits.
      * |        |          |0 = No AHB bus ERROR response received when channel n transfer.
      * |        |          |1 = AHB bus ERROR response received when channel n transfer.
+     * |        |          |Note 1: If channel n target abort, REQSRCn should set0 to disable peripheral request.
      * |[1]     |ABTIF1    |PDMA Channel 1 Read/Write Target Abort Interrupt Status Flag
      * |        |          |This bit indicates which PDMA controller has target abort error; User can write 1 to clear these bits.
      * |        |          |0 = No AHB bus ERROR response received when channel n transfer.
      * |        |          |1 = AHB bus ERROR response received when channel n transfer.
+     * |        |          |Note 1: If channel n target abort, REQSRCn should set0 to disable peripheral request.
      * |[2]     |ABTIF2    |PDMA Channel 2 Read/Write Target Abort Interrupt Status Flag
      * |        |          |This bit indicates which PDMA controller has target abort error; User can write 1 to clear these bits.
      * |        |          |0 = No AHB bus ERROR response received when channel n transfer.
      * |        |          |1 = AHB bus ERROR response received when channel n transfer.
+     * |        |          |Note 1: If channel n target abort, REQSRCn should set0 to disable peripheral request.
      * |[3]     |ABTIF3    |PDMA Channel 3 Read/Write Target Abort Interrupt Status Flag
      * |        |          |This bit indicates which PDMA controller has target abort error; User can write 1 to clear these bits.
      * |        |          |0 = No AHB bus ERROR response received when channel n transfer.
      * |        |          |1 = AHB bus ERROR response received when channel n transfer.
+     * |        |          |Note 1: If channel n target abort, REQSRCn should set0 to disable peripheral request.
      * |[4]     |ABTIF4    |PDMA Channel 4 Read/Write Target Abort Interrupt Status Flag
      * |        |          |This bit indicates which PDMA controller has target abort error; User can write 1 to clear these bits.
      * |        |          |0 = No AHB bus ERROR response received when channel n transfer.
      * |        |          |1 = AHB bus ERROR response received when channel n transfer.
+     * |        |          |Note 1: If channel n target abort, REQSRCn should set0 to disable peripheral request.
      * |[5]     |ABTIF5    |PDMA Channel 5 Read/Write Target Abort Interrupt Status Flag
      * |        |          |This bit indicates which PDMA controller has target abort error; User can write 1 to clear these bits.
      * |        |          |0 = No AHB bus ERROR response received when channel n transfer.
      * |        |          |1 = AHB bus ERROR response received when channel n transfer.
+     * |        |          |Note 1: If channel n target abort, REQSRCn should set0 to disable peripheral request.
      * |[6]     |ABTIF6    |PDMA Channel 6 Read/Write Target Abort Interrupt Status Flag
      * |        |          |This bit indicates which PDMA controller has target abort error; User can write 1 to clear these bits.
      * |        |          |0 = No AHB bus ERROR response received when channel n transfer.
      * |        |          |1 = AHB bus ERROR response received when channel n transfer.
+     * |        |          |Note 1: If channel n target abort, REQSRCn should set0 to disable peripheral request.
      * |[7]     |ABTIF7    |PDMA Channel 7 Read/Write Target Abort Interrupt Status Flag
      * |        |          |This bit indicates which PDMA controller has target abort error; User can write 1 to clear these bits.
      * |        |          |0 = No AHB bus ERROR response received when channel n transfer.
      * |        |          |1 = AHB bus ERROR response received when channel n transfer.
+     * |        |          |Note 1: If channel n target abort, REQSRCn should set0 to disable peripheral request.
      * |[8]     |ABTIF8    |PDMA Channel 8 Read/Write Target Abort Interrupt Status Flag
      * |        |          |This bit indicates which PDMA controller has target abort error; User can write 1 to clear these bits.
      * |        |          |0 = No AHB bus ERROR response received when channel n transfer.
      * |        |          |1 = AHB bus ERROR response received when channel n transfer.
+     * |        |          |Note 1: If channel n target abort, REQSRCn should set0 to disable peripheral request.
      * |[9]     |ABTIF9    |PDMA Channel 9 Read/Write Target Abort Interrupt Status Flag
      * |        |          |This bit indicates which PDMA controller has target abort error; User can write 1 to clear these bits.
      * |        |          |0 = No AHB bus ERROR response received when channel n transfer.
      * |        |          |1 = AHB bus ERROR response received when channel n transfer.
+     * |        |          |Note 1: If channel n target abort, REQSRCn should set0 to disable peripheral request.
      * @var PDMA_T::TDSTS
      * Offset: 0x424  PDMA Channel Transfer Done Flag Register
      * ---------------------------------------------------------------------------------------------------
@@ -728,61 +814,51 @@ typedef struct
      * |        |          |This bit indicates whether PDMA controller channel transfer has been finished or not, user can write 1 to clear these bits.
      * |        |          |0 = PDMA channel transfer has not finished.
      * |        |          |1 = PDMA channel has finished transmission.
-     * @var PDMA_T::SCATSTS
-     * Offset: 0x428  PDMA Scatter-Gather Table Empty Status Register
+     * @var PDMA_T::ALIGN
+     * Offset: 0x428  PDMA Transfer Alignment Status Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[0]     |TEMPTYF0  |Table Empty Flag Register
-     * |        |          |This bit indicates which PDMA channel table is empty when channel have a request , no matter request from software or peripheral, but operation mode of channel descriptor table is idle state, or channel has finished current transfer and next table operation mode is idle state for PDMA Scatter-Gather mode
-     * |        |          |User can write 1 to clear these bits.
-     * |        |          |0 = PDMA channel scatter-gather table is not empty.
-     * |        |          |1 = PDMA channel scatter-gather table is empty and PDMA SWREQ has be set.
-     * |[1]     |TEMPTYF1  |Table Empty Flag Register
-     * |        |          |This bit indicates which PDMA channel table is empty when channel have a request , no matter request from software or peripheral, but operation mode of channel descriptor table is idle state, or channel has finished current transfer and next table operation mode is idle state for PDMA Scatter-Gather mode
-     * |        |          |User can write 1 to clear these bits.
-     * |        |          |0 = PDMA channel scatter-gather table is not empty.
-     * |        |          |1 = PDMA channel scatter-gather table is empty and PDMA SWREQ has be set.
-     * |[2]     |TEMPTYF2  |Table Empty Flag Register
-     * |        |          |This bit indicates which PDMA channel table is empty when channel have a request , no matter request from software or peripheral, but operation mode of channel descriptor table is idle state, or channel has finished current transfer and next table operation mode is idle state for PDMA Scatter-Gather mode
-     * |        |          |User can write 1 to clear these bits.
-     * |        |          |0 = PDMA channel scatter-gather table is not empty.
-     * |        |          |1 = PDMA channel scatter-gather table is empty and PDMA SWREQ has be set.
-     * |[3]     |TEMPTYF3  |Table Empty Flag Register
-     * |        |          |This bit indicates which PDMA channel table is empty when channel have a request , no matter request from software or peripheral, but operation mode of channel descriptor table is idle state, or channel has finished current transfer and next table operation mode is idle state for PDMA Scatter-Gather mode
-     * |        |          |User can write 1 to clear these bits.
-     * |        |          |0 = PDMA channel scatter-gather table is not empty.
-     * |        |          |1 = PDMA channel scatter-gather table is empty and PDMA SWREQ has be set.
-     * |[4]     |TEMPTYF4  |Table Empty Flag Register
-     * |        |          |This bit indicates which PDMA channel table is empty when channel have a request , no matter request from software or peripheral, but operation mode of channel descriptor table is idle state, or channel has finished current transfer and next table operation mode is idle state for PDMA Scatter-Gather mode
-     * |        |          |User can write 1 to clear these bits.
-     * |        |          |0 = PDMA channel scatter-gather table is not empty.
-     * |        |          |1 = PDMA channel scatter-gather table is empty and PDMA SWREQ has be set.
-     * |[5]     |TEMPTYF5  |Table Empty Flag Register
-     * |        |          |This bit indicates which PDMA channel table is empty when channel have a request , no matter request from software or peripheral, but operation mode of channel descriptor table is idle state, or channel has finished current transfer and next table operation mode is idle state for PDMA Scatter-Gather mode
-     * |        |          |User can write 1 to clear these bits.
-     * |        |          |0 = PDMA channel scatter-gather table is not empty.
-     * |        |          |1 = PDMA channel scatter-gather table is empty and PDMA SWREQ has be set.
-     * |[6]     |TEMPTYF6  |Table Empty Flag Register
-     * |        |          |This bit indicates which PDMA channel table is empty when channel have a request , no matter request from software or peripheral, but operation mode of channel descriptor table is idle state, or channel has finished current transfer and next table operation mode is idle state for PDMA Scatter-Gather mode
-     * |        |          |User can write 1 to clear these bits.
-     * |        |          |0 = PDMA channel scatter-gather table is not empty.
-     * |        |          |1 = PDMA channel scatter-gather table is empty and PDMA SWREQ has be set.
-     * |[7]     |TEMPTYF7  |Table Empty Flag Register
-     * |        |          |This bit indicates which PDMA channel table is empty when channel have a request , no matter request from software or peripheral, but operation mode of channel descriptor table is idle state, or channel has finished current transfer and next table operation mode is idle state for PDMA Scatter-Gather mode
-     * |        |          |User can write 1 to clear these bits.
-     * |        |          |0 = PDMA channel scatter-gather table is not empty.
-     * |        |          |1 = PDMA channel scatter-gather table is empty and PDMA SWREQ has be set.
-     * |[8]     |TEMPTYF8  |Table Empty Flag Register
-     * |        |          |This bit indicates which PDMA channel table is empty when channel have a request , no matter request from software or peripheral, but operation mode of channel descriptor table is idle state, or channel has finished current transfer and next table operation mode is idle state for PDMA Scatter-Gather mode
-     * |        |          |User can write 1 to clear these bits.
-     * |        |          |0 = PDMA channel scatter-gather table is not empty.
-     * |        |          |1 = PDMA channel scatter-gather table is empty and PDMA SWREQ has be set.
-     * |[9]     |TEMPTYF9  |Table Empty Flag Register
-     * |        |          |This bit indicates which PDMA channel table is empty when channel have a request , no matter request from software or peripheral, but operation mode of channel descriptor table is idle state, or channel has finished current transfer and next table operation mode is idle state for PDMA Scatter-Gather mode
-     * |        |          |User can write 1 to clear these bits.
-     * |        |          |0 = PDMA channel scatter-gather table is not empty.
-     * |        |          |1 = PDMA channel scatter-gather table is empty and PDMA SWREQ has be set.
+     * |[0]     |ALIGN0    |Transfer Alignment Flag
+     * |        |          |This bit indicates whether source and destination address both follow transfer width setting, user can write 1 to clear these bits.
+     * |        |          |0 = PDMA channel n source address and destination address both follow transfer width setting.
+     * |        |          |1 = PDMA channel n source address or destination address is not follow transfer width setting.
+     * |[1]     |ALIGN1    |Transfer Alignment Flag
+     * |        |          |This bit indicates whether source and destination address both follow transfer width setting, user can write 1 to clear these bits.
+     * |        |          |0 = PDMA channel n source address and destination address both follow transfer width setting.
+     * |        |          |1 = PDMA channel n source address or destination address is not follow transfer width setting.
+     * |[2]     |ALIGN2    |Transfer Alignment Flag
+     * |        |          |This bit indicates whether source and destination address both follow transfer width setting, user can write 1 to clear these bits.
+     * |        |          |0 = PDMA channel n source address and destination address both follow transfer width setting.
+     * |        |          |1 = PDMA channel n source address or destination address is not follow transfer width setting.
+     * |[3]     |ALIGN3    |Transfer Alignment Flag
+     * |        |          |This bit indicates whether source and destination address both follow transfer width setting, user can write 1 to clear these bits.
+     * |        |          |0 = PDMA channel n source address and destination address both follow transfer width setting.
+     * |        |          |1 = PDMA channel n source address or destination address is not follow transfer width setting.
+     * |[4]     |ALIGN4    |Transfer Alignment Flag
+     * |        |          |This bit indicates whether source and destination address both follow transfer width setting, user can write 1 to clear these bits.
+     * |        |          |0 = PDMA channel n source address and destination address both follow transfer width setting.
+     * |        |          |1 = PDMA channel n source address or destination address is not follow transfer width setting.
+     * |[5]     |ALIGN5    |Transfer Alignment Flag
+     * |        |          |This bit indicates whether source and destination address both follow transfer width setting, user can write 1 to clear these bits.
+     * |        |          |0 = PDMA channel n source address and destination address both follow transfer width setting.
+     * |        |          |1 = PDMA channel n source address or destination address is not follow transfer width setting.
+     * |[6]     |ALIGN6    |Transfer Alignment Flag
+     * |        |          |This bit indicates whether source and destination address both follow transfer width setting, user can write 1 to clear these bits.
+     * |        |          |0 = PDMA channel n source address and destination address both follow transfer width setting.
+     * |        |          |1 = PDMA channel n source address or destination address is not follow transfer width setting.
+     * |[7]     |ALIGN7    |Transfer Alignment Flag
+     * |        |          |This bit indicates whether source and destination address both follow transfer width setting, user can write 1 to clear these bits.
+     * |        |          |0 = PDMA channel n source address and destination address both follow transfer width setting.
+     * |        |          |1 = PDMA channel n source address or destination address is not follow transfer width setting.
+     * |[8]     |ALIGN8    |Transfer Alignment Flag
+     * |        |          |This bit indicates whether source and destination address both follow transfer width setting, user can write 1 to clear these bits.
+     * |        |          |0 = PDMA channel n source address and destination address both follow transfer width setting.
+     * |        |          |1 = PDMA channel n source address or destination address is not follow transfer width setting.
+     * |[9]     |ALIGN9    |Transfer Alignment Flag
+     * |        |          |This bit indicates whether source and destination address both follow transfer width setting, user can write 1 to clear these bits.
+     * |        |          |0 = PDMA channel n source address and destination address both follow transfer width setting.
+     * |        |          |1 = PDMA channel n source address or destination address is not follow transfer width setting.
      * @var PDMA_T::TACTSTS
      * Offset: 0x42C  PDMA Transfer Active Flag Register
      * ---------------------------------------------------------------------------------------------------
@@ -790,43 +866,43 @@ typedef struct
      * | :----: | :----:   | :---- |
      * |[0]     |TXACTF0   |PDMA Channel 0 Transfer on Active Flag Register (Read Only)
      * |        |          |This bit indicates which PDMA channel is in active.
-     * |        |          |0 = PDMA channel is not finished.
+     * |        |          |0 = PDMA channel is finished.
      * |        |          |1 = PDMA channel is active.
      * |[1]     |TXACTF1   |PDMA Channel 1 Transfer on Active Flag Register (Read Only)
      * |        |          |This bit indicates which PDMA channel is in active.
-     * |        |          |0 = PDMA channel is not finished.
+     * |        |          |0 = PDMA channel is finished.
      * |        |          |1 = PDMA channel is active.
      * |[2]     |TXACTF2   |PDMA Channel 2 Transfer on Active Flag Register (Read Only)
      * |        |          |This bit indicates which PDMA channel is in active.
-     * |        |          |0 = PDMA channel is not finished.
+     * |        |          |0 = PDMA channel is finished.
      * |        |          |1 = PDMA channel is active.
      * |[3]     |TXACTF3   |PDMA Channel 3 Transfer on Active Flag Register (Read Only)
      * |        |          |This bit indicates which PDMA channel is in active.
-     * |        |          |0 = PDMA channel is not finished.
+     * |        |          |0 = PDMA channel is finished.
      * |        |          |1 = PDMA channel is active.
      * |[4]     |TXACTF4   |PDMA Channel 4 Transfer on Active Flag Register (Read Only)
      * |        |          |This bit indicates which PDMA channel is in active.
-     * |        |          |0 = PDMA channel is not finished.
+     * |        |          |0 = PDMA channel is finished.
      * |        |          |1 = PDMA channel is active.
      * |[5]     |TXACTF5   |PDMA Channel 5 Transfer on Active Flag Register (Read Only)
      * |        |          |This bit indicates which PDMA channel is in active.
-     * |        |          |0 = PDMA channel is not finished.
+     * |        |          |0 = PDMA channel is finished.
      * |        |          |1 = PDMA channel is active.
      * |[6]     |TXACTF6   |PDMA Channel 6 Transfer on Active Flag Register (Read Only)
      * |        |          |This bit indicates which PDMA channel is in active.
-     * |        |          |0 = PDMA channel is not finished.
+     * |        |          |0 = PDMA channel is finished.
      * |        |          |1 = PDMA channel is active.
      * |[7]     |TXACTF7   |PDMA Channel 7 Transfer on Active Flag Register (Read Only)
      * |        |          |This bit indicates which PDMA channel is in active.
-     * |        |          |0 = PDMA channel is not finished.
+     * |        |          |0 = PDMA channel is finished.
      * |        |          |1 = PDMA channel is active.
      * |[8]     |TXACTF8   |PDMA Channel 8 Transfer on Active Flag Register (Read Only)
      * |        |          |This bit indicates which PDMA channel is in active.
-     * |        |          |0 = PDMA channel is not finished.
+     * |        |          |0 = PDMA channel is finished.
      * |        |          |1 = PDMA channel is active.
      * |[9]     |TXACTF9   |PDMA Channel 9 Transfer on Active Flag Register (Read Only)
      * |        |          |This bit indicates which PDMA channel is in active.
-     * |        |          |0 = PDMA channel is not finished.
+     * |        |          |0 = PDMA channel is finished.
      * |        |          |1 = PDMA channel is active.
      * @var PDMA_T::TOUTPSC
      * Offset: 0x430  PDMA Time-out Prescaler Register
@@ -881,9 +957,9 @@ typedef struct
      * |[31:16] |SCATBA    |PDMA Scatter-gather Descriptor Table Address Register
      * |        |          |In Scatter-Gather mode, this is the base address for calculating the next link - list address
      * |        |          |The next link address equation is
-     * |        |          |Next Link Address = PDMA_SCATBA + PDMA_DSCT_FIRST.
+     * |        |          |Next Link Address = PDMA_SCATBA + PDMA_DSC_NEXT.
      * |        |          |Note: Only useful in Scatter-Gather mode.
-     * @var PDMA_T::TOC0_1
+     * @var PDMA_T::TOC
      * Offset: 0x440  PDMA Channel 0 and Channel 1 Time-out Counter Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
@@ -891,105 +967,115 @@ typedef struct
      * |[15:0]  |TOC0      |Time-out Counter for Channel 0
      * |        |          |This controls the period of time-out function for channel 0
      * |        |          |The calculation unit is based on TOUTPSC0 (PDMA_TOUTPSC[2:0]) clock.
-     * |        |          |Time-out period = (Period of time-out clock) * (16-bit TOCn),n = 0,1.
+     * |        |          |Time-out period = (Period of time-out clock) * (16-bit TOCn), n=0.
      * |[31:16] |TOC1      |Time-out Counter for Channel 1
      * |        |          |This controls the period of time-out function for channel 1
-     * |        |          |The calculation unit is based on TOUTPSC1 (PDMA_TOUTPSC[5:3]) clock
-     * |        |          |The example of time-out period can refer TOC0 bit description.
-     * @var PDMA_T::RESET
-     * Offset: 0x460  PDMA Channel Reset Control Register
+     * |        |          |The calculation unit is based on TOUTPSC1 (PDMA_TOUTPSC[6:4]) clock.
+     * |        |          |Time-out period = (Period of time-out clock) * (16-bit TOCn), n=1.
+     * @var PDMA_T::CHRST
+     * Offset: 0x460  PDMA Channel Reset Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[0]     |RESET0    |PDMA Channel 0 Reset Control Register
-     * |        |          |User can set this bit field to reset the PDMA channel
-     * |        |          |When user sets RESETn bit, the PDMA controller will finish the on-going transfer then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1...9) and clear request active flag
-     * |        |          |If re-enable channel after channel reset, PDMA will re-load the channel description table to execute PDMA task.
-     * |        |          |0 = No effect.
-     * |        |          |1 = Reset PDMA channel 0.
-     * |        |          |Note: This bit will be cleared automatically after finishing reset process.
-     * |[1]     |RESET1    |PDMA Channel 1 Reset Control Register
-     * |        |          |User can set this bit field to reset the PDMA channel
-     * |        |          |When user sets RESETn bit, the PDMA controller will finish the on-going transfer then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1...9)) and clear request active flag
-     * |        |          |If re-enable channel after channel reset, PDMA will re-load the channel description table to execute PDMA task.
-     * |        |          |0 = No effect.
-     * |        |          |1 = Reset PDMA channel 1.
-     * |        |          |Note: This bit will be cleared automatically after finishing reset process.
-     * |[2]     |RESET2    |PDMA Channel 2 Reset Control Register
-     * |        |          |User can set this bit field to reset the PDMA channel
-     * |        |          |When user sets RESETn bit, the PDMA controller will finish the on-going transfer then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1...9)) and clear request active flag
-     * |        |          |If re-enable channel after channel reset, PDMA will re-load the channel description table to execute PDMA task.
-     * |        |          |0 = No effect.
-     * |        |          |1 = Reset PDMA channel 2.
-     * |        |          |Note: This bit will be cleared automatically after finishing reset process.
-     * |[3]     |RESET3    |PDMA Channel 3 Reset Control Register
-     * |        |          |User can set this bit field to reset the PDMA channel
-     * |        |          |When user sets RESETn bit, the PDMA controller will finish the on-going transfer then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1...9)) and clear request active flag
-     * |        |          |If re-enable channel after channel reset, PDMA will re-load the channel description table to execute PDMA task.
-     * |        |          |0 = No effect.
-     * |        |          |1 = Reset PDMA channel 3.
-     * |        |          |Note: This bit will be cleared automatically after finishing reset process.
-     * |[4]     |RESET4    |PDMA Channel 4 Reset Control Register
-     * |        |          |User can set this bit field to reset the PDMA channel
-     * |        |          |When user sets RESETn bit, the PDMA controller will finish the on-going transfer then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1...9)) and clear request active flag
-     * |        |          |If re-enable channel after channel reset, PDMA will re-load the channel description table to execute PDMA task.
-     * |        |          |0 = No effect.
-     * |        |          |1 = Reset PDMA channel 4.
-     * |        |          |Note: This bit will be cleared automatically after finishing reset process.
-     * |[5]     |RESET5    |PDMA Channel 5 Reset Control Register
-     * |        |          |User can set this bit field to reset the PDMA channel
-     * |        |          |When user sets RESETn bit, the PDMA controller will finish the on-going transfer then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1...9)) and clear request active flag
-     * |        |          |If re-enable channel after channel reset, PDMA will re-load the channel description table to execute PDMA task.
-     * |        |          |0 = No effect.
-     * |        |          |1 = Reset PDMA channel 5.
-     * |        |          |Note: This bit will be cleared automatically after finishing reset process.
-     * |[6]     |RESET6    |PDMA Channel 6 Reset Control Register
-     * |        |          |User can set this bit field to reset the PDMA channel
-     * |        |          |When user sets RESETn bit, the PDMA controller will finish the on-going transfer then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1...9)) and clear request active flag
-     * |        |          |If re-enable channel after channel reset, PDMA will re-load the channel description table to execute PDMA task.
-     * |        |          |0 = No effect.
-     * |        |          |1 = Reset PDMA channel 6.
-     * |        |          |Note: This bit will be cleared automatically after finishing reset process.
-     * |[7]     |RESET7    |PDMA Channel 7 Reset Control Register
-     * |        |          |User can set this bit field to reset the PDMA channel
-     * |        |          |When user sets RESETn bit, the PDMA controller will finish the on-going transfer then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1...9)) and clear request active flag
-     * |        |          |If re-enable channel after channel reset, PDMA will re-load the channel description table to execute PDMA task.
-     * |        |          |0 = No effect.
-     * |        |          |1 = Reset PDMA channel 7.
-     * |        |          |Note: This bit will be cleared automatically after finishing reset process.
-     * |[8]     |RESET8    |PDMA Channel 8 Reset Control Register
-     * |        |          |User can set this bit field to reset the PDMA channel
-     * |        |          |When user sets RESETn bit, the PDMA controller will finish the on-going transfer then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1...9)) and clear request active flag
-     * |        |          |If re-enable channel after channel reset, PDMA will re-load the channel description table to execute PDMA task.
-     * |        |          |0 = No effect.
-     * |        |          |1 = Reset PDMA channel 8.
-     * |        |          |Note: This bit will be cleared automatically after finishing reset process.
-     * |[9]     |RESET9    |PDMA Channel 9 Reset Control Register
-     * |        |          |User can set this bit field to reset the PDMA channel
-     * |        |          |When user sets RESETn bit, the PDMA controller will finish the on-going transfer then clear the channel enable bit CHEN(PDMA_CHCTL [n], n=0,1...9)) and clear request active flag
-     * |        |          |If re-enable channel after channel reset, PDMA will re-load the channel description table to execute PDMA task.
-     * |        |          |0 = No effect.
-     * |        |          |1 = Reset PDMA channel 9.
-     * |        |          |Note: This bit will be cleared automatically after finishing reset process.
+     * |[0]     |CH0RST    |PDMA Channel 0 Reset Control Register
+     * |        |          |User can set CHnRST bit field to reset PDMA transfer
+     * |        |          |When user sets CHnRST bit, PDMA will stop the on-going transfer, then clear channel enable bit CHENn (PDMAx_CHCTL[n], n=0,1..9) and clear request active flag.
+     * |        |          |User should re-initialize corresponding channel setting.
+     * |        |          |0 = Corresponding channel n is not reset.
+     * |        |          |1 = Corresponding channel n is reset.
+     * |        |          |Note 1: After PDMA current request transfer is complete, this bit will be cleared automatically.
+     * |[1]     |CH1RST    |PDMA Channel 1 Reset Control Register
+     * |        |          |User can set CHnRST bit field to reset PDMA transfer
+     * |        |          |When user sets CHnRST bit, PDMA will stop the on-going transfer, then clear channel enable bit CHENn (PDMAx_CHCTL[n], n=0,1..9) and clear request active flag.
+     * |        |          |User should re-initialize corresponding channel setting.
+     * |        |          |0 = Corresponding channel n is not reset.
+     * |        |          |1 = Corresponding channel n is reset.
+     * |        |          |Note 1: After PDMA current request transfer is complete, this bit will be cleared automatically.
+     * |        |          |Note 2: If channel trigger source comes from peripheral, set the REQSRCn to 0 before setting the channel reset.
+     * |[2]     |CH2RST    |PDMA Channel 2 Reset Control Register
+     * |        |          |User can set CHnRST bit field to reset PDMA transfer
+     * |        |          |When user sets CHnRST bit, PDMA will stop the on-going transfer, then clear channel enable bit CHENn (PDMAx_CHCTL[n], n=0,1..9) and clear request active flag.
+     * |        |          |User should re-initialize corresponding channel setting.
+     * |        |          |0 = Corresponding channel n is not reset.
+     * |        |          |1 = Corresponding channel n is reset.
+     * |        |          |Note 1: After PDMA current request transfer is complete, this bit will be cleared automatically.
+     * |        |          |Note 2: If channel trigger source comes from peripheral, set the REQSRCn to 0 before setting the channel reset.
+     * |[3]     |CH3RST    |PDMA Channel 3 Reset Control Register
+     * |        |          |User can set CHnRST bit field to reset PDMA transfer
+     * |        |          |When user sets CHnRST bit, PDMA will stop the on-going transfer, then clear channel enable bit CHENn (PDMAx_CHCTL[n], n=0,1..9) and clear request active flag.
+     * |        |          |User should re-initialize corresponding channel setting.
+     * |        |          |0 = Corresponding channel n is not reset.
+     * |        |          |1 = Corresponding channel n is reset.
+     * |        |          |Note 1: After PDMA current request transfer is complete, this bit will be cleared automatically.
+     * |        |          |Note 2: If channel trigger source comes from peripheral, set the REQSRCn to 0 before setting the channel reset.
+     * |[4]     |CH4RST    |PDMA Channel 4 Reset Control Register
+     * |        |          |User can set CHnRST bit field to reset PDMA transfer
+     * |        |          |When user sets CHnRST bit, PDMA will stop the on-going transfer, then clear channel enable bit CHENn (PDMAx_CHCTL[n], n=0,1..9) and clear request active flag.
+     * |        |          |User should re-initialize corresponding channel setting.
+     * |        |          |0 = Corresponding channel n is not reset.
+     * |        |          |1 = Corresponding channel n is reset.
+     * |        |          |Note 1: After PDMA current request transfer is complete, this bit will be cleared automatically.
+     * |        |          |Note 2: If channel trigger source comes from peripheral, set the REQSRCn to 0 before setting the channel reset.
+     * |[5]     |CH5RST    |PDMA Channel 5 Reset Control Register
+     * |        |          |User can set CHnRST bit field to reset PDMA transfer
+     * |        |          |When user sets CHnRST bit, PDMA will stop the on-going transfer, then clear channel enable bit CHENn (PDMAx_CHCTL[n], n=0,1..9) and clear request active flag.
+     * |        |          |User should re-initialize corresponding channel setting.
+     * |        |          |0 = Corresponding channel n is not reset.
+     * |        |          |1 = Corresponding channel n is reset.
+     * |        |          |Note 1: After PDMA current request transfer is complete, this bit will be cleared automatically.
+     * |        |          |Note 2: If channel trigger source comes from peripheral, set the REQSRCn to 0 before setting the channel reset.
+     * |[6]     |CH6RST    |PDMA Channel 6 Reset Control Register
+     * |        |          |User can set CHnRST bit field to reset PDMA transfer
+     * |        |          |When user sets CHnRST bit, PDMA will stop the on-going transfer, then clear channel enable bit CHENn (PDMAx_CHCTL[n], n=0,1..9) and clear request active flag.
+     * |        |          |User should re-initialize corresponding channel setting.
+     * |        |          |0 = Corresponding channel n is not reset.
+     * |        |          |1 = Corresponding channel n is reset.
+     * |        |          |Note 1: After PDMA current request transfer is complete, this bit will be cleared automatically.
+     * |        |          |Note 2: If channel trigger source comes from peripheral, set the REQSRCn to 0 before setting the channel reset.
+     * |[7]     |CH7RST    |PDMA Channel 7 Reset Control Register
+     * |        |          |User can set CHnRST bit field to reset PDMA transfer
+     * |        |          |When user sets CHnRST bit, PDMA will stop the on-going transfer, then clear channel enable bit CHENn (PDMAx_CHCTL[n], n=0,1..9) and clear request active flag.
+     * |        |          |User should re-initialize corresponding channel setting.
+     * |        |          |0 = Corresponding channel n is not reset.
+     * |        |          |1 = Corresponding channel n is reset.
+     * |        |          |Note 1: After PDMA current request transfer is complete, this bit will be cleared automatically.
+     * |        |          |Note 2: If channel trigger source comes from peripheral, set the REQSRCn to 0 before setting the channel reset.
+     * |[8]     |CH8RST    |PDMA Channel 8 Reset Control Register
+     * |        |          |User can set CHnRST bit field to reset PDMA transfer
+     * |        |          |When user sets CHnRST bit, PDMA will stop the on-going transfer, then clear channel enable bit CHENn (PDMAx_CHCTL[n], n=0,1..9) and clear request active flag.
+     * |        |          |User should re-initialize corresponding channel setting.
+     * |        |          |0 = Corresponding channel n is not reset.
+     * |        |          |1 = Corresponding channel n is reset.
+     * |        |          |Note 1: After PDMA current request transfer is complete, this bit will be cleared automatically.
+     * |        |          |Note 2: If channel trigger source comes from peripheral, set the REQSRCn to 0 before setting the channel reset.
+     * |[9]     |CH9RST    |PDMA Channel 9 Reset Control Register
+     * |        |          |User can set CHnRST bit field to reset PDMA transfer
+     * |        |          |When user sets CHnRST bit, PDMA will stop the on-going transfer, then clear channel enable bit CHENn (PDMAx_CHCTL[n], n=0,1..9) and clear request active flag.
+     * |        |          |User should re-initialize corresponding channel setting.
+     * |        |          |0 = Corresponding channel n is not reset.
+     * |        |          |1 = Corresponding channel n is reset.
+     * |        |          |Note 1: After PDMA current request transfer is complete, this bit will be cleared automatically.
+     * |        |          |Note 2: If channel trigger source comes from peripheral, set the REQSRCn to 0 before setting the channel reset.
      * @var PDMA_T::REQSEL0_3
      * Offset: 0x480  PDMA Channel 0 to Channel 3 Request Source Select Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[5:0]   |REQSRC0   |Channel 0 Request Source Selection
-     * |        |          |This filed defines which peripheral is connected to PDMA channel 0
+     * |[6:0]   |REQSRC0   |Channel 0 Request Source Selection
+     * |        |          |This field defines which peripheral is connected to PDMA channel 0
      * |        |          |User can configure the peripheral by setting REQSRC0.
-     * |        |          |0 = Disable PDMA.
-     * |        |          |1 = Reserved.
+     * |        |          |0 = Disable PDMA peripheral request.
      * |        |          |4 = Channel connects to UART0_TX.
      * |        |          |5 = Channel connects to UART0_RX.
      * |        |          |6 = Channel connects to UART1_TX.
      * |        |          |7 = Channel connects to UART1_RX.
+     * |        |          |8 = Channel connects to UART2_TX.
+     * |        |          |9 = Channel connects to UART2_RX.
      * |        |          |16 = Channel connects to SPI0_TX.
      * |        |          |17 = Channel connects to SPI0_RX.
      * |        |          |18 = Channel connects to SPI1_TX.
      * |        |          |19 = Channel connects to SPI1_RX.
-     * |        |          |20 = Channel connects to ADC_RX.
+     * |        |          |20 = Channel connects to ADC0_RX.
      * |        |          |28 = Channel connects to I2C0_TX.
      * |        |          |29 = Channel connects to I2C0_RX.
      * |        |          |30 = Channel connects to I2C1_TX.
@@ -1004,25 +1090,25 @@ typedef struct
      * |        |          |39 = Channel connects to LLSI3.
      * |        |          |40 = Channel connects to LLSI4.
      * |        |          |41 = Channel connects to LLSI5.
-     * |        |          |42 = Channel connects to LLSI6.
-     * |        |          |43 = Channel connects to LLSI7.
-     * |        |          |44 = Channel connects to LLSI8.
-     * |        |          |45 = Channel connects to LLSI9.
+     * |        |          |46 = Channel connects to SPI2_TX.
+     * |        |          |47 = Channel connects to SPI2_RX.
+     * |        |          |48 = Channel connects to I2C2_TX.
+     * |        |          |49 = Channel connects to I2C2_RX.
      * |        |          |Others = Reserved.
-     * |        |          |Note 1: A request source cannot assign to two channels at the same time.
+     * |        |          |Note 1: A peripheral cannot be assigned to two channels at the same time.
      * |        |          |Note 2: This field is useless when transfer between memory and memory.
-     * |[13:8]  |REQSRC1   |Channel 1 Request Source Selection
-     * |        |          |This filed defines which peripheral is connected to PDMA channel 1
+     * |[14:8]  |REQSRC1   |Channel 1 Request Source Selection
+     * |        |          |This field defines which peripheral is connected to PDMA channel 1
      * |        |          |User can configure the peripheral setting by REQSRC1.
      * |        |          |Note: The channel configuration is the same as REQSRC0 field
      * |        |          |Please refer to the explanation of REQSRC0.
-     * |[21:16] |REQSRC2   |Channel 2 Request Source Selection
-     * |        |          |This filed defines which peripheral is connected to PDMA channel 2
+     * |[22:16] |REQSRC2   |Channel 2 Request Source Selection
+     * |        |          |This field defines which peripheral is connected to PDMA channel 2
      * |        |          |User can configure the peripheral setting by REQSRC2.
      * |        |          |Note: The channel configuration is the same as REQSRC0 field
      * |        |          |Please refer to the explanation of REQSRC0.
-     * |[29:24] |REQSRC3   |Channel 3 Request Source Selection
-     * |        |          |This filed defines which peripheral is connected to PDMA channel 3
+     * |[30:24] |REQSRC3   |Channel 3 Request Source Selection
+     * |        |          |This field defines which peripheral is connected to PDMA channel 3
      * |        |          |User can configure the peripheral setting by REQSRC3.
      * |        |          |Note: The channel configuration is the same as REQSRC0 field
      * |        |          |Please refer to the explanation of REQSRC0.
@@ -1031,24 +1117,24 @@ typedef struct
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[5:0]   |REQSRC4   |Channel 4 Request Source Selection
-     * |        |          |This filed defines which peripheral is connected to PDMA channel 4
+     * |[6:0]   |REQSRC4   |Channel 4 Request Source Selection
+     * |        |          |This field defines which peripheral is connected to PDMA channel 4
      * |        |          |User can configure the peripheral setting by REQSRC4.
      * |        |          |Note: The channel configuration is the same as REQSRC0 field
      * |        |          |Please refer to the explanation of REQSRC0.
-     * |[13:8]  |REQSRC5   |Channel 5 Request Source Selection
-     * |        |          |This filed defines which peripheral is connected to PDMA channel 5
+     * |[14:8]  |REQSRC5   |Channel 5 Request Source Selection
+     * |        |          |This field defines which peripheral is connected to PDMA channel 5
      * |        |          |User can configure the peripheral setting by REQSRC5.
      * |        |          |Note: The channel configuration is the same as REQSRC0 field
      * |        |          |Please refer to the explanation of REQSRC0.
-     * |[21:16] |REQSRC6   |Channel 6 Request Source Selection
-     * |        |          |This filed defines which peripheral is connected to PDMA channel 6
+     * |[22:16] |REQSRC6   |Channel 6 Request Source Selection
+     * |        |          |This field defines which peripheral is connected to PDMA channel 6
      * |        |          |User can configure the peripheral setting by REQSRC6.
      * |        |          |Note: The channel configuration is the same as REQSRC0 field
      * |        |          |Please refer to the explanation of REQSRC0.
-     * |[29:24] |REQSRC7   |Channel 7 Request Source Selection
-     * |        |          |This filed defines which peripheral is connected to PDMA channel 7
-     * |        |          |User can configure the peripheral setting by REQSRC5.
+     * |[30:24] |REQSRC7   |Channel 7 Request Source Selection
+     * |        |          |This field defines which peripheral is connected to PDMA channel 7
+     * |        |          |User can configure the peripheral setting by REQSRC7.
      * |        |          |Note: The channel configuration is the same as REQSRC0 field
      * |        |          |Please refer to the explanation of REQSRC0.
      * @var PDMA_T::REQSEL8_9
@@ -1056,21 +1142,22 @@ typedef struct
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[5:0]   |REQSRC8   |Channel 8 Request Source Selection
-     * |        |          |This filed defines which peripheral is connected to PDMA channel 8
+     * |[6:0]   |REQSRC8   |Channel 8 Request Source Selection
+     * |        |          |This field defines which peripheral is connected to PDMA channel 8
      * |        |          |User can configure the peripheral setting by REQSRC8.
      * |        |          |Note: The channel configuration is the same as REQSRC0 field
      * |        |          |Please refer to the explanation of REQSRC0.
-     * |[13:8]  |REQSRC9   |Channel 9 Request Source Selection
-     * |        |          |This filed defines which peripheral is connected to PDMA channel 9
+     * |[14:8]  |REQSRC9   |Channel 9 Request Source Selection
+     * |        |          |This field defines which peripheral is connected to PDMA channel 9
      * |        |          |User can configure the peripheral setting by REQSRC9.
      * |        |          |Note: The channel configuration is the same as REQSRC0 field
      * |        |          |Please refer to the explanation of REQSRC0.
      */
 
     DSCT_T        DSCT[10];               /*!< [0x0000 ~ 0x009C] DMA Embedded Description Table 0~9                      */
-    __I  uint32_t CURSCAT[10];            /*!< [0x00A0~0x00C0] Current Scatter-Gather Descriptor Table Address of PDMA Channel 0~9 */
-    __I  uint32_t RESERVE0[206];
+    __I  uint32_t RESERVE0[24];
+    __I  uint32_t CURSCAT[10];            /*!< [0x0100~0x0120] Current Scatter-Gather Descriptor Table Address of PDMA Channel 0~9 */
+    __I  uint32_t RESERVE1[182];
     __IO uint32_t CHCTL;                 /*!< [0x0400] PDMA Channel Control Register                                    */
     __O  uint32_t PAUSE;                 /*!< [0x0404] PDMA Transfer Pause Control Register                             */
     __O  uint32_t SWREQ;                 /*!< [0x0408] PDMA Software Request Register                                   */
@@ -1081,16 +1168,16 @@ typedef struct
     __IO uint32_t INTSTS;                /*!< [0x041c] PDMA Interrupt Status Register                                   */
     __IO uint32_t ABTSTS;                /*!< [0x0420] PDMA Channel Read/Write Target Abort Flag Register               */
     __IO uint32_t TDSTS;                 /*!< [0x0424] PDMA Channel Transfer Done Flag Register                         */
-    __IO uint32_t SCATSTS;               /*!< [0x0428] PDMA Scatter-Gather Table Empty Status Register                  */
+    __IO uint32_t ALIGN;                 /*!< [0x0428] PDMA Transfer Alignment Status Register                          */
     __I  uint32_t TACTSTS;               /*!< [0x042c] PDMA Transfer Active Flag Register                               */
     __IO uint32_t TOUTPSC;               /*!< [0x0430] PDMA Time-out Prescaler Register                                 */
     __IO uint32_t TOUTEN;                /*!< [0x0434] PDMA Time-out Enable Register                                    */
     __IO uint32_t TOUTIEN;               /*!< [0x0438] PDMA Time-out Interrupt Enable Register                          */
     __IO uint32_t SCATBA;                /*!< [0x043c] PDMA Scatter-Gather Descriptor Table Base Address Register       */
-    __IO uint32_t TOC0_1;                /*!< [0x0440] PDMA Channel 0 and Channel 1 Time-out Counter Register           */
-    __I  uint32_t RESERVE1[7];
-    __IO uint32_t RESET;                 /*!< [0x0460] PDMA Channel Reset Control Register                              */
+    __IO uint32_t TOC;                   /*!< [0x0440] PDMA Channel 0 and Channel 1 Time-out Counter Register           */
     __I  uint32_t RESERVE2[7];
+    __IO uint32_t CHRST;                 /*!< [0x0460] PDMA Channel Reset Register                                      */
+    __I  uint32_t RESERVE3[7];
     __IO uint32_t REQSEL0_3;             /*!< [0x0480] PDMA Channel 0 to Channel 3 Request Source Select Register       */
     __IO uint32_t REQSEL4_7;             /*!< [0x0484] PDMA Channel 4 to Channel 7 Request Source Select Register       */
     __IO uint32_t REQSEL8_9;             /*!< [0x0488] PDMA Channel 8 to Channel 9 Request Source Select Register       */
@@ -1127,8 +1214,11 @@ typedef struct
 #define PDMA_DSCT_CTL_TXWIDTH_Pos        (12)                                              /*!< PDMA_T::DSCT_CTL: TXWIDTH Position    */
 #define PDMA_DSCT_CTL_TXWIDTH_Msk        (0x3ul << PDMA_DSCT_CTL_TXWIDTH_Pos)              /*!< PDMA_T::DSCT_CTL: TXWIDTH Mask        */
 
+#define PDMA_DSCT_CTL_TXACK_Pos          (14)                                              /*!< PDMA_T::DSCT_CTL: TXACK Position      */
+#define PDMA_DSCT_CTL_TXACK_Msk          (0x1ul << PDMA_DSCT_CTL_TXACK_Pos)                /*!< PDMA_T::DSCT_CTL: TXACK Mask          */
+
 #define PDMA_DSCT_CTL_TXCNT_Pos          (16)                                              /*!< PDMA_T::DSCT_CTL: TXCNT Position      */
-#define PDMA_DSCT_CTL_TXCNT_Msk          (0x3ffful << PDMA_DSCT_CTL_TXCNT_Pos)             /*!< PDMA_T::DSCT_CTL: TXCNT Mask          */
+#define PDMA_DSCT_CTL_TXCNT_Msk          (0xfffful << PDMA_DSCT_CTL_TXCNT_Pos)             /*!< PDMA_T::DSCT_CTL: TXCNT Mask          */
 
 #define PDMA_DSCT_SA_SA_Pos              (0)                                               /*!< PDMA_T::DSCT_SA: SA Position          */
 #define PDMA_DSCT_SA_SA_Msk              (0xfffffffful << PDMA_DSCT_SA_SA_Pos)             /*!< PDMA_T::DSCT_SA: SA Mask              */
@@ -1136,11 +1226,11 @@ typedef struct
 #define PDMA_DSCT_DA_DA_Pos              (0)                                               /*!< PDMA_T::DSCT_DA: DA Position          */
 #define PDMA_DSCT_DA_DA_Msk              (0xfffffffful << PDMA_DSCT_DA_DA_Pos)             /*!< PDMA_T::DSCT_DA: DA Mask              */
 
-#define PDMA_DSCT_FIRST_FIRST_Pos        (0)                                               /*!< PDMA_T::DSCT_FIRST: FIRST Position    */
-#define PDMA_DSCT_FIRST_FIRST_Msk        (0xfffful << PDMA_DSCT_FIRST_FIRST_Pos)           /*!< PDMA_T::DSCT_FIRST: FIRST Mask        */
+#define PDMA_DSCT_NEXT_NEXT_Pos          (0)                                               /*!< PDMA_T::DSCT_NEXT: NEXT Position      */
+#define PDMA_DSCT_NEXT_NEXT_Msk          (0xfffful << PDMA_DSCT_NEXT_NEXT_Pos)              /*!< PDMA_T::DSCT_NEXT: NEXT Mask          */
 
-#define PDMA_DSCT_FIRST_NEXT_Pos         (16)                                              /*!< PDMA_T::DSCT_FIRST: NEXT Position     */
-#define PDMA_DSCT_FIRST_NEXT_Msk         (0xfffful << PDMA_DSCT_FIRST_NEXT_Pos)            /*!< PDMA_T::DSCT_FIRST: NEXT Mask         */
+#define PDMA_DSCT_NEXT_EXENEXT_Pos       (16)                                              /*!< PDMA_T::DSCT_NEXT: EXENEXT Position   */
+#define PDMA_DSCT_NEXT_EXENEXT_Msk       (0xfffful << PDMA_DSCT_NEXT_EXENEXT_Pos)          /*!< PDMA_T::DSCT_NEXT: EXENEXT Mask       */
 
 #define PDMA_CURSCAT_CURADDR_Pos         (0)                                               /*!< PDMA_T::CURSCAT: CURADDR Position     */
 #define PDMA_CURSCAT_CURADDR_Msk         (0xfffffffful << PDMA_CURSCAT_CURADDR_Pos)        /*!< PDMA_T::CURSCAT: CURADDR Mask         */
@@ -1361,8 +1451,11 @@ typedef struct
 #define PDMA_INTSTS_TDIF_Pos             (1)                                               /*!< PDMA_T::INTSTS: TDIF Position          */
 #define PDMA_INTSTS_TDIF_Msk             (0x1ul << PDMA_INTSTS_TDIF_Pos)                   /*!< PDMA_T::INTSTS: TDIF Mask              */
 
-#define PDMA_INTSTS_TEIF_Pos             (2)                                               /*!< PDMA_T::INTSTS: TEIF Position          */
-#define PDMA_INTSTS_TEIF_Msk             (0x1ul << PDMA_INTSTS_TEIF_Pos)                   /*!< PDMA_T::INTSTS: TEIF Mask              */
+#define PDMA_INTSTS_ALIGNF_Pos           (2)                                               /*!< PDMA_T::INTSTS: ALIGNF Position        */
+#define PDMA_INTSTS_ALIGNF_Msk           (0x1ul << PDMA_INTSTS_ALIGNF_Pos)                 /*!< PDMA_T::INTSTS: ALIGNF Mask            */
+
+#define PDMA_INTSTS_WKF_Pos              (3)                                               /*!< PDMA_T::INTSTS: WKF Position           */
+#define PDMA_INTSTS_WKF_Msk              (0x1ul << PDMA_INTSTS_WKF_Pos)                    /*!< PDMA_T::INTSTS: WKF Mask              */
 
 #define PDMA_INTSTS_REQTOF0_Pos          (8)                                               /*!< PDMA_T::INTSTS: REQTOF0 Position       */
 #define PDMA_INTSTS_REQTOF0_Msk          (0x1ul << PDMA_INTSTS_REQTOF0_Pos)                /*!< PDMA_T::INTSTS: REQTOF0 Mask           */
@@ -1430,35 +1523,35 @@ typedef struct
 #define PDMA_TDSTS_TDIF9_Pos             (9)                                               /*!< PDMA_T::TDSTS: TDIF9 Position          */
 #define PDMA_TDSTS_TDIF9_Msk             (0x1ul << PDMA_TDSTS_TDIF9_Pos)                   /*!< PDMA_T::TDSTS: TDIF9 Mask              */
 
-#define PDMA_SCATSTS_TEMPTYF0_Pos        (0)                                               /*!< PDMA_T::SCATSTS: TEMPTYF0 Position     */
-#define PDMA_SCATSTS_TEMPTYF0_Msk        (0x1ul << PDMA_SCATSTS_TEMPTYF0_Pos)              /*!< PDMA_T::SCATSTS: TEMPTYF0 Mask         */
+#define PDMA_ALIGN_ALIGN0_Pos            (0)                                               /*!< PDMA_T::ALIGN: ALIGN0 Position         */
+#define PDMA_ALIGN_ALIGN0_Msk            (0x1ul << PDMA_ALIGN_ALIGN0_Pos)                  /*!< PDMA_T::ALIGN: ALIGN0 Mask             */
 
-#define PDMA_SCATSTS_TEMPTYF1_Pos        (1)                                               /*!< PDMA_T::SCATSTS: TEMPTYF1 Position     */
-#define PDMA_SCATSTS_TEMPTYF1_Msk        (0x1ul << PDMA_SCATSTS_TEMPTYF1_Pos)              /*!< PDMA_T::SCATSTS: TEMPTYF1 Mask         */
+#define PDMA_ALIGN_ALIGN1_Pos            (1)                                               /*!< PDMA_T::ALIGN: ALIGN1 Position         */
+#define PDMA_ALIGN_ALIGN1_Msk            (0x1ul << PDMA_ALIGN_ALIGN1_Pos)                  /*!< PDMA_T::ALIGN: ALIGN1 Mask             */
 
-#define PDMA_SCATSTS_TEMPTYF2_Pos        (2)                                               /*!< PDMA_T::SCATSTS: TEMPTYF2 Position     */
-#define PDMA_SCATSTS_TEMPTYF2_Msk        (0x1ul << PDMA_SCATSTS_TEMPTYF2_Pos)              /*!< PDMA_T::SCATSTS: TEMPTYF2 Mask         */
+#define PDMA_ALIGN_ALIGN2_Pos            (2)                                               /*!< PDMA_T::ALIGN: ALIGN2 Position         */
+#define PDMA_ALIGN_ALIGN2_Msk            (0x1ul << PDMA_ALIGN_ALIGN2_Pos)                  /*!< PDMA_T::ALIGN: ALIGN2 Mask             */
 
-#define PDMA_SCATSTS_TEMPTYF3_Pos        (3)                                               /*!< PDMA_T::SCATSTS: TEMPTYF3 Position     */
-#define PDMA_SCATSTS_TEMPTYF3_Msk        (0x1ul << PDMA_SCATSTS_TEMPTYF3_Pos)              /*!< PDMA_T::SCATSTS: TEMPTYF3 Mask         */
+#define PDMA_ALIGN_ALIGN3_Pos            (3)                                               /*!< PDMA_T::ALIGN: ALIGN3 Position         */
+#define PDMA_ALIGN_ALIGN3_Msk            (0x1ul << PDMA_ALIGN_ALIGN3_Pos)                  /*!< PDMA_T::ALIGN: ALIGN3 Mask             */
 
-#define PDMA_SCATSTS_TEMPTYF4_Pos        (4)                                               /*!< PDMA_T::SCATSTS: TEMPTYF4 Position     */
-#define PDMA_SCATSTS_TEMPTYF4_Msk        (0x1ul << PDMA_SCATSTS_TEMPTYF4_Pos)              /*!< PDMA_T::SCATSTS: TEMPTYF4 Mask         */
+#define PDMA_ALIGN_ALIGN4_Pos            (4)                                               /*!< PDMA_T::ALIGN: ALIGN4 Position         */
+#define PDMA_ALIGN_ALIGN4_Msk            (0x1ul << PDMA_ALIGN_ALIGN4_Pos)                  /*!< PDMA_T::ALIGN: ALIGN4 Mask             */
 
-#define PDMA_SCATSTS_TEMPTYF5_Pos        (5)                                               /*!< PDMA_T::SCATSTS: TEMPTYF5 Position     */
-#define PDMA_SCATSTS_TEMPTYF5_Msk        (0x1ul << PDMA_SCATSTS_TEMPTYF5_Pos)              /*!< PDMA_T::SCATSTS: TEMPTYF5 Mask         */
+#define PDMA_ALIGN_ALIGN5_Pos            (5)                                               /*!< PDMA_T::ALIGN: ALIGN5 Position         */
+#define PDMA_ALIGN_ALIGN5_Msk            (0x1ul << PDMA_ALIGN_ALIGN5_Pos)                  /*!< PDMA_T::ALIGN: ALIGN5 Mask             */
 
-#define PDMA_SCATSTS_TEMPTYF6_Pos        (6)                                               /*!< PDMA_T::SCATSTS: TEMPTYF6 Position     */
-#define PDMA_SCATSTS_TEMPTYF6_Msk        (0x1ul << PDMA_SCATSTS_TEMPTYF6_Pos)              /*!< PDMA_T::SCATSTS: TEMPTYF6 Mask         */
+#define PDMA_ALIGN_ALIGN6_Pos            (6)                                               /*!< PDMA_T::ALIGN: ALIGN6 Position         */
+#define PDMA_ALIGN_ALIGN6_Msk            (0x1ul << PDMA_ALIGN_ALIGN6_Pos)                  /*!< PDMA_T::ALIGN: ALIGN6 Mask             */
 
-#define PDMA_SCATSTS_TEMPTYF7_Pos        (7)                                               /*!< PDMA_T::SCATSTS: TEMPTYF7 Position     */
-#define PDMA_SCATSTS_TEMPTYF7_Msk        (0x1ul << PDMA_SCATSTS_TEMPTYF7_Pos)              /*!< PDMA_T::SCATSTS: TEMPTYF7 Mask         */
+#define PDMA_ALIGN_ALIGN7_Pos            (7)                                               /*!< PDMA_T::ALIGN: ALIGN7 Position         */
+#define PDMA_ALIGN_ALIGN7_Msk            (0x1ul << PDMA_ALIGN_ALIGN7_Pos)                  /*!< PDMA_T::ALIGN: ALIGN7 Mask             */
 
-#define PDMA_SCATSTS_TEMPTYF8_Pos        (8)                                               /*!< PDMA_T::SCATSTS: TEMPTYF8 Position     */
-#define PDMA_SCATSTS_TEMPTYF8_Msk        (0x1ul << PDMA_SCATSTS_TEMPTYF8_Pos)              /*!< PDMA_T::SCATSTS: TEMPTYF8 Mask         */
+#define PDMA_ALIGN_ALIGN8_Pos            (8)                                               /*!< PDMA_T::ALIGN: ALIGN8 Position         */
+#define PDMA_ALIGN_ALIGN8_Msk            (0x1ul << PDMA_ALIGN_ALIGN8_Pos)                  /*!< PDMA_T::ALIGN: ALIGN8 Mask             */
 
-#define PDMA_SCATSTS_TEMPTYF9_Pos        (9)                                               /*!< PDMA_T::SCATSTS: TEMPTYF9 Position     */
-#define PDMA_SCATSTS_TEMPTYF9_Msk        (0x1ul << PDMA_SCATSTS_TEMPTYF9_Pos)              /*!< PDMA_T::SCATSTS: TEMPTYF9 Mask         */
+#define PDMA_ALIGN_ALIGN9_Pos            (9)                                               /*!< PDMA_T::ALIGN: ALIGN9 Position         */
+#define PDMA_ALIGN_ALIGN9_Msk            (0x1ul << PDMA_ALIGN_ALIGN9_Pos)                  /*!< PDMA_T::ALIGN: ALIGN9 Mask             */
 
 #define PDMA_TACTSTS_TXACTF0_Pos         (0)                                               /*!< PDMA_T::TACTSTS: TXACTF0 Position      */
 #define PDMA_TACTSTS_TXACTF0_Msk         (0x1ul << PDMA_TACTSTS_TXACTF0_Pos)               /*!< PDMA_T::TACTSTS: TXACTF0 Mask          */
@@ -1511,71 +1604,71 @@ typedef struct
 #define PDMA_SCATBA_SCATBA_Pos           (16)                                              /*!< PDMA_T::SCATBA: SCATBA Position        */
 #define PDMA_SCATBA_SCATBA_Msk           (0xfffful << PDMA_SCATBA_SCATBA_Pos)              /*!< PDMA_T::SCATBA: SCATBA Mask            */
 
-#define PDMA_TOC0_1_TOC0_Pos             (0)                                               /*!< PDMA_T::TOC0_1: TOC0 Position          */
-#define PDMA_TOC0_1_TOC0_Msk             (0xfffful << PDMA_TOC0_1_TOC0_Pos)                /*!< PDMA_T::TOC0_1: TOC0 Mask              */
+#define PDMA_TOC_TOC0_Pos                (0)                                               /*!< PDMA_T::TOC: TOC0 Position             */
+#define PDMA_TOC_TOC0_Msk                (0xfffful << PDMA_TOC_TOC0_Pos)                   /*!< PDMA_T::TOC: TOC0 Mask                 */
 
-#define PDMA_TOC0_1_TOC1_Pos             (16)                                              /*!< PDMA_T::TOC0_1: TOC1 Position          */
-#define PDMA_TOC0_1_TOC1_Msk             (0xfffful << PDMA_TOC0_1_TOC1_Pos)                /*!< PDMA_T::TOC0_1: TOC1 Mask              */
+#define PDMA_TOC_TOC1_Pos                (16)                                              /*!< PDMA_T::TOC: TOC1 Position             */
+#define PDMA_TOC_TOC1_Msk                (0xfffful << PDMA_TOC_TOC1_Pos)                   /*!< PDMA_T::TOC: TOC1 Mask                 */
 
-#define PDMA_RESET_RESET0_Pos            (0)                                               /*!< PDMA_T::RESET: RESET0 Position         */
-#define PDMA_RESET_RESET0_Msk            (0x1ul << PDMA_RESET_RESET0_Pos)                  /*!< PDMA_T::RESET: RESET0 Mask             */
+#define PDMA_CHRST_CH0RST_Pos            (0)                                               /*!< PDMA_T::CHRST: CH0RST Position         */
+#define PDMA_CHRST_CH0RST_Msk            (0x1ul << PDMA_CHRST_CH0RST_Pos)                  /*!< PDMA_T::CHRST: CH0RST Mask             */
 
-#define PDMA_RESET_RESET1_Pos            (1)                                               /*!< PDMA_T::RESET: RESET1 Position         */
-#define PDMA_RESET_RESET1_Msk            (0x1ul << PDMA_RESET_RESET1_Pos)                  /*!< PDMA_T::RESET: RESET1 Mask             */
+#define PDMA_CHRST_CH1RST_Pos            (1)                                               /*!< PDMA_T::CHRST: CH1RST Position         */
+#define PDMA_CHRST_CH1RST_Msk            (0x1ul << PDMA_CHRST_CH1RST_Pos)                  /*!< PDMA_T::CHRST: CH1RST Mask             */
 
-#define PDMA_RESET_RESET2_Pos            (2)                                               /*!< PDMA_T::RESET: RESET2 Position         */
-#define PDMA_RESET_RESET2_Msk            (0x1ul << PDMA_RESET_RESET2_Pos)                  /*!< PDMA_T::RESET: RESET2 Mask             */
+#define PDMA_CHRST_CH2RST_Pos            (2)                                               /*!< PDMA_T::CHRST: CH2RST Position         */
+#define PDMA_CHRST_CH2RST_Msk            (0x1ul << PDMA_CHRST_CH2RST_Pos)                  /*!< PDMA_T::CHRST: CH2RST Mask             */
 
-#define PDMA_RESET_RESET3_Pos            (3)                                               /*!< PDMA_T::RESET: RESET3 Position         */
-#define PDMA_RESET_RESET3_Msk            (0x1ul << PDMA_RESET_RESET3_Pos)                  /*!< PDMA_T::RESET: RESET3 Mask             */
+#define PDMA_CHRST_CH3RST_Pos            (3)                                               /*!< PDMA_T::CHRST: CH3RST Position         */
+#define PDMA_CHRST_CH3RST_Msk            (0x1ul << PDMA_CHRST_CH3RST_Pos)                  /*!< PDMA_T::CHRST: CH3RST Mask             */
 
-#define PDMA_RESET_RESET4_Pos            (4)                                               /*!< PDMA_T::RESET: RESET4 Position         */
-#define PDMA_RESET_RESET4_Msk            (0x1ul << PDMA_RESET_RESET4_Pos)                  /*!< PDMA_T::RESET: RESET4 Mask             */
+#define PDMA_CHRST_CH4RST_Pos            (4)                                               /*!< PDMA_T::CHRST: CH4RST Position         */
+#define PDMA_CHRST_CH4RST_Msk            (0x1ul << PDMA_CHRST_CH4RST_Pos)                  /*!< PDMA_T::CHRST: CH4RST Mask             */
 
-#define PDMA_RESET_RESET5_Pos            (5)                                               /*!< PDMA_T::RESET: RESET5 Position         */
-#define PDMA_RESET_RESET5_Msk            (0x1ul << PDMA_RESET_RESET5_Pos)                  /*!< PDMA_T::RESET: RESET5 Mask             */
+#define PDMA_CHRST_CH5RST_Pos            (5)                                               /*!< PDMA_T::CHRST: CH5RST Position         */
+#define PDMA_CHRST_CH5RST_Msk            (0x1ul << PDMA_CHRST_CH5RST_Pos)                  /*!< PDMA_T::CHRST: CH5RST Mask             */
 
-#define PDMA_RESET_RESET6_Pos            (6)                                               /*!< PDMA_T::RESET: RESET6 Position         */
-#define PDMA_RESET_RESET6_Msk            (0x1ul << PDMA_RESET_RESET6_Pos)                  /*!< PDMA_T::RESET: RESET6 Mask             */
+#define PDMA_CHRST_CH6RST_Pos            (6)                                               /*!< PDMA_T::CHRST: CH6RST Position         */
+#define PDMA_CHRST_CH6RST_Msk            (0x1ul << PDMA_CHRST_CH6RST_Pos)                  /*!< PDMA_T::CHRST: CH6RST Mask             */
 
-#define PDMA_RESET_RESET7_Pos            (7)                                               /*!< PDMA_T::RESET: RESET7 Position         */
-#define PDMA_RESET_RESET7_Msk            (0x1ul << PDMA_RESET_RESET7_Pos)                  /*!< PDMA_T::RESET: RESET7 Mask             */
+#define PDMA_CHRST_CH7RST_Pos            (7)                                               /*!< PDMA_T::CHRST: CH7RST Position         */
+#define PDMA_CHRST_CH7RST_Msk            (0x1ul << PDMA_CHRST_CH7RST_Pos)                  /*!< PDMA_T::CHRST: CH7RST Mask             */
 
-#define PDMA_RESET_RESET8_Pos            (8)                                               /*!< PDMA_T::RESET: RESET8 Position         */
-#define PDMA_RESET_RESET8_Msk            (0x1ul << PDMA_RESET_RESET8_Pos)                  /*!< PDMA_T::RESET: RESET8 Mask             */
+#define PDMA_CHRST_CH8RST_Pos            (8)                                               /*!< PDMA_T::CHRST: CH8RST Position         */
+#define PDMA_CHRST_CH8RST_Msk            (0x1ul << PDMA_CHRST_CH8RST_Pos)                  /*!< PDMA_T::CHRST: CH8RST Mask             */
 
-#define PDMA_RESET_RESET9_Pos            (9)                                               /*!< PDMA_T::RESET: RESET9 Position         */
-#define PDMA_RESET_RESET9_Msk            (0x1ul << PDMA_RESET_RESET9_Pos)                  /*!< PDMA_T::RESET: RESET9 Mask             */
+#define PDMA_CHRST_CH9RST_Pos            (9)                                               /*!< PDMA_T::CHRST: CH9RST Position         */
+#define PDMA_CHRST_CH9RST_Msk            (0x1ul << PDMA_CHRST_CH9RST_Pos)                  /*!< PDMA_T::CHRST: CH9RST Mask             */
 
 #define PDMA_REQSEL0_3_REQSRC0_Pos       (0)                                               /*!< PDMA_T::REQSEL0_3: REQSRC0 Position    */
-#define PDMA_REQSEL0_3_REQSRC0_Msk       (0x3ful << PDMA_REQSEL0_3_REQSRC0_Pos)            /*!< PDMA_T::REQSEL0_3: REQSRC0 Mask        */
+#define PDMA_REQSEL0_3_REQSRC0_Msk       (0x7ful << PDMA_REQSEL0_3_REQSRC0_Pos)            /*!< PDMA_T::REQSEL0_3: REQSRC0 Mask        */
 
 #define PDMA_REQSEL0_3_REQSRC1_Pos       (8)                                               /*!< PDMA_T::REQSEL0_3: REQSRC1 Position    */
-#define PDMA_REQSEL0_3_REQSRC1_Msk       (0x3ful << PDMA_REQSEL0_3_REQSRC1_Pos)            /*!< PDMA_T::REQSEL0_3: REQSRC1 Mask        */
+#define PDMA_REQSEL0_3_REQSRC1_Msk       (0x7ful << PDMA_REQSEL0_3_REQSRC1_Pos)            /*!< PDMA_T::REQSEL0_3: REQSRC1 Mask        */
 
 #define PDMA_REQSEL0_3_REQSRC2_Pos       (16)                                              /*!< PDMA_T::REQSEL0_3: REQSRC2 Position    */
-#define PDMA_REQSEL0_3_REQSRC2_Msk       (0x3ful << PDMA_REQSEL0_3_REQSRC2_Pos)            /*!< PDMA_T::REQSEL0_3: REQSRC2 Mask        */
+#define PDMA_REQSEL0_3_REQSRC2_Msk       (0x7ful << PDMA_REQSEL0_3_REQSRC2_Pos)            /*!< PDMA_T::REQSEL0_3: REQSRC2 Mask        */
 
 #define PDMA_REQSEL0_3_REQSRC3_Pos       (24)                                              /*!< PDMA_T::REQSEL0_3: REQSRC3 Position    */
-#define PDMA_REQSEL0_3_REQSRC3_Msk       (0x3ful << PDMA_REQSEL0_3_REQSRC3_Pos)            /*!< PDMA_T::REQSEL0_3: REQSRC3 Mask        */
+#define PDMA_REQSEL0_3_REQSRC3_Msk       (0x7ful << PDMA_REQSEL0_3_REQSRC3_Pos)            /*!< PDMA_T::REQSEL0_3: REQSRC3 Mask        */
 
 #define PDMA_REQSEL4_7_REQSRC4_Pos       (0)                                               /*!< PDMA_T::REQSEL4_7: REQSRC4 Position    */
-#define PDMA_REQSEL4_7_REQSRC4_Msk       (0x3ful << PDMA_REQSEL4_7_REQSRC4_Pos)            /*!< PDMA_T::REQSEL4_7: REQSRC4 Mask        */
+#define PDMA_REQSEL4_7_REQSRC4_Msk       (0x7ful << PDMA_REQSEL4_7_REQSRC4_Pos)            /*!< PDMA_T::REQSEL4_7: REQSRC4 Mask        */
 
 #define PDMA_REQSEL4_7_REQSRC5_Pos       (8)                                               /*!< PDMA_T::REQSEL4_7: REQSRC5 Position    */
-#define PDMA_REQSEL4_7_REQSRC5_Msk       (0x3ful << PDMA_REQSEL4_7_REQSRC5_Pos)            /*!< PDMA_T::REQSEL4_7: REQSRC5 Mask        */
+#define PDMA_REQSEL4_7_REQSRC5_Msk       (0x7ful << PDMA_REQSEL4_7_REQSRC5_Pos)            /*!< PDMA_T::REQSEL4_7: REQSRC5 Mask        */
 
 #define PDMA_REQSEL4_7_REQSRC6_Pos       (16)                                              /*!< PDMA_T::REQSEL4_7: REQSRC6 Position    */
-#define PDMA_REQSEL4_7_REQSRC6_Msk       (0x3ful << PDMA_REQSEL4_7_REQSRC6_Pos)            /*!< PDMA_T::REQSEL4_7: REQSRC6 Mask        */
+#define PDMA_REQSEL4_7_REQSRC6_Msk       (0x7ful << PDMA_REQSEL4_7_REQSRC6_Pos)            /*!< PDMA_T::REQSEL4_7: REQSRC6 Mask        */
 
 #define PDMA_REQSEL4_7_REQSRC7_Pos       (24)                                              /*!< PDMA_T::REQSEL4_7: REQSRC7 Position    */
-#define PDMA_REQSEL4_7_REQSRC7_Msk       (0x3ful << PDMA_REQSEL4_7_REQSRC7_Pos)            /*!< PDMA_T::REQSEL4_7: REQSRC7 Mask        */
+#define PDMA_REQSEL4_7_REQSRC7_Msk       (0x7ful << PDMA_REQSEL4_7_REQSRC7_Pos)            /*!< PDMA_T::REQSEL4_7: REQSRC7 Mask        */
 
 #define PDMA_REQSEL8_9_REQSRC8_Pos       (0)                                               /*!< PDMA_T::REQSEL8_9: REQSRC8 Position    */
-#define PDMA_REQSEL8_9_REQSRC8_Msk       (0x3ful << PDMA_REQSEL8_9_REQSRC8_Pos)            /*!< PDMA_T::REQSEL8_9: REQSRC8 Mask        */
+#define PDMA_REQSEL8_9_REQSRC8_Msk       (0x7ful << PDMA_REQSEL8_9_REQSRC8_Pos)            /*!< PDMA_T::REQSEL8_9: REQSRC8 Mask        */
 
 #define PDMA_REQSEL8_9_REQSRC9_Pos       (8)                                               /*!< PDMA_T::REQSEL8_9: REQSRC9 Position    */
-#define PDMA_REQSEL8_9_REQSRC9_Msk       (0x3ful << PDMA_REQSEL8_9_REQSRC9_Pos)            /*!< PDMA_T::REQSEL8_9: REQSRC9 Mask        */
+#define PDMA_REQSEL8_9_REQSRC9_Msk       (0x7ful << PDMA_REQSEL8_9_REQSRC9_Pos)            /*!< PDMA_T::REQSEL8_9: REQSRC9 Mask        */
 
 /**@}*/ /* PDMA_CONST */
 /**@}*/ /* end of PDMA register group */

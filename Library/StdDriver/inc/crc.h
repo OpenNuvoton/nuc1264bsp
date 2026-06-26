@@ -1,10 +1,10 @@
 /**************************************************************************//**
  * @file     crc.h
- * @version  V3.00
+ * @version  V1.00
  * @brief    NUC1264 series Cyclic Redundancy Check(CRC) driver header file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #ifndef __CRC_H__
 #define __CRC_H__
@@ -65,7 +65,7 @@ extern "C"
   *
   * @details    This macro is used to set CRC seed value.
   *
-  * @note       User must to perform CRC_RST(CRC_CTL[1] CRC Engine Reset) to reload the new seed value
+  * @note       User must to perform CHKSINIT(CRC_CTL[1] CRC Checksum Initialization) to reload the new seed value
   *             to CRC controller.
   */
 #define CRC_SET_SEED(u32Seed)   { CRC->SEED = (u32Seed); CRC->CTL |= CRC_CTL_CHKSINIT_Msk; }

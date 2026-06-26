@@ -4,7 +4,7 @@
  * @brief    Show the usage of GPIO interrupt function.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -54,11 +54,11 @@ void GPCDF_IRQHandler(void)
 {
     uint32_t u32PCINTSRC, u32PDINTSRC, u32PFINTSRC;
 
-    /* To check if PA.2 interrupt occurred */
-    if(GPIO_GET_INT_FLAG(PC, BIT4))
+    /* To check if PC.3 interrupt occurred */
+    if(GPIO_GET_INT_FLAG(PC, BIT3))
     {
-        GPIO_CLR_INT_FLAG(PC, BIT4);
-        printf("PA.2 INT occurred.\n");
+        GPIO_CLR_INT_FLAG(PC, BIT3);
+        printf("PC.3 INT occurred.\n");
     }
     else
     {
@@ -86,7 +86,7 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
-    /* Set core clock to 72MHz */
+    /* Select HCLK clock source as HIRC */
     CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */
@@ -135,28 +135,28 @@ int main(void)
 
     printf("\n\nCPU @ %d Hz\n", SystemCoreClock);
     printf("+------------------------------------------------+\n");
-    printf("|    GPIO PB.3 and PA.2 Interrupt Sample Code    |\n");
+    printf("|    GPIO PB.3 and PC.3 Interrupt Sample Code    |\n");
     printf("+------------------------------------------------+\n\n");
 
     /*-----------------------------------------------------------------------------------------------------*/
     /* GPIO Interrupt Function Test                                                                        */
     /*-----------------------------------------------------------------------------------------------------*/
-    printf("PB.3 and PA.2 are used to test interrupt ......\n");
+    printf("PB.3 and PC.3 are used to test interrupt ......\n");
 
     /* Configure PB.3 as Input mode and enable interrupt by rising edge trigger */
     GPIO_SetMode(PB, BIT3, GPIO_MODE_INPUT);
     GPIO_EnableInt(PB, 3, GPIO_INT_RISING);
     NVIC_EnableIRQ(GPAB_IRQn);
 
-    /*  Configure PA.2 as Quasi-bidirection mode and enable interrupt by falling edge trigger */
-    GPIO_SetMode(PC, BIT4, GPIO_MODE_QUASI);
-    GPIO_EnableInt(PC, 4, GPIO_INT_FALLING);
+    /*  Configure PC.3 as Quasi-bidirection mode and enable interrupt by falling edge trigger */
+    GPIO_SetMode(PC, BIT3, GPIO_MODE_QUASI);
+    GPIO_EnableInt(PC, 3, GPIO_INT_FALLING);
     NVIC_EnableIRQ(GPCDF_IRQn);
 
     /* Enable interrupt de-bounce function and select de-bounce sampling cycle time is 1024 clocks of LIRC clock */
     GPIO_SET_DEBOUNCE_TIME(GPIO_DBCTL_DBCLKSRC_LIRC, GPIO_DBCTL_DBCLKSEL_1024);
     GPIO_ENABLE_DEBOUNCE(PB, BIT3);
-    GPIO_ENABLE_DEBOUNCE(PC, BIT4);
+    GPIO_ENABLE_DEBOUNCE(PC, BIT3);
 
     /* Waiting for interrupts */
     while(1);
