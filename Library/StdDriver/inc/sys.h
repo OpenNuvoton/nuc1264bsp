@@ -1410,13 +1410,16 @@ __STATIC_INLINE void SYS_UnlockReg(void)
 
     do
     {
-        SYS->REGLCTL = 0x59;
-        SYS->REGLCTL = 0x16;
-        SYS->REGLCTL = 0x88;
+        SYS->REGLCTL = 0x59UL;
+        SYS->REGLCTL = 0x16UL;
+        SYS->REGLCTL = 0x88UL;
 
-        if(--u32TimeOutCnt == 0) break;
+        if(--u32TimeOutCnt == 0UL)
+        {
+            break;
+        }
     }
-    while(SYS->REGLCTL == 0);
+    while(SYS->REGLCTL == 0UL);
 }
 
 /**
@@ -1428,7 +1431,7 @@ __STATIC_INLINE void SYS_UnlockReg(void)
   */
 __STATIC_INLINE void SYS_LockReg(void)
 {
-    SYS->REGLCTL = 0;
+    SYS->REGLCTL = 0UL;
 }
 
 

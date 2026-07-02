@@ -115,7 +115,7 @@ typedef struct
      * |        |          |1 = PDMA controller reset.
      * |        |          |Note: This bit is write protected. Refer to the SYS_REGLCTL register.
      * |[7]     |CRCRST    |CRC Calculation Controller Reset (Write Protect)
-     * |        |          |Set this bit to 1 will generate a reset signal to the CRC calculation controller.
+     * |        |          |Setting this bit to 1 will generate a reset signal to the CRC calculation controller.
      * |        |          |User needs to set this bit to 0 to release from the reset state.
      * |        |          |0 = CRC calculation controller normal operation.
      * |        |          |1 = CRC calculation controller reset.
@@ -179,9 +179,9 @@ typedef struct
      * |[23]    |BPWM3RST  |BPWM3 Controller Reset
      * |        |          |0 = BPWM3 controller normal operation.
      * |        |          |1 = BPWM3 controller reset.
-     * |[25]    |I3C1RST   |I3C1 Controller Reset
-     * |        |          |0 = I3C1 controller normal operation.
-     * |        |          |1 = I3C1 controller reset.
+     * |[25]    |I3CS1RST  |I3CS1 Controller Reset
+     * |        |          |0 = I3CS1 controller normal operation.
+     * |        |          |1 = I3CS1 controller reset.
      * |[28]    |ADCRST    |ADC Controller Reset
      * |        |          |0 = ADC controller normal operation.
      * |        |          |1 = ADC controller reset.
@@ -223,7 +223,7 @@ typedef struct
      * |        |          |00 = Brown-Out Detector threshold voltage is 2.2V.
      * |        |          |01 = Brown-Out Detector threshold voltage is 2.7V.
      * |        |          |10 = Brown-Out Detector threshold voltage is 3.7V.
-     * |        |          |11 = Brown-Out Detector threshold voltage is 4.5V.
+     * |        |          |11 = Brown-Out Detector threshold voltage is 4.4V.
      * |        |          |Note: This bit is write protected. Refer to the SYS_REGLCTL register.
      * |[3]     |BODRSTEN  |Brown-out Reset Enable Bit (Write Protect)
      * |        |          |The default value is set by flash controller user configuration register CBORST(CONFIG0[20]) bit.
@@ -277,22 +277,18 @@ typedef struct
      * |        |          |110 = 128 system clock (HCLK).
      * |        |          |111 = 256 system clock (HCLK).
      * |        |          |Note: These bits are write protected. Refer to the SYS_REGLCTL register.
-     * |[16]    |VDETEN    |Voltage Detector Enable Bit
-     * |        |          |0 = VDET detect external input voltage function Disabled.
-     * |        |          |1 = VDET detect external input voltage function Enabled.
-     * |        |          |Note1: This function is still active in whole chip power-down mode.
-     * |        |          |Note2: This function need use LIRC or LXT as VDET clock source, which is selected in VDETCKSEL (CLK_BODCLK[0]).
-     * |        |          |Note3: The input pin for VDET detect voltage is selectabe by VDETPINSEL (SYS_BODCTL[17]).
-     * @var SYS_T::IVSCTL
-     * Offset: 0x1C  Internal Voltage Source Control Register
+     * |[15]    |LVRRDY    |LVR Enable Ready Flag (Read Only)
+     * |        |          |0 = LVR disabled and not ready.
+     * |        |          |1 = LVR enabled and ready.
+     * @var SYS_T::TSCTL
+     * Offset: 0x1C  Temperature Sensor Control Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[1]     |VBGUGEN   |Band-gap VBG Unity Gain Buffer Enable Bit
-     * |        |          |This bit is used to enable/disable Band-gap VBG unity gain buffer function.
-     * |        |          |0 = VBG unity gain buffer function Disabled (default).
-     * |        |          |1 = VBG unity gain buffer function Enabled.
-     * |        |          |Note: After this bit is set to 1, the value of VBG unity gain buffer output voltage can be obtained from ADC conversion result. Please refer to ADC function chapter for details.
+     * |[0]     |VTEMPEN   |Temperature Sensor Enable Bit
+     * |        |          |This bit is used to enable/disable temperature sensor function.
+     * |        |          |0 = Temperature sensor function Disabled (default).
+     * |        |          |1 = Temperature sensor function Enabled.
      * @var SYS_T::PORCTL
      * Offset: 0x24  Power-on Reset Controller Register
      * ---------------------------------------------------------------------------------------------------
@@ -309,13 +305,13 @@ typedef struct
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[31:16] |PORHMASK  |High Voltage Voltage Domian Power-on Reset Mask Enable Bit (Write Protect)
+     * |[31:16] |PORHMASK  |High Voltage Domain Power-on Reset Mask Enable Bit (Write Protect)
      * |        |          |When powered on, the POR50 circuit generates a reset signal to reset the whole chip function, but noise on the power may cause the POR50 active again.
      * |        |          |User can mask internal POR50 signal to avoid unpredictable noise to cause chip reset by writing 0x5AA5 to this field.
      * |        |          |The POR50 function will be active again when this field is set to another value or chip is reset by other reset source, including:
      * |        |          |nRESET, Watchdog, LVR reset, BOD reset, ICE reset command and the software-chip reset function.
      * |        |          |Note: These bits are write protected. Refer to the SYS_REGLCTL register.
-     * |[15:0]  |PORLMASK  |Low Voltage Domian Power-on Reset Mask Enable Bit (Write Protect)
+     * |[15:0]  |PORLMASK  |Low Voltage Domain Power-on Reset Mask Enable Bit (Write Protect)
      * |        |          |When powered on, the POR15 circuit generates a reset signal to reset the whole chip function, but noise on the power may cause the POR15 active again.
      * |        |          |User can mask internal POR15 signal to avoid unpredictable noise to cause chip reset by writing 0x5AA5 to this field.
      * |        |          |The POR15 function will be active again when this field is set to another value or chip is reset by other reset source, including:
@@ -573,9 +569,9 @@ typedef struct
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
      * |[0]     |MODEN     |Modulation Function Enable Bit
-     * |        |          |This bit enables modulation funcion by modulating with BPWM channel output and UART1_TXD.
-     * |        |          |0 = Modulation Function Disabled.
-     * |        |          |1 = Modulation Function Enabled.
+     * |        |          |This bit enables modulation function by modulating with BPWM channel output and UART1_TXD.
+     * |        |          |0 = Modulation function Disabled.
+     * |        |          |1 = Modulation function Enabled.
      * |[1]     |MODH      |Modulation at Data High
      * |        |          |Select modulation pulse(BPWM) at UART1_TXD high or low.
      * |        |          |0 = Modulation pulse at UART1_TXD low.
@@ -610,7 +606,7 @@ typedef struct
     __IO uint32_t IPRST2;                /*!< [0x0010] Peripheral Reset Control Register 2                              */
     __I  uint32_t RESERVE0[1];
     __IO uint32_t BODCTL;                /*!< [0x0018] Brown-out Detector Control Register                              */
-    __IO uint32_t IVSCTL;                /*!< [0x001c] Internal Voltage Source Control Register                         */
+    __IO uint32_t TSCTL;                 /*!< [0x001c] Temperature Sensor Control Register                              */
     __I  uint32_t RESERVE1[1];
     __IO uint32_t PORCTL;                /*!< [0x0024] Power-on Reset Controller Register                               */
     __IO uint32_t PORMKCTL;              /*!< [0x0028] Power-on Reset Mask Controller Register                          */
@@ -737,9 +733,6 @@ typedef struct
 #define SYS_IPRST1_ADCRST_Pos            (28)                                              /*!< SYS_T::IPRST1: ADCRST Position         */
 #define SYS_IPRST1_ADCRST_Msk            (0x1ul << SYS_IPRST1_ADCRST_Pos)                  /*!< SYS_T::IPRST1: ADCRST Mask             */
 
-#define SYS_IPRST1_DACRST_Pos            (29)                                              /*!< SYS_T::IPRST1: DACRST Position         */
-#define SYS_IPRST1_DACRST_Msk            (0x1ul << SYS_IPRST1_DACRST_Pos)                  /*!< SYS_T::IPRST1: DACRST Mask             */
-
 #define SYS_IPRST2_LLSI0RST_Pos          (16)                                              /*!< SYS_T::IPRST2: LLSI0RST Position       */
 #define SYS_IPRST2_LLSI0RST_Msk          (0x1ul << SYS_IPRST2_LLSI0RST_Pos)                /*!< SYS_T::IPRST2: LLSI0RST Mask           */
 
@@ -757,9 +750,6 @@ typedef struct
 
 #define SYS_IPRST2_LLSI5RST_Pos          (21)                                              /*!< SYS_T::IPRST2: LLSI5RST Position       */
 #define SYS_IPRST2_LLSI5RST_Msk          (0x1ul << SYS_IPRST2_LLSI5RST_Pos)                /*!< SYS_T::IPRST2: LLSI5RST Mask           */
-
-#define SYS_IPRST2_TSRST_Pos             (28)                                              /*!< SYS_T::IPRST2: TSRST Position          */
-#define SYS_IPRST2_TSRST_Msk             (0x1ul << SYS_IPRST2_TSRST_Pos)                   /*!< SYS_T::IPRST2: TSRST Mask              */
 
 #define SYS_BODCTL_BODEN_Pos             (0)                                               /*!< SYS_T::BODCTL: BODEN Position          */
 #define SYS_BODCTL_BODEN_Msk             (0x1ul << SYS_BODCTL_BODEN_Pos)                   /*!< SYS_T::BODCTL: BODEN Mask              */
@@ -788,8 +778,11 @@ typedef struct
 #define SYS_BODCTL_LVRDGSEL_Pos          (12)                                              /*!< SYS_T::BODCTL: LVRDGSEL Position       */
 #define SYS_BODCTL_LVRDGSEL_Msk          (0x7ul << SYS_BODCTL_LVRDGSEL_Pos)                /*!< SYS_T::BODCTL: LVRDGSEL Mask           */
 
-#define SYS_IVSCTL_VTEMPEN_Pos           (0)                                               /*!< SYS_T::IVSCTL: VTEMPEN Position        */
-#define SYS_IVSCTL_VTEMPEN_Msk           (0x1ul << SYS_IVSCTL_VTEMPEN_Pos)                 /*!< SYS_T::IVSCTL: VTEMPEN Mask            */
+#define SYS_BODCTL_LVRRDY_Pos            (15)                                              /*!< SYS_T::BODCTL: LVRRDY Position         */
+#define SYS_BODCTL_LVRRDY_Msk            (0x1ul << SYS_BODCTL_LVRRDY_Pos)                  /*!< SYS_T::BODCTL: LVRRDY Mask             */
+
+#define SYS_TSCTL_VTEMPEN_Pos            (0)                                               /*!< SYS_T::TSCTL: VTEMPEN Position         */
+#define SYS_TSCTL_VTEMPEN_Msk            (0x1ul << SYS_TSCTL_VTEMPEN_Pos)                  /*!< SYS_T::TSCTL: VTEMPEN Mask             */
 
 #define SYS_PORCTL_POROFF_Pos            (0)                                               /*!< SYS_T::PORCTL: POROFF Position         */
 #define SYS_PORCTL_POROFF_Msk            (0xfffful << SYS_PORCTL_POROFF_Pos)               /*!< SYS_T::PORCTL: POROFF Mask             */

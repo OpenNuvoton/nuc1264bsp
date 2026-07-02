@@ -122,9 +122,13 @@ uint32_t CLK_GetPCLK0Freq(void)
 {
     SystemCoreClockUpdate();
     if(CLK->CLKSEL0 & CLK_CLKSEL0_PCLK0SEL_Msk)
+  {
         return SystemCoreClock >> 1;
+  }
     else
+  {
         return SystemCoreClock;
+  }
 }
 
 /**
@@ -137,9 +141,13 @@ uint32_t CLK_GetPCLK1Freq(void)
 {
     SystemCoreClockUpdate();
     if(CLK->CLKSEL0 & CLK_CLKSEL0_PCLK1SEL_Msk)
+    {
         return SystemCoreClock >> 1;
+    }
     else
+    {
         return SystemCoreClock;
+    }
 }
 
 /**
@@ -174,7 +182,7 @@ void CLK_SetHCLK(uint32_t u32ClkSrc, uint32_t u32ClkDiv)
 
     /* Switch to HIRC for Safe. Avoid HCLK too high when applying new divider. */
     CLK->PWRCTL |= CLK_PWRCTL_HIRCEN_Msk;
-    CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
+    (void)CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
 
     /* Set Frequency Optimization Mode to 0 for safe */
@@ -189,19 +197,25 @@ void CLK_SetHCLK(uint32_t u32ClkSrc, uint32_t u32ClkDiv)
     /* Switch Frequency Optimization Mode to suitable value base on HCLK */
     if (SystemCoreClock <= FREQ_24MHZ)
     {
-        FMC->FTCTL = (FMC->FTCTL & (~FMC_FTCTL_FOM_Msk)) | (1<<FMC_FTCTL_FOM_Pos);
+        FMC->FTCTL = (FMC->FTCTL & (~FMC_FTCTL_FOM_Msk)) | (1UL << FMC_FTCTL_FOM_Pos);
     }
     else if (SystemCoreClock <= FREQ_48MHZ)
     {
-        FMC->FTCTL = (FMC->FTCTL & (~FMC_FTCTL_FOM_Msk)) | (2<<FMC_FTCTL_FOM_Pos);
+        FMC->FTCTL = (FMC->FTCTL & (~FMC_FTCTL_FOM_Msk)) | (2UL << FMC_FTCTL_FOM_Pos);
+    }
+    else
+    {
+      /* No FOM update is required for this range. */
     }
 
     /* Update System Core Clock */
     SystemCoreClockUpdate();
 
     /* Disable HIRC if HIRC is disabled before switching HCLK source */
-    if(u32HIRCSTB == 0)
+    if(u32HIRCSTB == 0UL)
+    {
         CLK->PWRCTL &= ~CLK_PWRCTL_HIRCEN_Msk;
+    }
 }
 /**
   * @brief      This function set selected module clock source and module clock divider
@@ -256,24 +270,24 @@ void CLK_SetHCLK(uint32_t u32ClkSrc, uint32_t u32ClkDiv)
   */
 void CLK_SetModuleClock(uint32_t u32ModuleIdx, uint32_t u32ClkSrc, uint32_t u32ClkDiv)
 {
-    uint32_t u32sel = 0, u32div = 0;
-    uint32_t u32SelTbl[3] = {0x0, 0x4, 0xC};
-    uint32_t u32DivTbl[1] = {0x0};
-
+    /* Configure clock source divider */
     if(MODULE_CLKDIV_Msk(u32ModuleIdx) != MODULE_NoMsk)
     {
+        const uint32_t au32DivTbl[1] = {0x0};
         /* Get clock divider control register address */
-        u32div = (uint32_t)&CLK->CLKDIV0 + (u32DivTbl[MODULE_CLKDIV(u32ModuleIdx)]);
+        uint32_t u32Div = (uint32_t)&CLK->CLKDIV0 + (au32DivTbl[MODULE_CLKDIV(u32ModuleIdx)]);
         /* Apply new divider */
-        M32(u32div) = (M32(u32div) & (~(MODULE_CLKDIV_Msk(u32ModuleIdx) << MODULE_CLKDIV_Pos(u32ModuleIdx)))) | u32ClkDiv;
+        M32(u32Div) = (M32(u32Div) & (~(MODULE_CLKDIV_Msk(u32ModuleIdx) << MODULE_CLKDIV_Pos(u32ModuleIdx)))) | u32ClkDiv;
     }
 
+    /* Configure clock source */
     if(MODULE_CLKSEL_Msk(u32ModuleIdx) != MODULE_NoMsk)
     {
+        const uint32_t au32SelTbl[3] = {0x0, 0x4, 0xC}; /* CLK_CLKSEL0~2 */
         /* Get clock select control register address */
-        u32sel = (uint32_t)&CLK->CLKSEL0 + (u32SelTbl[MODULE_CLKSEL(u32ModuleIdx)]);
+        uint32_t u32Sel = (uint32_t)&CLK->CLKSEL0 + (au32SelTbl[MODULE_CLKSEL(u32ModuleIdx)]);
         /* Set new clock selection setting */
-        M32(u32sel) = (M32(u32sel) & (~(MODULE_CLKSEL_Msk(u32ModuleIdx) << MODULE_CLKSEL_Pos(u32ModuleIdx)))) | u32ClkSrc;
+        M32(u32Sel) = (M32(u32Sel) & (~(MODULE_CLKSEL_Msk(u32ModuleIdx) << MODULE_CLKSEL_Pos(u32ModuleIdx)))) | u32ClkSrc;
     }
 }
 
@@ -364,9 +378,16 @@ void CLK_DisableXtalRC(uint32_t u32ClkMask)
   */
 void CLK_EnableModuleClock(uint32_t u32ModuleIdx)
 {
-    uint32_t u32ClkTbl[3] = {0x0, 0x4, 0x2C};
+    uint32_t u32TmpVal = 0UL;
+    uint32_t u32TmpAddr = 0UL;
 
-    *(volatile uint32_t *)((uint32_t)&CLK->AHBCLK + (u32ClkTbl[MODULE_APBCLK(u32ModuleIdx)]))  |= 1 << MODULE_IP_EN_Pos(u32ModuleIdx);
+    /* Index, 0x0:AHBCLK, 0x1:APBCLK0, 0x2:APBCLK1 */
+    const uint32_t au32ClkEnTbl[3] = {0x0, 0x4, 0x2C};
+
+    u32TmpVal = (1UL << MODULE_IP_EN_Pos(u32ModuleIdx));
+    u32TmpAddr = (uint32_t)&CLK->AHBCLK + au32ClkEnTbl[MODULE_APBCLK(u32ModuleIdx)];
+
+    *(volatile uint32_t *)u32TmpAddr |= u32TmpVal;
 }
 
 /**
@@ -414,9 +435,16 @@ void CLK_EnableModuleClock(uint32_t u32ModuleIdx)
   */
 void CLK_DisableModuleClock(uint32_t u32ModuleIdx)
 {
-    uint32_t u32ClkTbl[3] = {0x0, 0x4, 0x2C};
+    uint32_t u32TmpVal = 0UL;
+    uint32_t u32TmpAddr = 0UL;
 
-    *(volatile uint32_t *)((uint32_t)&CLK->AHBCLK + (u32ClkTbl[MODULE_APBCLK(u32ModuleIdx)]))  &= ~(1 << MODULE_IP_EN_Pos(u32ModuleIdx));
+    /* Index, 0x0:AHBCLK0, 0x1:APBCLK0, 0x2:APBCLK1 */
+    const uint32_t au32ClkEnTbl[3] = {0x0, 0x4, 0x2C};
+
+    u32TmpVal = ~(1UL << MODULE_IP_EN_Pos(u32ModuleIdx));
+    u32TmpAddr = (uint32_t)&CLK->AHBCLK + au32ClkEnTbl[MODULE_APBCLK(u32ModuleIdx)];
+
+    *(volatile uint32_t *)u32TmpAddr &= u32TmpVal;
 }
 
 /**
@@ -435,7 +463,9 @@ uint32_t CLK_WaitClockReady(uint32_t u32ClkMask)
     while((CLK->STATUS & u32ClkMask) != u32ClkMask)
     {
         if(i32TimeOutCnt-- <= 0)
+        {
             return 0;
+        }
     }
 
     return 1;
@@ -455,7 +485,7 @@ uint32_t CLK_WaitClockReady(uint32_t u32ClkMask)
 void CLK_EnableSysTick(uint32_t u32ClkSrc, uint32_t u32Count)
 {
     /* Set System Tick counter disabled */
-    SysTick->CTRL = 0;
+    SysTick->CTRL = 0UL;
 
     /* Set System Tick clock source */
     if(u32ClkSrc == CLK_CLKSEL0_STCLKSEL_HCLK)
@@ -476,7 +506,7 @@ void CLK_EnableSysTick(uint32_t u32ClkSrc, uint32_t u32Count)
     SysTick->LOAD = u32Count;
 
     /* Clear System Tick current value and counter flag */
-    SysTick->VAL = 0;
+    SysTick->VAL = 0UL;
 
     /* Set System Tick interrupt enabled and counter enabled */
     SysTick->CTRL |= SysTick_CTRL_TICKINT_Msk | SysTick_CTRL_ENABLE_Msk;
@@ -491,7 +521,7 @@ void CLK_EnableSysTick(uint32_t u32ClkSrc, uint32_t u32Count)
 void CLK_DisableSysTick(void)
 {
     /* Set System Tick counter disabled */
-    SysTick->CTRL = 0;
+    SysTick->CTRL = 0UL;
 }
 
 /**
@@ -516,18 +546,18 @@ void CLK_DisableSysTick(void)
   */
 uint32_t CLK_GetModuleClockSource(uint32_t u32ModuleIdx)
 {
-    uint32_t u32TmpVal = 0UL, u32TmpAddr = 0UL;
-    uint32_t au32SelTbl[4] = {0x0, 0x4, 0xC, 0x24};
+    uint32_t u32SelVal = 0UL;
+    const uint32_t au32SelTbl[4] = {0x0UL, 0x4UL, 0xCUL, 0x24UL};
 
     if(MODULE_CLKSEL_Msk(u32ModuleIdx) != MODULE_NoMsk)
     {
         /* Get clock select control register address */
-        u32TmpAddr = (uint32_t)&CLK->CLKSEL0 + (au32SelTbl[MODULE_CLKSEL(u32ModuleIdx)]);
+        uint32_t u32SelAddr = (uint32_t)&CLK->CLKSEL0 + (au32SelTbl[MODULE_CLKSEL(u32ModuleIdx)]);
         /* Get clock source selection setting */
-        u32TmpVal = ((inpw((uint32_t *)u32TmpAddr) & (MODULE_CLKSEL_Msk(u32ModuleIdx) << MODULE_CLKSEL_Pos(u32ModuleIdx))) >> MODULE_CLKSEL_Pos(u32ModuleIdx));
+        u32SelVal = ((inpw((uint32_t *)u32SelAddr) & (MODULE_CLKSEL_Msk(u32ModuleIdx) << MODULE_CLKSEL_Pos(u32ModuleIdx))) >> MODULE_CLKSEL_Pos(u32ModuleIdx));
     }
 
-    return u32TmpVal;
+    return u32SelVal;
 }
 
 /**
@@ -542,18 +572,18 @@ uint32_t CLK_GetModuleClockSource(uint32_t u32ModuleIdx)
   */
 uint32_t CLK_GetModuleClockDivider(uint32_t u32ModuleIdx)
 {
-    uint32_t u32TmpVal = 0UL, u32TmpAddr = 0UL;
-    uint32_t au32DivTbl[2] = {0x0, 0x20};
+    uint32_t u32DivVal = 0UL;
+    const uint32_t au32DivTbl[2] = {0x0UL, 0x20UL};
 
     if(MODULE_CLKDIV_Msk(u32ModuleIdx) != MODULE_NoMsk)
     {
         /* Get clock divider control register address */
-        u32TmpAddr = (uint32_t)&CLK->CLKDIV0 + (au32DivTbl[MODULE_CLKDIV(u32ModuleIdx)]);
+        uint32_t u32DivAddr = (uint32_t)&CLK->CLKDIV0 + (au32DivTbl[MODULE_CLKDIV(u32ModuleIdx)]);
         /* Get clock divider number setting */
-        u32TmpVal = ((inpw((uint32_t *)u32TmpAddr) & (MODULE_CLKDIV_Msk(u32ModuleIdx) << MODULE_CLKDIV_Pos(u32ModuleIdx))) >> MODULE_CLKDIV_Pos(u32ModuleIdx));
+        u32DivVal = ((inpw((uint32_t *)u32DivAddr) & (MODULE_CLKDIV_Msk(u32ModuleIdx) << MODULE_CLKDIV_Pos(u32ModuleIdx))) >> MODULE_CLKDIV_Pos(u32ModuleIdx));
     }
 
-    return u32TmpVal;
+    return u32DivVal;
 }
 
 

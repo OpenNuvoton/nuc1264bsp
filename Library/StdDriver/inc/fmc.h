@@ -45,40 +45,40 @@ extern "C"
 #define FMC_CONFIG_BASE         0x00300000UL    /*!< CONFIG Base Address         */
 
 #define FMC_CONFIG0_ADDR        (FMC_CONFIG_BASE)       /*!< CONFIG 0 Address */
-#define FMC_CONFIG1_ADDR        (FMC_CONFIG_BASE + 4)   /*!< CONFIG 1 Address */
+#define FMC_CONFIG1_ADDR        (FMC_CONFIG_BASE + 4UL)   /*!< CONFIG 1 Address */
 
-#define FMC_FLASH_PAGE_SIZE     0x200           /*!< Flash Page Size (512 Bytes) */
-#define FMC_LDROM_SIZE          0x1000          /*!< LDROM Size (4 Kbytes)       */
+#define FMC_FLASH_PAGE_SIZE     0x200UL           /*!< Flash Page Size (512 Bytes) */
+#define FMC_LDROM_SIZE          0x1000UL          /*!< LDROM Size (4 Kbytes)       */
 #define FMC_MULTI_WORD_PROG_LEN 128             /*!< The maximum length of a multi-word program.  */
 
 
 /*---------------------------------------------------------------------------------------------------------*/
 /*  ISPCTL constant definitions                                                                            */
 /*---------------------------------------------------------------------------------------------------------*/
-#define FMC_ISPCTL_BS_LDROM     0x2     /*!< ISPCTL setting to select to boot from LDROM */
-#define FMC_ISPCTL_BS_APROM     0x0     /*!< ISPCTL setting to select to boot from APROM */
+#define FMC_ISPCTL_BS_LDROM     0x2UL     /*!< ISPCTL setting to select to boot from LDROM */
+#define FMC_ISPCTL_BS_APROM     0x0UL     /*!< ISPCTL setting to select to boot from APROM */
 
 /*---------------------------------------------------------------------------------------------------------*/
 /*  ISPCMD constant definitions                                                                            */
 /*---------------------------------------------------------------------------------------------------------*/
-#define FMC_ISPCMD_READ         0x00     /*!< ISP Command: Read Flash               */
-#define FMC_ISPCMD_READ_UID     0x04     /*!< ISP Command: Read Unique ID           */
-#define FMC_ISPCMD_READ_CID     0x0B     /*!< ISP Command: Read Company ID          */
-#define FMC_ISPCMD_READ_DID     0x0C     /*!< ISP Command: Read Device ID           */
-#define FMC_ISPCMD_CHECKSUM     0x0D     /*!< ISP Command: Read Checksum            */
-#define FMC_ISPCMD_PROGRAM      0x21     /*!< ISP Command: 32-bit Program Flash     */
-#define FMC_ISPCMD_PAGE_ERASE   0x22     /*!< ISP Command: Page Erase Flash         */
-#define FMC_ISPCMD_MULTI_PROG   0x27     /*!< ISP Command: Flash Multi-Word Program */
-#define FMC_ISPCMD_RUN_ALL1     0x28     /*!< ISP Command: Run all-one verification */
-#define FMC_ISPCMD_VECMAP       0x2E     /*!< ISP Command: Set vector mapping       */
-#define FMC_ISPCMD_CAL_CHECKSUM 0x2D     /*!< ISP Command: Run Check Calculation    */
+#define FMC_ISPCMD_READ         0x00UL     /*!< ISP Command: Read Flash               */
+#define FMC_ISPCMD_READ_UID     0x04UL     /*!< ISP Command: Read Unique ID           */
+#define FMC_ISPCMD_READ_CID     0x0BUL     /*!< ISP Command: Read Company ID          */
+#define FMC_ISPCMD_READ_DID     0x0CUL     /*!< ISP Command: Read Device ID           */
+#define FMC_ISPCMD_CHECKSUM     0x0DUL     /*!< ISP Command: Read Checksum            */
+#define FMC_ISPCMD_PROGRAM      0x21UL     /*!< ISP Command: 32-bit Program Flash     */
+#define FMC_ISPCMD_PAGE_ERASE   0x22UL     /*!< ISP Command: Page Erase Flash         */
+#define FMC_ISPCMD_MULTI_PROG   0x27UL     /*!< ISP Command: Flash Multi-Word Program */
+#define FMC_ISPCMD_RUN_ALL1     0x28UL     /*!< ISP Command: Run all-one verification */
+#define FMC_ISPCMD_VECMAP       0x2EUL     /*!< ISP Command: Set vector mapping       */
+#define FMC_ISPCMD_CAL_CHECKSUM 0x2DUL     /*!< ISP Command: Run Check Calculation    */
 
 /*---------------------------------------------------------------------------------------------------------*/
 /*  FTCTL constant definitions                                                                             */
 /*---------------------------------------------------------------------------------------------------------*/
-#define FMC_FTCTL_OPTIMIZE_72MHZ        0x00       /*!< Frequency Optimize Mode <= 72Mhz */
-#define FMC_FTCTL_OPTIMIZE_24MHZ        0x01       /*!< Frequency Optimize Mode <= 24Mhz */
-#define FMC_FTCTL_OPTIMIZE_48MHZ        0x02       /*!< Frequency Optimize Mode <= 48Mhz */
+#define FMC_FTCTL_OPTIMIZE_72MHZ        0x00UL       /*!< Frequency Optimize Mode <= 72Mhz */
+#define FMC_FTCTL_OPTIMIZE_24MHZ        0x01UL       /*!< Frequency Optimize Mode <= 24Mhz */
+#define FMC_FTCTL_OPTIMIZE_48MHZ        0x02UL       /*!< Frequency Optimize Mode <= 48Mhz */
 
 
 /*---------------------------------------------------------------------------------------------------------*/
@@ -231,6 +231,18 @@ extern int32_t g_FMC_i32ErrCode;
 /*---------------------------------------------------------------------------------------------------------*/
 /* inline functions                                                                                        */
 /*---------------------------------------------------------------------------------------------------------*/
+
+__STATIC_INLINE int32_t FMC_Write(uint32_t u32Addr, uint32_t u32Data);
+__STATIC_INLINE uint32_t FMC_Read(uint32_t u32Addr);
+__STATIC_INLINE  int32_t FMC_Erase(uint32_t u32Addr);
+__STATIC_INLINE uint32_t FMC_ReadUID(uint8_t u8Index);
+__STATIC_INLINE uint32_t FMC_ReadCID(void);
+__STATIC_INLINE uint32_t FMC_ReadPID(void);
+__STATIC_INLINE uint32_t FMC_ReadUCID(uint32_t u32Index);
+__STATIC_INLINE int32_t FMC_SetVectorPageAddr(uint32_t u32PageAddr);
+__STATIC_INLINE uint32_t FMC_GetVECMAP(void);
+__STATIC_INLINE uint32_t FMC_GetCheckSum(uint32_t u32Addr, int32_t i32Size);
+
 /**
  * @brief      Program 32-bit data into specified address of flash
  *
@@ -246,7 +258,7 @@ extern int32_t g_FMC_i32ErrCode;
  *             -1  Program time-out
  *
  */
-static __INLINE int32_t FMC_Write(uint32_t u32Addr, uint32_t u32Data)
+__STATIC_INLINE int32_t FMC_Write(uint32_t u32Addr, uint32_t u32Data)
 {
     uint32_t u32TimeOutCnt;
 
@@ -255,7 +267,7 @@ static __INLINE int32_t FMC_Write(uint32_t u32Addr, uint32_t u32Data)
     FMC->ISPCMD = FMC_ISPCMD_PROGRAM;
     FMC->ISPADDR = u32Addr;
     FMC->ISPDAT = u32Data;
-    FMC->ISPTRG = 0x1;
+    FMC->ISPTRG = 0x1UL;
 #if ISBEN
     __ISB();
 #endif
@@ -287,7 +299,7 @@ static __INLINE int32_t FMC_Write(uint32_t u32Addr, uint32_t u32Data)
  *              -1  Read time-out
  *
  */
-static __INLINE uint32_t FMC_Read(uint32_t u32Addr)
+__STATIC_INLINE uint32_t FMC_Read(uint32_t u32Addr)
 {
     uint32_t u32TimeOutCnt;
 
@@ -295,8 +307,8 @@ static __INLINE uint32_t FMC_Read(uint32_t u32Addr)
 
     FMC->ISPCMD = FMC_ISPCMD_READ;
     FMC->ISPADDR = u32Addr;
-    FMC->ISPDAT = 0;
-    FMC->ISPTRG = 0x1;
+    FMC->ISPDAT = 0UL;
+    FMC->ISPTRG = 0x1UL;
 #if ISBEN
     __ISB();
 #endif
@@ -306,7 +318,7 @@ static __INLINE uint32_t FMC_Read(uint32_t u32Addr)
         if(--u32TimeOutCnt == 0)
         {
             g_FMC_i32ErrCode = -1;
-            return 0xFFFFFFFF;
+            return 0xFFFFFFFFUL;
         }
     }
 
@@ -328,7 +340,7 @@ static __INLINE uint32_t FMC_Read(uint32_t u32Addr)
  *             -1  Erase failed or erase time-out
  *
  */
-static __INLINE int32_t FMC_Erase(uint32_t u32Addr)
+__STATIC_INLINE  int32_t FMC_Erase(uint32_t u32Addr)
 {
     int32_t i32ret = 0;
     uint32_t u32TimeOutCnt;
@@ -338,8 +350,10 @@ static __INLINE int32_t FMC_Erase(uint32_t u32Addr)
     FMC->ISPCMD = FMC_ISPCMD_PAGE_ERASE;
     FMC->ISPADDR = u32Addr;
     if(u32Addr == FMC_SPROM_BASE)
-        FMC->ISPDAT = 0x0055AA03;
-    FMC->ISPTRG = 0x1;
+    {
+        FMC->ISPDAT = 0x0055AA03UL;
+    }
+    FMC->ISPTRG = 0x1UL;
 #if ISBEN
     __ISB();
 #endif
@@ -377,16 +391,16 @@ static __INLINE int32_t FMC_Erase(uint32_t u32Addr)
  *              -1  Read time-out
  *
  */
-static __INLINE uint32_t FMC_ReadUID(uint8_t u8Index)
+__STATIC_INLINE uint32_t FMC_ReadUID(uint8_t u8Index)
 {
     uint32_t u32TimeOutCnt;
 
     g_FMC_i32ErrCode = 0;
 
     FMC->ISPCMD = FMC_ISPCMD_READ_UID;
-    FMC->ISPADDR = (u8Index << 2);
-    FMC->ISPDAT = 0;
-    FMC->ISPTRG = 0x1;
+    FMC->ISPADDR = ((uint32_t)u8Index << 2UL);
+    FMC->ISPDAT = 0UL;
+    FMC->ISPTRG = 0x1UL;
 #if ISBEN
     __ISB();
 #endif
@@ -396,7 +410,7 @@ static __INLINE uint32_t FMC_ReadUID(uint8_t u8Index)
         if(--u32TimeOutCnt == 0)
         {
             g_FMC_i32ErrCode = -1;
-            return 0xFFFFFFFF;
+            return 0xFFFFFFFFUL;
         }
     }
 
@@ -416,14 +430,14 @@ static __INLINE uint32_t FMC_ReadUID(uint8_t u8Index)
   *           -1  Read time-out
   *
   */
-static __INLINE uint32_t FMC_ReadCID(void)
+__STATIC_INLINE uint32_t FMC_ReadCID(void)
 {
     uint32_t u32TimeOutCnt;
 
     g_FMC_i32ErrCode = 0;
 
     FMC->ISPCMD = FMC_ISPCMD_READ_CID;           /* Set ISP Command Code */
-    FMC->ISPADDR = 0x0;                          /* Must keep 0x0 when read CID */
+    FMC->ISPADDR = 0x0UL;                        /* Must keep 0x0 when read CID */
     FMC->ISPTRG = FMC_ISPTRG_ISPGO_Msk;          /* Trigger to start ISP procedure */
 #if ISBEN
     __ISB();                                     /* To make sure ISP/CPU be Synchronized */
@@ -434,7 +448,7 @@ static __INLINE uint32_t FMC_ReadCID(void)
         if(--u32TimeOutCnt == 0)
         {
             g_FMC_i32ErrCode = -1;
-            return 0xFFFFFFFF;
+            return 0xFFFFFFFFUL;
         }
     }
 
@@ -454,14 +468,14 @@ static __INLINE uint32_t FMC_ReadCID(void)
   *           -1  Read time-out
   *
   */
-static __INLINE uint32_t FMC_ReadPID(void)
+__STATIC_INLINE uint32_t FMC_ReadPID(void)
 {
     uint32_t u32TimeOutCnt;
 
     g_FMC_i32ErrCode = 0;
 
     FMC->ISPCMD = FMC_ISPCMD_READ_DID;          /* Set ISP Command Code */
-    FMC->ISPADDR = 0x04;                        /* Must keep 0x4 when read PID */
+    FMC->ISPADDR = 0x04UL;                      /* Must keep 0x4 when read PID */
     FMC->ISPTRG = FMC_ISPTRG_ISPGO_Msk;         /* Trigger to start ISP procedure */
 #if ISBEN
     __ISB();                                    /* To make sure ISP/CPU be Synchronized */
@@ -472,7 +486,7 @@ static __INLINE uint32_t FMC_ReadPID(void)
         if(--u32TimeOutCnt == 0)
         {
             g_FMC_i32ErrCode = -1;
-            return 0xFFFFFFFF;
+            return 0xFFFFFFFFUL;
         }
     }
 
@@ -492,14 +506,14 @@ static __INLINE uint32_t FMC_ReadPID(void)
   *             -1  Read time-out
   *
   */
-static __INLINE uint32_t FMC_ReadUCID(uint32_t u32Index)
+__STATIC_INLINE uint32_t FMC_ReadUCID(uint32_t u32Index)
 {
     uint32_t u32TimeOutCnt;
 
     g_FMC_i32ErrCode = 0;
 
     FMC->ISPCMD = FMC_ISPCMD_READ_UID;          /* Set ISP Command Code */
-    FMC->ISPADDR = (0x04 * u32Index) + 0x10;    /* The UCID is at offset 0x10 with word alignment. */
+    FMC->ISPADDR = (0x04UL * u32Index) + 0x10UL; /* The UCID is at offset 0x10 with word alignment. */
     FMC->ISPTRG = FMC_ISPTRG_ISPGO_Msk;         /* Trigger to start ISP procedure */
 #if ISBEN
     __ISB();                                    /* To make sure ISP/CPU be Synchronized */
@@ -510,7 +524,7 @@ static __INLINE uint32_t FMC_ReadUCID(uint32_t u32Index)
         if(--u32TimeOutCnt == 0)
         {
             g_FMC_i32ErrCode = -1;
-            return 0xFFFFFFFF;
+            return 0xFFFFFFFFUL;
         }
     }
 
@@ -534,7 +548,7 @@ static __INLINE uint32_t FMC_ReadUCID(uint32_t u32Index)
  *              -1  Command time-out
  *
  */
-static __INLINE int32_t FMC_SetVectorPageAddr(uint32_t u32PageAddr)
+__STATIC_INLINE int32_t FMC_SetVectorPageAddr(uint32_t u32PageAddr)
 {
     uint32_t u32TimeOutCnt;
 
@@ -542,7 +556,7 @@ static __INLINE int32_t FMC_SetVectorPageAddr(uint32_t u32PageAddr)
 
     FMC->ISPCMD = FMC_ISPCMD_VECMAP; /* Set ISP Command Code */
     FMC->ISPADDR = u32PageAddr;      /* The address of specified page which will be map to address 0x0. It must be page alignment. */
-    FMC->ISPTRG = 0x1;               /* Trigger to start ISP procedure */
+    FMC->ISPTRG = 0x1UL;             /* Trigger to start ISP procedure */
 #if ISBEN
     __ISB();                         /* To make sure ISP/CPU be Synchronized */
 #endif
@@ -572,7 +586,7 @@ static __INLINE int32_t FMC_SetVectorPageAddr(uint32_t u32PageAddr)
  *              VECMAP only valid when new IAP function is enabled. (CBS = 10'b or 00'b)
  *
  */
-static __INLINE uint32_t FMC_GetVECMAP(void)
+__STATIC_INLINE uint32_t FMC_GetVECMAP(void)
 {
     return (FMC->ISPSTS & FMC_ISPSTS_VECMAP_Msk);
 }
@@ -589,7 +603,7 @@ static __INLINE uint32_t FMC_GetVECMAP(void)
  *              -1  Command time-out
  *
  */
-static __INLINE uint32_t FMC_GetCheckSum(uint32_t u32Addr, int32_t i32Size)
+__STATIC_INLINE uint32_t FMC_GetCheckSum(uint32_t u32Addr, int32_t i32Size)
 {
     uint32_t u32TimeOutCnt;
 
@@ -598,7 +612,7 @@ static __INLINE uint32_t FMC_GetCheckSum(uint32_t u32Addr, int32_t i32Size)
     FMC->ISPCMD = FMC_ISPCMD_CAL_CHECKSUM;
     FMC->ISPADDR = u32Addr;
     FMC->ISPDAT = i32Size;
-    FMC->ISPTRG = 0x1;
+    FMC->ISPTRG = 0x1UL;
 #if ISBEN
     __ISB();
 #endif
@@ -608,19 +622,19 @@ static __INLINE uint32_t FMC_GetCheckSum(uint32_t u32Addr, int32_t i32Size)
         if(--u32TimeOutCnt == 0)
         {
             g_FMC_i32ErrCode = -1;
-            return 0xFFFFFFFF;
+            return 0xFFFFFFFFUL;
         }
     }
 
     FMC->ISPCMD = FMC_ISPCMD_CHECKSUM;
-    FMC->ISPTRG = 0x1;
+    FMC->ISPTRG = 0x1UL;
     u32TimeOutCnt = FMC_TIMEOUT_CHKSUM;
     while(FMC->ISPTRG)
     {
         if(--u32TimeOutCnt == 0)
         {
             g_FMC_i32ErrCode = -1;
-            return 0xFFFFFFFF;
+            return 0xFFFFFFFFUL;
         }
     }
 
@@ -639,13 +653,13 @@ void FMC_DisableLDUpdate(void);
 void FMC_EnableSPUpdate(void);
 void FMC_DisableSPUpdate(void);
 int32_t FMC_ReadConfig(uint32_t *u32Config, uint32_t u32Count);
-int32_t FMC_WriteConfig(uint32_t *u32Config, uint32_t u32Count);
+int32_t FMC_WriteConfig(const uint32_t *u32Config, uint32_t u32Count);
 void FMC_SetBootSource(int32_t i32BootSrc);
 int32_t FMC_GetBootSource(void);
 uint32_t FMC_ReadDataFlashBaseAddr(void);
 void FMC_EnableFreqOptimizeMode(uint32_t u32Mode);
 void FMC_DisableFreqOptimizeMode(void);
-int32_t  FMC_WriteMultiple(uint32_t u32Addr, uint32_t pu32Buf[], uint32_t u32Len);
+int32_t FMC_WriteMultiple(uint32_t u32Addr, const uint32_t pu32Buf[], uint32_t u32Len);
 
 /*@}*/ /* end of group FMC_EXPORTED_FUNCTIONS */
 

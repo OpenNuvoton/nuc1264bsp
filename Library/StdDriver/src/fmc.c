@@ -6,7 +6,7 @@
 * @copyright SPDX-License-Identifier: Apache-2.0
 * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
 *****************************************************************************/
-#include "fmc.h"
+//#include "fmc.h"
 #include <stdio.h>
 #include "NuMicro.h"
 
@@ -41,9 +41,13 @@ int32_t g_FMC_i32ErrCode = 0; /*!< FMC global error code */
 void FMC_SetBootSource(int32_t i32BootSrc)
 {
     if(i32BootSrc)
+    {
         FMC->ISPCTL |= FMC_ISPCTL_BS_Msk; /* Boot from LDROM */
+    }
     else
+    {
         FMC->ISPCTL &= ~FMC_ISPCTL_BS_Msk;/* Boot from APROM */
+    }
 }
 
 
@@ -203,9 +207,13 @@ void FMC_EnableSPUpdate(void)
 int32_t FMC_GetBootSource(void)
 {
     if(FMC->ISPCTL & FMC_ISPCTL_BS_Msk)
+    {
         return 1;
+    }
     else
+    {
         return 0;
+    }
 }
 
 
@@ -261,15 +269,18 @@ uint32_t FMC_ReadDataFlashBaseAddr(void)
   */
 int32_t FMC_ReadConfig(uint32_t *u32Config, uint32_t u32Count)
 {
-    int32_t i;
+    uint32_t i;
     int32_t i32ret = 0;
 
     g_FMC_i32ErrCode = 0;
 
     for(i = 0; i < u32Count; i++)
     {
-        u32Config[i] = FMC_Read(FMC_CONFIG_BASE + i * 4);
-        if (g_FMC_i32ErrCode != 0) i32ret = -1;
+        u32Config[i] = FMC_Read((uint32_t)FMC_CONFIG_BASE + (i * 4UL));
+        if (g_FMC_i32ErrCode != 0)
+        {
+            i32ret = -1;
+        }
     }
 
     return i32ret;
@@ -293,20 +304,32 @@ int32_t FMC_ReadConfig(uint32_t *u32Config, uint32_t u32Count)
   * @note       Global error code g_FMC_i32ErrCode
   *             -1  Program failed or time-out
   */
-int32_t FMC_WriteConfig(uint32_t *u32Config, uint32_t u32Count)
+int32_t FMC_WriteConfig(const uint32_t *u32Config, uint32_t u32Count)
 {
-    int32_t i;
+    uint32_t i;
     int32_t i32ret = 0;
 
     g_FMC_i32ErrCode = 0;
 
     for(i = 0; i < u32Count; i++)
     {
-        FMC_Write(FMC_CONFIG_BASE + i * 4, u32Config[i]);
-        if (g_FMC_i32ErrCode != 0) i32ret = -1;
+        if(FMC_Write((uint32_t)FMC_CONFIG_BASE + (i * 4UL), u32Config[i]) != 0)
+        {
+            i32ret = -1;
+        }
+        if (g_FMC_i32ErrCode != 0)
+        {
+            i32ret = -1;
+        }
 
-        if(FMC_Read(FMC_CONFIG_BASE + i * 4) != u32Config[i]) i32ret = -1;
-        if (g_FMC_i32ErrCode != 0) i32ret = -1;
+        if(FMC_Read((uint32_t)FMC_CONFIG_BASE + (i * 4UL)) != u32Config[i])
+        {
+            i32ret = -1;
+        }
+        if (g_FMC_i32ErrCode != 0)
+        {
+            i32ret = -1;
+        }
     }
 
     return i32ret;
@@ -364,28 +387,34 @@ void FMC_DisableFreqOptimizeMode(void)
   *           -1  Program failed or time-out
   *           -2  Invalid address
   */
-int32_t FMC_WriteMultiple(uint32_t u32Addr, uint32_t pu32Buf[], uint32_t u32Len)
+int32_t FMC_WriteMultiple(uint32_t u32Addr, const uint32_t pu32Buf[], uint32_t u32Len)
 {
-    uint32_t i, idx, u32OnProg;
-    int32_t err, retval = 0, i32TimeOutCnt;
+    uint32_t i;
+    uint32_t idx;
+    uint32_t u32LenAligned;
+    uint32_t u32OnProg;
+    int32_t i32retval = 0;
+    int32_t i32TimeOutCnt;
     uint32_t u32MPStatus = 0;
 
     g_FMC_i32ErrCode = 0;
 
-    if ((u32Addr >= FMC_APROM_END) || ((u32Addr % 16) != 0))
+    if ((u32Addr >= FMC_APROM_END) || ((u32Addr % 16u) != 0u))
     {
         g_FMC_i32ErrCode = -2;
         return -2;
     }
-    u32Len = u32Len - (u32Len % 8);         /* u32Len must be multiple of 8. */
+    u32LenAligned = u32Len - (u32Len % 8u); /* Data length must be multiple of 8. */
     idx = 0u;
     FMC->ISPCMD = FMC_ISPCMD_MULTI_PROG;
     FMC->ISPADDR = u32Addr;
 
     do
     {
-        err = 0;
-        if(idx < (u32Len / 4u))
+        int32_t err = 0;
+        uint32_t u32ForLoopExit;
+
+        if(idx < (u32LenAligned / 4u))
         {
             u32OnProg = 1u;
         }
@@ -394,25 +423,26 @@ int32_t FMC_WriteMultiple(uint32_t u32Addr, uint32_t pu32Buf[], uint32_t u32Len)
             break;
         }
 
-        if(((u32Len / 4u) - idx) >= 4 )
+        if(((u32LenAligned / 4u) - idx) >= 4u)
         {
             FMC->MPDAT0 = pu32Buf[idx + 0u];
             FMC->MPDAT1 = pu32Buf[idx + 1u];
             FMC->MPDAT2 = pu32Buf[idx + 2u];
             FMC->MPDAT3 = pu32Buf[idx + 3u];
-            retval += 16;
+            i32retval += 16;
             idx += 4u;
         }
         else
         {
             FMC->MPDAT0 = pu32Buf[idx + 0u];
             FMC->MPDAT1 = pu32Buf[idx + 1u];
-            retval += 8;
+            i32retval += 8;
             idx += 2u;
         }
         FMC->ISPTRG = 0x1u;
 
-        for(i = idx; i < (u32Len / 4u); i += 4u) /* Max data length is 256 bytes (256/4 words) */
+        u32ForLoopExit = 0u;
+        for(i = idx; i < (u32LenAligned / 4u); i += 4u) /* Max data length is 128 bytes (128/4 words) */
         {
             i32TimeOutCnt = FMC_TIMEOUT_WRITE;
 
@@ -420,9 +450,9 @@ int32_t FMC_WriteMultiple(uint32_t u32Addr, uint32_t pu32Buf[], uint32_t u32Len)
             {
                 if((FMC->MPSTS & FMC_MPSTS_MPBUSY_Msk) == 0u)
                 {
-                    FMC->ISPADDR = (FMC->MPADDR + 8) & (~0xful);
+                    FMC->ISPADDR = (FMC->MPADDR + 8u) & (~0xFu);
                     idx = (FMC->ISPADDR - u32Addr) / 4u;
-                    retval = FMC->ISPADDR - u32Addr;
+                    i32retval = FMC->ISPADDR - u32Addr;
                     err = -1;
                 }
                 if( i32TimeOutCnt-- <= 0)
@@ -435,57 +465,25 @@ int32_t FMC_WriteMultiple(uint32_t u32Addr, uint32_t pu32Buf[], uint32_t u32Len)
 
             if(err == 0)
             {
-                if(retval == u32Len)
+                if(i32retval == (int32_t)u32LenAligned)
                 {
-                    break;
+                    u32ForLoopExit = 1u;
                 }
-                retval += 8;
-
-                /* Update new data for D0 */
-                FMC->MPDAT0 = pu32Buf[i];
-                FMC->MPDAT1 = pu32Buf[i + 1u];
-                i32TimeOutCnt = FMC_TIMEOUT_WRITE;
-                do
+                else
                 {
-                    if((FMC->MPSTS & FMC_MPSTS_MPBUSY_Msk) == 0u)
-                    {
-                        FMC->ISPADDR = (FMC->MPADDR + 8) & (~0xful);
-                        idx = (FMC->ISPADDR - u32Addr) / 4u;
-                        retval = FMC->ISPADDR - u32Addr;
-                        err = -1;
-                    }
-                    if( i32TimeOutCnt-- <= 0)
-                    {
-                        g_FMC_i32ErrCode = -1;
-                        return -1;
-                    }
-                }
-                while((FMC->MPSTS & (3u << FMC_MPSTS_D2_Pos)) && (err == 0));
+                    i32retval += 8;
 
-                if(err == 0)
-                {
-                    if(retval == u32Len)
-                    {
-                        break;
-                    }
-                    retval += 8;
-
-                    /* Update new data for D2 */
-                    FMC->MPDAT2 = pu32Buf[i + 2u];
-                    FMC->MPDAT3 = pu32Buf[i + 3u];
-                }
-
-                if(i + 4u >= (u32Len / 4u))
-                {
+                    /* Update new data for D0 */
+                    FMC->MPDAT0 = pu32Buf[i];
+                    FMC->MPDAT1 = pu32Buf[i + 1u];
                     i32TimeOutCnt = FMC_TIMEOUT_WRITE;
                     do
                     {
-                        u32MPStatus = FMC->MPSTS;
-                        if(((u32MPStatus & FMC_MPSTS_MPBUSY_Msk) == 0u) && (u32MPStatus & (0xF << FMC_MPSTS_D0_Pos)))
+                        if((FMC->MPSTS & FMC_MPSTS_MPBUSY_Msk) == 0u)
                         {
-                            FMC->ISPADDR = (FMC->MPADDR + 8) & (~0xful);
+                            FMC->ISPADDR = (FMC->MPADDR + 8u) & (~0xFu);
                             idx = (FMC->ISPADDR - u32Addr) / 4u;
-                            retval = FMC->ISPADDR - u32Addr;
+                            i32retval = FMC->ISPADDR - u32Addr;
                             err = -1;
                         }
                         if( i32TimeOutCnt-- <= 0)
@@ -494,11 +492,54 @@ int32_t FMC_WriteMultiple(uint32_t u32Addr, uint32_t pu32Buf[], uint32_t u32Len)
                             return -1;
                         }
                     }
-                    while((u32MPStatus & (0xF << FMC_MPSTS_D0_Pos)) && (err == 0));
+                    while((FMC->MPSTS & (3u << FMC_MPSTS_D2_Pos)) && (err == 0));
+
+                    if(err == 0)
+                    {
+                        if(i32retval == (int32_t)u32LenAligned)
+                        {
+                            u32ForLoopExit = 1u;
+                        }
+                        else
+                        {
+                            i32retval += 8;
+
+                            /* Update new data for D2 */
+                            FMC->MPDAT2 = pu32Buf[i + 2u];
+                            FMC->MPDAT3 = pu32Buf[i + 3u];
+                        }
+                    }
+                }
+
+                if((i + 4u) >= (u32LenAligned / 4u))
+                {
+                    i32TimeOutCnt = FMC_TIMEOUT_WRITE;
+                    do
+                    {
+                        u32MPStatus = FMC->MPSTS;
+                        if(((u32MPStatus & FMC_MPSTS_MPBUSY_Msk) == 0u) && (u32MPStatus & (0xFu << FMC_MPSTS_D0_Pos)))
+                        {
+                            FMC->ISPADDR = (FMC->MPADDR + 8u) & (~0xFu);
+                            idx = (FMC->ISPADDR - u32Addr) / 4u;
+                            i32retval = FMC->ISPADDR - u32Addr;
+                            err = -1;
+                        }
+                        if( i32TimeOutCnt-- <= 0)
+                        {
+                            g_FMC_i32ErrCode = -1;
+                            return -1;
+                        }
+                    }
+                    while((u32MPStatus & (0xFu << FMC_MPSTS_D0_Pos)) && (err == 0));
                 }
             }
 
             if(err < 0)
+            {
+                u32ForLoopExit = 1u;
+            }
+
+            if(u32ForLoopExit == 1u)
             {
                 break;
             }
@@ -519,7 +560,7 @@ int32_t FMC_WriteMultiple(uint32_t u32Addr, uint32_t pu32Buf[], uint32_t u32Len)
     }
     while(u32OnProg);
 
-    return retval;
+    return i32retval;
 }
 
 /*@}*/ /* end of group FMC_EXPORTED_FUNCTIONS */

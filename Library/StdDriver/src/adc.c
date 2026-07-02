@@ -49,7 +49,7 @@ void ADC_Open(ADC_T *adc,
     if(((adc)->ADCHER & (uint32_t)BIT30) != 0U)
     {
         /* Enable temperature sensor */
-        SYS->IVSCTL |= SYS_IVSCTL_VTEMPEN_Msk;
+        SYS->TSCTL |= SYS_TSCTL_VTEMPEN_Msk;
     }
 
     return;
@@ -66,7 +66,7 @@ void ADC_Close(ADC_T *adc)
     SYS->IPRST1 |= SYS_IPRST1_ADCRST_Msk;
     SYS->IPRST1 &= ~SYS_IPRST1_ADCRST_Msk;
     /* Disable temperature sensor */
-    SYS->IVSCTL &= ~SYS_IVSCTL_VTEMPEN_Msk;
+    SYS->TSCTL &= ~SYS_TSCTL_VTEMPEN_Msk;
 
     return;
 }
