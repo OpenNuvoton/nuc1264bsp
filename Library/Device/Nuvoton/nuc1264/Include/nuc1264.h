@@ -84,7 +84,6 @@ typedef enum IRQn
     LLSI5_IRQn                = 37,       /*!< LLSI5 Interrupt                                      */
     SPI2_IRQn                 = 42,       /*!< SPI2 Interrupt                                       */
     UART2_IRQn                = 43,       /*!< UART2 Interrupt                                      */
-    I3CS0_IRQn                = 44,       /*!< I3CS0 Interrupt                                      */
     I3CS1_IRQn                = 45,       /*!< I3CS1 Interrupt                                      */
     DAC_IRQn                  = 46,       /*!< DAC Interrupt                                        */
     ACMP23_IRQn               = 47,       /*!< ACMP23 Interrupt                                     */
@@ -236,10 +235,8 @@ extern void SystemInit(void);
 #define DAC2_BASE           (APB1_BASE    + 0xF0080UL)                  /*!< DAC2 Base Address                                */
 #define DAC3_BASE           (APB1_BASE    + 0xF00C0UL)                  /*!< DAC3 Base Address                                */
 
-#define I3CS0_BASE       	(APB1_BASE    + 0x70000UL)                  /*!< I3CS0 Base Address                               */
 #define I3CS1_BASE       	(APB2_BASE    + 0x70000UL)                  /*!< I3CS1 Base Address                               */
 
-#define SPDH_BASE           (APB1_BASE    + 0x90000UL)                  /*!< SPDH Base Address                               */
 
 /**@}*/ /* PERIPHERAL_BASE */
 
@@ -315,10 +312,8 @@ extern void SystemInit(void);
 #define DAC2                ((DAC_T *) DAC2_BASE)                       /*!< DAC2 Configuration Struct                         */
 #define DAC3                ((DAC_T *) DAC3_BASE)                       /*!< DAC3 Configuration Struct                         */
 
-#define I3CS0           	((I3CS_T *) I3CS0_BASE)                 	/*!< I3CS0 Configuration Struct                        */
 #define I3CS1             	((I3CS_T *) I3CS1_BASE)                  	/*!< I3CS1 Configuration Struct                        */
-
-#define SPDH                ((SPDH_T *) SPDH_BASE)                      /*!< SPDH Configuration Struct                         */
+#define I3C1             	((I3CS_T *) I3CS1_BASE)                  	/*!< I3C1 Configuration Struct                         */
 
 /**@}*/ /* end of group PMODULE */
 
@@ -423,4 +418,5 @@ typedef volatile unsigned short vu16;
 #include "pdma.h"
 #include "llsi.h"
 #include "i3cs.h"
+#include "i3c.h"
 #endif

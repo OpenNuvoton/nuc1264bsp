@@ -1,0 +1,786 @@
+/**************************************************************************//**
+ * @file     i3c.h
+ * @version  V1.00
+ * @brief    I3C driver header file
+ *
+ * @copyright SPDX-License-Identifier: Apache-2.0
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
+ *****************************************************************************/
+#ifndef __I3C_H__
+#define __I3C_H__
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+
+/** @addtogroup Standard_Driver Standard Driver
+  @{
+*/
+
+/** @addtogroup I3C_Driver I3C Driver
+  @{
+*/
+
+
+/** @addtogroup I3C_EXPORTED_CONSTANTS I3C Exported Constants
+  @{
+*/
+
+#define I3C_CONTROLLER                      (0x0U)            /*!< Set as Controller */
+#define I3C_TARGET                          (0x1U)            /*!< Set as Target  */
+
+#define I3C_MAIN_TGT_CNT                    (1UL)             /*!< Main Target count */
+#define I3C_VIRTUAL_TGT_CNT                 (2UL)             /*!< Virtual Target count */
+#define I3C_GROUP_TGT_CNT                   (4UL)             /*!< Group Target count */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  I3C Maximum RX/TX FIFO and Response/Command Queue Constant Definitions                                 */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_DEVICE_RESP_QUEUE_CNT           (4UL)   /*!< Maximum Response Queue count of I3C */
+#define I3C_DEVICE_RX_BUF_CNT               (32UL)  /*!< Maximum RX FIFO count of I3C */
+#define I3C_DEVICE_EXTTX_BUF_CNT            (4UL)   /*!< Maximum Extended TX FIFO count of I3C */
+#define I3C_DEVICE_EXTCMD_CNT               (4UL)   /*!< Maximum Extended Command count of I3C */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  I3C Device Type Constant Definitions                                                                   */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_DEVTYPE_I2C                     (0x1UL) /*!< Target Device Type is I2C Target */
+#define I3C_DEVTYPE_I3C                     (0x0UL) /*!< Target Device Type is I3C Target */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  I3C Transfer ID Constant Definitions                                                                   */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_TX_TID                          (0x05)  /*!< Magic numbers for identifying TX transfer responses */
+#define I3C_RX_TID                          (0x03)  /*!< Magic numbers for identifying RX transfer responses */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  I3C Support ENTDAA CCC or Hot-Join Generation Constant Definitions                                     */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_SUPPORT_ENTDAA                  (0UL)   /*!< Support to receive ENTDAA CCC */
+#define I3C_SUPPORT_ADAPTIVE_HJ             (1UL)   /*!< Support to initiate Hot-Join after receiving broadcast header 7'h7E */
+#define I3C_SUPPORT_IMMEDIATE_HJ            (2UL)   /*!< Support to initiate Hot-Join immediately after I3C controller enabled */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  I3C Target In-Band Interrupt Type Constant Definitions                                                 */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_IBI_TYPE_TIR                    (0U)  /*!< Target issues In-Band Interrupt request */
+#define I3C_IBI_TYPE_TS                     (2U)  /*!< Target issues Time Stamp event */
+#define I3C_IBI_TYPE_HJ                     (3U)  /*!< Target issues Hot-Join (HJ) request*/
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  I3C Target Status in Extended Response Queue Constant Definitions                                      */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_TGTRESP_ATTR_Pos                (0U)
+#define I3C_TGTRESP_ATTR_Msk                (0x7UL << I3C_TGTRESP_ATTR_Pos)
+#define I3C_TGTRESP_LAST_Pos                (3U)
+#define I3C_TGTRESP_LAST_Msk                (0x1UL << I3C_TGTRESP_LAST_Pos)
+#define I3C_TGTRESP_FIRST_Pos               (4U)
+#define I3C_TGTRESP_FIRST_Msk               (0x1UL << I3C_TGTRESP_FIRST_Pos)
+#define I3C_TGTRESP_DEFTGTS_Pos             (5U)
+#define I3C_TGTRESP_DEFTGTS_Msk             (0x1UL << I3C_TGTRESP_DEFTGTS_Pos)
+#define I3C_TGTRESP_CCCWR_Pos               (7U)
+#define I3C_TGTRESP_CCCWR_Msk               (0x1UL << I3C_TGTRESP_CCCWR_Pos)
+#define I3C_TGTRESP_ERRSTS_Pos              (8U)
+#define I3C_TGTRESP_ERRSTS_Msk              (0xFUL << I3C_TGTRESP_ERRSTS_Pos)
+#define I3C_TGTRESP_CMDSIZE_Pos             (12U)
+#define I3C_TGTRESP_CMDSIZE_Msk             (0xFUL << I3C_TGTRESP_CMDSIZE_Pos)
+#define I3C_TGTRESP_TID_Pos                 (16U)
+#define I3C_TGTRESP_TID_Msk                 (0x1FUL << I3C_TGTRESP_TID_Pos)
+#define I3C_TGTRESP_DATLEN_Pos              (24U)
+#define I3C_TGTRESP_DATLEN_Msk              (0xFFUL << I3C_TGTRESP_DATLEN_Pos)
+#define I3C_TGTRESP_NO_ERR                  (0UL << I3C_TGTRESP_ERRSTS_Pos)     /*!< No Error */
+#define I3C_TGTRESP_CRC_ERR                 (1UL << I3C_TGTRESP_ERRSTS_Pos)     /*!< CRC Error (Controller write in DDR mode) */
+#define I3C_TGTRESP_PARITY_ERR              (2UL << I3C_TGTRESP_ERRSTS_Pos)     /*!< Parity Error (Controller write in both DDR and SDR mode) */
+#define I3C_TGTRESP_FRAME_ERR               (3UL << I3C_TGTRESP_ERRSTS_Pos)     /*!< Frame Error (Controller write in HDR mode) */
+#define I3C_TGTRESP_FLOW_ERR                (6UL << I3C_TGTRESP_ERRSTS_Pos)     /*!< Underflow/Overflow Error */
+#define I3C_TGTRESP_SDA_STUCK_ERR           (8UL << I3C_TGTRESP_ERRSTS_Pos)     /*!< SDA Stuck Error */
+#define I3C_TGTRESP_CONTROLLER_TERMINATE_ERR    (10UL << I3C_TGTRESP_ERRSTS_Pos)    /*!< Controller early terminal Error */
+#define I3C_TGTRESP_PEC_ERR                 (12UL << I3C_TGTRESP_ERRSTS_Pos)    /*!< PEC Error */
+#define I3C_TGTRESP_INITIAL_VALUE           (0xFFFFFFFFUL)                      /*!< Initial value */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  I3C Target Extended Transmit Command Data Structure Constant Definitions                               */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_TGTCMDW1_CMDATTR_Pos            (0U)
+#define I3C_TGTCMDW1_CMDATTR_Msk            (0x7UL << I3C_TGTCMDW1_CMDATTR_Pos)
+#define I3C_TGTCMDW1_FINITEDL_Pos           (6U)
+#define I3C_TGTCMDW1_FINITEDL_Msk           (0x1UL << I3C_TGTCMDW1_FINITEDL_Pos)
+#define I3C_TGTCMDW1_BTDLEN_Pos             (7U)
+#define I3C_TGTCMDW1_BTDLEN_Msk             (0x1UL << I3C_TGTCMDW1_BTDLEN_Pos)
+#define I3C_TGTCMDW1_ERRSTS_Pos             (8U)
+#define I3C_TGTCMDW1_ERRSTS_Msk             (0xFFUL << I3C_TGTCMDW1_ERRSTS_Pos)
+#define I3C_TGTCMDW1_CMDVLD_Pos             (16U)
+#define I3C_TGTCMDW1_CMDVLD_Msk             (0x1UL << I3C_TGTCMDW1_CMDVLD_Pos)
+#define I3C_TGTCMDW1_CCC_Pos                (24U)
+#define I3C_TGTCMDW1_CCC_Msk                (0x1UL << I3C_TGTCMDW1_CCC_Pos)
+#define I3C_TGTCMDW1_ADDRMSK_Pos            (25U)
+#define I3C_TGTCMDW1_ADDRMSK_Msk            (0x3UL << I3C_TGTCMDW1_ADDRMSK_Pos)
+#define I3C_TGTCMDW1_ADDRIDX_Pos            (28U)
+#define I3C_TGTCMDW1_ADDRIDX_Msk            (0xFUL << I3C_TGTCMDW1_ADDRIDX_Pos)
+#define I3C_TGTCMDW2_CCCHEAD_Pos            (0U)
+#define I3C_TGTCMDW2_CCCHEAD_Msk            (0xFFUL << I3C_TGTCMDW2_CCCHEAD_Pos)
+#define I3C_TGTCMDW2_DEFBYTE_Pos            (8U)
+#define I3C_TGTCMDW2_DEFBYTE_Msk            (0xFFUL << I3C_TGTCMDW2_DEFBYTE_Pos)
+#define I3C_TGTCMDW2_DATALEN_Pos            (16U)
+#define I3C_TGTCMDW2_DATALEN_Msk            (0xFFFFUL << I3C_TGTCMDW2_DATALEN_Pos)
+#define I3C_TGTCMDW2_BTCMD0_Pos             (0U)
+#define I3C_TGTCMDW2_BTCMD0_Msk             (0xFFUL << I3C_TGTCMDW2_BTCMD0_Pos)
+#define I3C_TGTCMDW2_BTCMD1_Pos             (8U)
+#define I3C_TGTCMDW2_BTCMD1_Msk             (0xFFUL << I3C_TGTCMDW2_BTCMD1_Pos)
+#define I3C_TGTCMDW2_BTCMD2_Pos             (16U)
+#define I3C_TGTCMDW2_BTCMD2_Msk             (0xFFUL << I3C_TGTCMDW2_BTCMD2_Pos)
+#define I3C_TGTCMDW2_BTCMD3_Pos             (24U)
+#define I3C_TGTCMDW2_BTCMD3_Msk             (0xFFUL << I3C_TGTCMDW2_BTCMD3_Pos)
+#define I3C_TGTCMDW3_BTDL_Pos               (0U)
+#define I3C_TGTCMDW3_BTDL_Msk               (0x7FFFFFUL << I3C_TGTCMDW3_BTDL_Pos)
+#define I3C_TGTCMDW1_CMDEN                  (1UL << I3C_TGTCMDW1_CMDATTR_Pos)
+#define I3C_TGTCMDSTS_NO_ERR                (0UL << I3C_TGTCMDW1_ERRSTS_Pos)    /*!< No Error */
+#define I3C_TGTCMDSTS_CRC_ERR               (1UL << I3C_TGTCMDW1_ERRSTS_Pos)    /*!< CRC Error (Controller write in DDR mode) */
+#define I3C_TGTCMDSTS_PARITY_ERR            (2UL << I3C_TGTCMDW1_ERRSTS_Pos)    /*!< Parity Error (Controller write in both DDR and SDR mode) */
+#define I3C_TGTCMDSTS_FRAME_ERR             (3UL << I3C_TGTCMDW1_ERRSTS_Pos)    /*!< Frame Error (Controller write in HDR mode) */
+#define I3C_TGTCMDSTS_FLOW_ERR              (6UL << I3C_TGTCMDW1_ERRSTS_Pos)    /*!< Underflow/Overflow Error */
+#define I3C_TGTCMDSTS_SDA_STUCK_ERR         (8UL << I3C_TGTCMDW1_ERRSTS_Pos)    /*!< SDA Stuck Error */
+#define I3C_TGTCMDSTS_CONTROLLER_TERMINATE_ERR  (10UL << I3C_TGTCMDW1_ERRSTS_Pos)   /*!< Controller early terminal Error */
+#define I3C_TGTCMDSTS_PEC_ERR               (12UL << I3C_TGTCMDW1_ERRSTS_Pos)   /*!< PEC Error */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  I3C Reset Operation Constant Definitions                                                               */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_RESET_RESP_QUEUE                (I3CS_RSTCTL_RESPRST_Msk)                 /*!< Response Queue software reset */
+#define I3C_RESET_RX_BUF                    (I3CS_RSTCTL_RXRST_Msk)                   /*!< RX FIFO buffer software reset */
+#define I3C_RESET_ALL_QUEUE_AND_BUF         (I3C_RESET_RESP_QUEUE | I3C_RESET_RX_BUF) /*!< Response Queue and RX FIFO buffer software reset */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  I3C Interrupt Status Constant Definitions                                                              */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_INTSTS_RX_THLD                  (I3CS_INTSTS_RXTH_Msk)      /*!< RX FIFO received count threshold status */
+#define I3C_INTSTS_RESPQ_READY              (I3CS_INTSTS_RESPRDY_Msk)   /*!< Response Queue received count threshold status */
+#define I3C_INTSTS_CCC_UPDATED              (I3CS_INTSTS_CCCUPD_Msk)    /*!< CCC register value updated status for Target */
+#define I3C_INTSTS_DA_ASSIGNED              (I3CS_INTSTS_DAA_Msk)       /*!< Dynamic Address assigned status for Target */
+#define I3C_INTSTS_TRANSFER_ERR             (I3CS_INTSTS_TFRERR_Msk)    /*!< Transfer error status */
+#define I3C_INTSTS_READ_REQUEST             (I3CS_INTSTS_READREQ_Msk)   /*!< Read request received status for Target */
+#define I3C_INTSTS_IBI_UPDATED              (I3CS_INTSTS_IBIUPD_Msk)    /*!< IBI request status for Target */
+#define I3C_INTSTS_START_DETECTED           (I3CS_INTSTS_STADET_Msk)    /*!< START detected for Target */
+#define I3C_INTSTS_TGTRST_DETECTED          (I3CS_INTSTS_RSTPTDET_Msk)  /*!< Target Reset Pattern detected for Target */
+#define I3C_INTSTS_GRPDA_ASSIGNED           (I3CS_INTSTS_GRPADDRA_Msk)  /*!< Group Address assigned status for Target */
+#define I3C_INTSTS_SDA_RELEASED             (I3CS_INTSTS_SDARES_Msk)    /*!< SDA Released from stuck state status for Target */
+#define I3C_INTSTS_EXTCMD_FINISHED          (I3CS_INTSTS_EXTFINS_Msk)   /*!< EXTCMD has finished status for Target */
+#define I3C_INTSTS_EXTCMD_TX_EMPTY_THLD     (I3CS_INTSTS_EXTTXTH_Msk)   /*!< EXTCMD transmit buffer threshold status for Target */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  I3C Interrupt Enable Constant Definitions                                                              */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_INTEN_RX_THLD                   (I3CS_INTEN_RXTH_Msk)       /*!< Enable RX FIFO received count threshold interrupt */
+#define I3C_INTEN_RESPQ_READY               (I3CS_INTEN_RESPRDY_Msk)    /*!< Enable Response Queue received count threshold interrupt */
+#define I3C_INTEN_CCC_UPDATED               (I3CS_INTEN_CCCUPD_Msk)     /*!< Enable CCC register value updated interrupt */
+#define I3C_INTEN_DA_ASSIGNED               (I3CS_INTEN_DAA_Msk)        /*!< Enable Dynamic Address Assigned interrupt */
+#define I3C_INTEN_TRANSFER_ERR              (I3CS_INTEN_TFRERR_Msk)     /*!< Enable transfer error interrupt */
+#define I3C_INTEN_READ_REQUEST              (I3CS_INTEN_READREQ_Msk)    /*!< Enable read request received interrupt */
+#define I3C_INTEN_IBI_UPDATED               (I3CS_INTEN_IBIUPD_Msk)     /*!< Enable IBI request interrupt */
+#define I3C_INTEN_START_DETECTED            (I3CS_INTEN_STADET_Msk)     /*!< Enable START detected interrupt for Target */
+#define I3C_INTEN_TGTRST_DETECTED           (I3CS_INTEN_RSTPTDET_Msk)   /*!< Enable Target Reset Pattern detected interrupt */
+#define I3C_INTEN_GRPDA_ASSIGNED            (I3CS_INTEN_GRPADDRA_Msk)   /*!< Enable Group Address assigned interrupt for Target */
+#define I3C_INTEN_SDA_RELEASED              (I3CS_INTEN_SDARES_Msk)     /*!< Enable SDA Released from stuck state interrupt for Target */
+#define I3C_INTEN_EXTCMD_FINISHED           (I3CS_INTEN_EXTFINS_Msk)    /*!< Enable EXTCMD has finished interrupt for Target */
+#define I3C_INTEN_EXTCMD_TX_EMPTY_THLD      (I3CS_INTEN_EXTTXTH_Msk)    /*!< Enable EXTCMD transmit buffer threshold interrupt for Target */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  I3C IBI Response Status Constant Definitions                                                           */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_IBI_ACCEPTED                    (1UL << I3CS_SIRRESP_IBISTS_Pos) /*!< IBI request accepted by the Controller */
+#define I3C_IBI_CONTROLLER_TERMINATE        (2UL << I3CS_SIRRESP_IBISTS_Pos) /*!< IBI request early terminate by the Controller */
+#define I3C_IBI_NOT_ATTEMPTED               (3UL << I3CS_SIRRESP_IBISTS_Pos) /*!< IBI request not attempted */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  I3C Operation Return Status Constant Definitions                                                       */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_STS_NO_ERR                      (0L)        /*!< Return no error */
+#define I3C_STS_SUCCESS                     (0L)        /*!< Return success */
+#define I3C_TIMEOUT_ERR                     (-1L)       /*!< I3C operation abort due to timeout error */
+#define I3C_STS_TX_FULL                     (-2L)       /*!< Return TX FIFO full */
+#define I3C_STS_CMDQ_FULL                   (-3L)       /*!< Return Command Queue full */
+#define I3C_STS_RESPQ_EMPTY                 (-4L)       /*!< Return Response Queue empty */
+#define I3C_STS_DMA_ERR                     (-5L)       /*!< Return DMA error */
+#define I3C_STS_RESPQ_NOT_FIRST             (-6L)       /*!< Return Response Queue Not FIRST */
+#define I3C_STS_INVALID_INPUT               (-1000L)    /*!< Return invalid input parameter */
+#define I3C_STS_INVALID_STATE               (-2000L)    /*!< Return invalid/unexpected state */
+
+/** @} end of group I3C_EXPORTED_CONSTANTS */
+
+
+/** @addtogroup I3C_EXPORTED_TYPEDEF I3C Exported Type Defines
+  @{
+*/
+typedef struct
+{
+    /* cppcheck-suppress unusedStructMember */
+    uint32_t    RxBufAddr;
+    /* cppcheck-suppress unusedStructMember */
+    uint32_t    RxBufLen;
+    /* cppcheck-suppress unusedStructMember */
+    uint8_t     TargetID;
+    /* cppcheck-suppress unusedStructMember */
+    uint8_t     ErrSts;
+    /* cppcheck-suppress unusedStructMember */
+    uint8_t     IsCCCWrite;
+    /* cppcheck-suppress unusedStructMember */
+    uint8_t     IsDEFTGTS;
+    /* cppcheck-suppress unusedStructMember */
+    uint8_t     CmdSize;
+    /* cppcheck-suppress unusedStructMember */
+    uint32_t    CmdWord;
+    /* cppcheck-suppress unusedStructMember */
+    uint8_t     CmdCCC;
+} TGTRESP_T;
+
+/** @cond       */
+#define I3C_T   I3CS_T
+/** @endcond    */
+
+typedef struct
+{
+    I3C_T       *port;
+    uint32_t    engclk;
+
+    uint32_t    device_role;
+
+    uint8_t     main_controller_da;
+    uint8_t     main_target_sa;
+
+    uint8_t     target_daa_mode;
+    uint8_t     target_sa[I3C_MAIN_TGT_CNT + I3C_VIRTUAL_TGT_CNT];
+    uint8_t     target_da[I3C_MAIN_TGT_CNT + I3C_VIRTUAL_TGT_CNT + I3C_GROUP_TGT_CNT];
+    uint8_t     target_index;       // 0:target, 1~2:virtual target 1~2, 3~6:group target 1~4
+    uint8_t     target_count;
+    uint8_t     target_extcmd;      // extented command 0~3
+
+    uint32_t    speed_mode;
+    uint32_t    i2c_fm_freq;
+    uint32_t    i2c_fm_plus_freq;
+    uint32_t    i3c_sdr_freq;
+
+    volatile uint32_t   cmd_response;   // Command response
+
+    uint32_t    ibi_status;
+    uint8_t     is_last_cmd;
+
+    uint8_t     ccc_code;           // CCC code
+    uint8_t     is_HDR_cmd;         // Is for HDR-DDR read transfer
+    uint8_t     HDR_cmd;            // HDR command code
+    uint8_t     is_HDRBT_cmd;       // Is for HDR-BT read transfer
+    uint32_t    HDRBT_cmd;          // HDR-BT command code
+
+    uint8_t     is_DB;              // Defining Byte Present
+    uint8_t     DB;                 // Defining Byte Value
+
+    uint8_t     tx_id;
+    uint8_t     *rx_buf;
+    uint32_t    rx_len;
+    uint8_t     *tx_buf;
+    uint32_t    tx_len;
+
+    uint8_t     irq_enable;
+    volatile uint32_t    intsts;
+
+    uint8_t     ibi_type;
+    uint8_t     ibi_id;
+    uint8_t     ibi_MDB;
+    uint8_t     ibi_len;
+    uint8_t     ibi_TS;
+    uint32_t    ibi_payload;
+    uint8_t     *ibi_buf;
+
+    TGTRESP_T   tgtRespQ[I3C_DEVICE_RESP_QUEUE_CNT];
+    uint32_t    extcmdsts;
+
+    PDMA_T      *DMAPort;   // PDMA port
+    uint8_t     is_DMA;     // Is PDMA function enabled
+    uint8_t     RxDMACh;    // Rx PDMA channel
+    uint8_t     TxDMACh;    // Tx PDMA channel
+
+} I3C_DEVICE_T;
+
+/** @} end of group I3C_EXPORTED_TYPEDEF */
+
+/** @cond HIDDEN_SYMBOLS */
+extern I3C_DEVICE_T g_I3CDev;
+/** @endcond HIDDEN_SYMBOLS */
+
+
+/** @addtogroup I3C_EXPORTED_FUNCTIONS I3C Exported Functions
+  @{
+*/
+
+/**
+  * @brief      Get I2C Static Address
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @return     The I2C Static Address value
+  *
+  * @details    This macro gets the I2C Static Address.
+  */
+#define I3C_GET_I2C_SA(i3c)                 (((i3c)->DEVADDR & I3CS_DEVADDR_SA_Msk) >> I3CS_DEVADDR_SA_Pos)
+
+/**
+  * @brief      Check I2C Sataic Address is valid
+  *
+  * @param[in]  i3c    The pointer of the specified I3C module
+  *
+  * @retval     0       I2C Static Address is invalid
+  * @retval     1       I2C Static Address is valid
+  *
+  * @details    This macro checks if the I2C Sataic Address is valid.
+  */
+#define I3C_IS_SA_VALID(i3c)                ((((i3c)->DEVADDR & I3CS_DEVADDR_SAVALID_Msk) == I3CS_DEVADDR_SAVALID_Msk)? 1UL:0UL)
+
+/**
+  * @brief      Get I3C Dynamic Address
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @return     The I3C Dynamic Address value
+  *
+  * @details    This macro gets the I3C Dynamic Address.
+  */
+#define I3C_GET_I3C_DA(i3c)                 (((i3c)->DEVADDR & I3CS_DEVADDR_DA_Msk) >> I3CS_DEVADDR_DA_Pos)
+
+/**
+  * @brief      Check I3C Dymanic Address is valid
+  *
+  * @param[in]  i3c    The pointer of the specified I3C module
+  *
+  * @retval     0       I3C Dymanic Address is invalid
+  * @retval     1       I3C Dymanic Address is valid
+  *
+  * @details    This macro checks if the I3C Dymanic Address is valid.
+  */
+#define I3C_IS_DA_VALID(i3c)                ((((i3c)->DEVADDR & I3CS_DEVADDR_DAVALID_Msk) == I3CS_DEVADDR_DAVALID_Msk)? 1UL:0UL)
+
+/**
+  * @brief      Get Response Queue Threshold
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @return     The Response Queue threshold value
+  *
+  * @details    This macro gets the Response Queue threshold value.
+  *             It affects the I3C_INTSTS[4] RESPRDY (Response Queue Ready Status).
+  *             A value of N sets the threshold for N+1 entries to generate a RESPRDY status when N+1 queues received.
+  */
+#define I3C_GET_RESPQ_THLD(i3c)             (((i3c)->QUETHCTL & I3CS_QUETHCTL_RESPTH_Msk) >> I3CS_QUETHCTL_RESPTH_Pos)
+
+/**
+  * @brief      Check Response Queue is Empty
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @retval     0       Response Queue is not empty
+  * @retval     1       Response Queue is empty
+  *
+  * @details    This macro checks if the Response Queue is empty.
+  */
+#define I3C_IS_RESPQ_EMPTY(i3c)             ((((i3c)->QUESTSLV & I3CS_QUESTSLV_RESPLV_Msk) == 0UL)? 1UL:0UL)
+
+
+/**
+  * @brief      Get Response Queue Count
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @return     The number of Response Queue received
+  *
+  * @details    This macro gets the number of Response Queue received.
+  */
+#define I3C_GET_RESPQ_CNT(i3c)              (((i3c)->QUESTSLV & I3CS_QUESTSLV_RESPLV_Msk) >> I3CS_QUESTSLV_RESPLV_Pos)
+
+/**
+  * @brief      Enable Specified I3C Interrupt
+  *
+  * @param[in]  i3c         The pointer of the specified I3C module
+  * @param[in]  u32IntSel   Interrupt type select
+  *                             - \ref I3C_INTEN_RX_THLD         : RX FIFO received count threshold interrupt
+  *                             - \ref I3C_INTEN_RESPQ_READY     : Response Queue received count threshold interrupt
+  *                             - \ref I3C_INTEN_CCC_UPDATED     : CCC register value updated interrupt
+  *                             - \ref I3C_INTEN_DA_ASSIGNED     : Dynamic Address Assigned interrupt
+  *                             - \ref I3C_INTEN_TRANSFER_ERR    : Transfer error interrupt
+  *                             - \ref I3C_INTEN_READ_REQUEST    : Read request received interrupt
+  *                             - \ref I3C_INTEN_IBI_UPDATED     : IBI request interrupt
+  *                             - \ref I3C_INTEN_START_DETECTED  : START detected interrupt
+  *                             - \ref I3C_INTEN_TGTRST_DETECTED : Target Reset Pattern detected interrupt
+  *                             - \ref I3C_INTEN_GRPDA_ASSIGNED  : Group Address assigned interrupt
+  *                             - \ref I3C_INTEN_SDA_RELEASED    : SDA Released from stuck state interrupt
+  *                             - \ref I3C_INTEN_EXTCMD_FINISHED : EXTCMD has finished interrupt
+  *                             - \ref I3C_INTEN_EXTCMD_TX_EMPTY_THLD : EXTCMD transmit buffer threshold interrupt
+  *
+  * @details      This macro enables specified I3C interrupts.
+  */
+#define I3C_ENABLE_INT(i3c, u32IntSel)      ((i3c)->INTEN |= (u32IntSel))
+
+/**
+  * @brief      Disable Specified I3C Interrupt
+  *
+  * @param[in]  i3c         The pointer of the specified I3C module
+  * @param[in]  u32IntSel   Interrupt type select
+  *                             - \ref I3C_INTEN_RX_THLD         : RX FIFO received count threshold interrupt
+  *                             - \ref I3C_INTEN_RESPQ_READY     : Response Queue received count threshold interrupt
+  *                             - \ref I3C_INTEN_CCC_UPDATED     : CCC register value updated interrupt
+  *                             - \ref I3C_INTEN_DA_ASSIGNED     : Dynamic Address Assigned interrupt
+  *                             - \ref I3C_INTEN_TRANSFER_ERR    : Transfer error interrupt
+  *                             - \ref I3C_INTEN_READ_REQUEST    : Read request received interrupt
+  *                             - \ref I3C_INTEN_IBI_UPDATED     : IBI request interrupt
+  *                             - \ref I3C_INTEN_START_DETECTED  : START detected interrupt
+  *                             - \ref I3C_INTEN_TGTRST_DETECTED : Target Reset Pattern detected interrupt
+  *                             - \ref I3C_INTEN_GRPDA_ASSIGNED  : Group Address assigned interrupt
+  *                             - \ref I3C_INTEN_SDA_RELEASED    : SDA Released from stuck state interrupt
+  *                             - \ref I3C_INTEN_EXTCMD_FINISHED : EXTCMD has finished interrupt
+  *                             - \ref I3C_INTEN_EXTCMD_TX_EMPTY_THLD : EXTCMD transmit buffer threshold interrupt
+  *
+  * @details      This macro disables specified I3C interrupts.
+  */
+#define I3C_DISABLE_INT(i3c, u32IntSel)     ((i3c)->INTEN &= ~(u32IntSel))
+
+/**
+  * @brief      Check Specified Interrupt Status Occurred
+  *
+  * @param[in]  i3c         The pointer of the specified I3C module
+  * @param[in]  u32IntSel   Interrupt type select
+  *                             - \ref I3C_INTSTS_RX_THLD         : RX FIFO received count threshold status
+  *                             - \ref I3C_INTSTS_RESPQ_READY     : Response Queue received count threshold status
+  *                             - \ref I3C_INTSTS_CCC_UPDATED     : CCC register value updated status
+  *                             - \ref I3C_INTSTS_DA_ASSIGNED     : Dynamic Address Assigned status
+  *                             - \ref I3C_INTSTS_TRANSFER_ERR    : Transfer error status
+  *                             - \ref I3C_INTSTS_READ_REQUEST    : Read request received status
+  *                             - \ref I3C_INTSTS_IBI_UPDATED     : IBI request status
+  *                             - \ref I3C_INTSTS_START_DETECTED  : START detected status
+  *                             - \ref I3C_INTSTS_TGTRST_DETECTED : Target Reset Pattern detected status
+  *                             - \ref I3C_INTSTS_GRPDA_ASSIGNED  : Group Address assigned status
+  *                             - \ref I3C_INTSTS_SDA_RELEASED    : SDA Released from stuck state status
+  *                             - \ref I3C_INTSTS_EXTCMD_FINISHED : EXTCMD has finished status
+  *                             - \ref I3C_INTSTS_EXTCMD_TX_EMPTY_THLD : EXTCMD transmit buffer threshold status
+  *
+  * @retval     0       Specified interrupts did not occur
+  * @retval     1       Specified interrupts occurred
+  *
+  * @details    This macro checks if the specific interrupts occurred.
+  */
+#define I3C_IS_INT_STATUS(i3c, u32IntSel)   ((((i3c)->INTSTS & (u32IntSel)) == (u32IntSel))? 1UL:0UL)
+
+/**
+  * @brief      Clear CCC UPDATED Status
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @details    This macro clears CCC UPDATED status.
+  */
+#define I3C_CLEAR_CCC_UPDATED_STATUS(i3c)   ((i3c)->INTSTS = I3CS_INTSTS_CCCUPD_Msk)
+
+/**
+  * @brief      Clear Dynamic Address Assigned Status
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @details    This macro clears Dynamic Address Assigned status.
+  */
+#define I3C_CLEAR_DA_ASSIGNED_STATUS(i3c)   ((i3c)->INTSTS = I3CS_INTSTS_DAA_Msk)
+
+/**
+  * @brief      Clear Transfer Error Status
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @details    This macro clears transfer error status.
+  */
+#define I3C_CLEAR_TRANSFER_ERR_STATUS(i3c)  ((i3c)->INTSTS = I3CS_INTSTS_TFRERR_Msk)
+
+/**
+  * @brief      Clear Read Request Received Status
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @details    This macro clears read request received status.
+  */
+#define I3C_CLEAR_READ_REQUEST_STATUS(i3c)  ((i3c)->INTSTS = I3CS_INTSTS_READREQ_Msk)
+
+/**
+  * @brief      Clear IBI Request Status
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @details    This macro clears IBI request status.
+  */
+#define I3C_CLEAR_IBI_UPDATED_STATUS(i3c)   ((i3c)->INTSTS = I3CS_INTSTS_IBIUPD_Msk)
+
+/**
+  * @brief      Get Response Data
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @return     The data in the Response Queue
+  *
+  * @details    This macro gets the data from the Response Queue.
+  */
+#define I3C_GET_RESP_DATA(i3c)              ((i3c)->RESPQUE)
+
+/**
+  * @brief      Check Response Status is No Error
+  *
+  * @param[in]  resp    The Response Status
+  *
+  * @retval     0       Response has error
+  * @retval     1       Response has no error
+  *
+  * @details    This macro checks if response status is error free.
+  */
+#define I3C_IS_RESP_NO_ERR(resp)            ((((resp) & I3C_TGTRESP_ERRSTS_Msk) == 0UL)? 1UL:0UL)
+
+/**
+  * @brief      Get Transmit Transaction ID
+  *
+  * @param[in]  resp    The Response Status
+  *
+  * @return     The Transmit Transaction ID
+  *
+  * @details    This macro gets the Transmit Transaction ID from the response data for the transmit command.
+  */
+#define I3C_GET_RESP_TID(resp)              (((resp) & I3C_TGTRESP_TID_Msk) >> I3C_TGTRESP_TID_Pos)
+
+/**
+  * @brief      Get Data Length
+  *
+  * @param[in]  resp    The Response Status
+  *
+  * @return     The data length in bytes
+  *
+  * @details    This macro gets the data length in bytes of Controller write transfer or the remaining length of Controller read Transfer.
+  */
+#define I3C_GET_RESP_DATA_LEN(resp)         (((resp) & I3C_TGTRESP_DATLEN_Msk) >> I3C_TGTRESP_DATLEN_Pos)
+
+/**
+  * @brief      Get Present Transmit Transaction ID
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @return     The Transmit Transaction ID in the Present State register
+  *
+  * @details    This macro gets the Transmit Transaction ID of the current executing command in the Present State register.
+  */
+#define I3C_GET_PRESENT_TID(i3c)            (((i3c)->PRESENTS & I3CS_PRESENTS_TID_Msk) >> I3CS_PRESENTS_TID_Pos)
+
+/**
+  * @brief      Get Present Transfer Type Status
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @return     The transfer type status in the Present State register
+  *
+  * @details    This macro gets the transfer type status in the Present State register.
+  */
+#define I3C_GET_PRESENT_STATUS(i3c)         (((i3c)->PRESENTS & I3CS_PRESENTS_TFRTYPE_Msk) >> I3CS_PRESENTS_TFRTYPE_Pos)
+
+/**
+  * @brief      Get Device Operation Status
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @return     The device operation status
+  *
+  * @details    This macro gets the device operation status,
+  *             this data is also used for the I3C Target controller sends in response to GETSTATUS CCC by the Controller.
+  */
+#define I3C_GET_DEVICE_STATUS(i3c)          ((i3c)->CCCDEVS)
+
+/**
+  * @brief      Get Pending Interrupt
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @return     The pending interrupt number
+  *
+  * @details    This macro gets the pending interrupt number.
+  */
+#define I3C_GET_PENDING_INT(i3c)            (((i3c)->CCCDEVS & I3CS_CCCDEVS_PENDINT_Msk) >> I3CS_CCCDEVS_PENDINT_Pos)
+
+/**
+  * @brief      Check Protocol Error Occurred
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @retval     0       Protocol error did not occur
+  * @retval     1       Protocol error occurred
+  *
+  * @details    This macro checks if protocol error occurred. This status can be cleared after receiving GETSTATUS CCC.
+  */
+#define I3C_IS_PROTOCOL_ERR(i3c)            ((((i3c)->CCCDEVS & I3CS_CCCDEVS_PROTERR_Msk) == 0UL)? 0UL:1UL)
+
+/**
+  * @brief      Check Underflow Error Occurred
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @retval     0       Underflow error did not occur
+  * @retval     1       Underflow error occurred
+  *
+  * @details    This macro checks if underflow error occurred. This status can be cleared after receiving GETSTATUS CCC.
+  */
+#define I3C_IS_UNDERFLOW_ERR(i3c)           ((((i3c)->CCCDEVS & I3CS_CCCDEVS_UDFERR_Msk) == 0UL)? 0UL:1UL)
+
+/**
+  * @brief      Check Target Busy Status Occurred
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @retval     0       Target busy status error did not occur
+  * @retval     1       Target busy status occurred
+  *
+  * @details    This macro checks if Target busy status occurred. This status can be cleared after the RESUME operation is complete.
+  */
+#define I3C_IS_TARGET_BUSY(i3c)              ((((i3c)->CCCDEVS & I3CS_CCCDEVS_SLVBUSY_Msk) == 0UL)? 0UL:1UL)
+
+/**
+  * @brief      Check Overflow Error Occurred
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @retval     0       Overflow error did not occur
+  * @retval     1       Overflow error occurred
+  *
+  * @details    This macro checks if overflow error occurred. This status can be cleared after receiving GETSTATUS CCC.
+  */
+#define I3C_IS_OVERFLOW_ERR(i3c)            ((((i3c)->CCCDEVS & I3CS_CCCDEVS_OVFERR_Msk) == 0UL)? 0UL:1UL)
+
+/**
+  * @brief      Check Data Not Ready Status Occurred
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @retval     0       Data not ready status did not occur
+  * @retval     1       Data not ready status occurred
+  *
+  * @details    This macro checks if data not ready status occurred.
+  *             This status can be cleared after receiving GETSTATUS CCC or successful the next Target write transfer.
+  */
+#define I3C_IS_DATA_NOT_READY(i3c)          ((((i3c)->CCCDEVS & I3CS_CCCDEVS_DATNRDY_Msk) == 0UL)? 0UL:1UL)
+
+/**
+  * @brief      Check Buffer Not Available Status Occurred
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @retval     0       Buffer not available status did not occur
+  * @retval     1       Buffer not available status occurred
+  *
+  * @details    This macro checks if buffer not available status occurred.
+  *             This status can be cleared after receiving GETSTATUS CCC or successful the next Target read transfer.
+  */
+#define I3C_IS_BUFFER_NOT_AVAIL(i3c)        ((((i3c)->CCCDEVS & I3CS_CCCDEVS_BFNAVAIL_Msk) == 0UL)? 0UL:1UL)
+
+/**
+  * @brief      Check Frame Error Occurred
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @retval     0       Frame error did not occur
+  * @retval     1       Frame error occurred
+  *
+  * @details    This macro checks if frame error occurred. This status can be cleared after receiving GETSTATUS CCC.
+  */
+#define I3C_IS_FRAME_ERR(i3c)               ((((i3c)->CCCDEVS & I3CS_CCCDEVS_FRAMEERR_Msk) == 0UL)? 0UL:1UL)
+
+
+/*---------------------------------------------------------------------------------------------------------*/
+/*  Static Inline Functions                                                                                */
+/*---------------------------------------------------------------------------------------------------------*/
+/* Declare these inline functions here to avoid MISRA C 2004 rule 8.1 error */
+__STATIC_INLINE int32_t I3C_Enable(I3C_T *i3c);
+__STATIC_INLINE int32_t I3C_Disable(I3C_T *i3c);
+
+/**
+  * @brief      Enable I3C Controller
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @retval     I3C_STS_NO_ERR      No error
+  * @retval     I3C_TIMEOUT_ERR     Enable I3C time-out
+  *
+  * @details    This function is used to enable I3C controller.
+  */
+__STATIC_INLINE int32_t I3C_Enable(I3C_T *i3c)
+{
+    uint32_t u32Timeout;
+
+    /* cppcheck-suppress misra-config */
+    i3c->DEVCTL |= I3CS_DEVCTL_ENABLE_Msk;
+    u32Timeout = (SystemCoreClock / 1000UL);
+    if (u32Timeout == 0UL)
+    {
+        u32Timeout = 0x1000UL;
+    }
+    /* cppcheck-suppress misra-config */
+    while (((i3c->DEVCTL & I3CS_DEVCTL_ENABLE_Msk) != I3CS_DEVCTL_ENABLE_Msk) && (--u32Timeout)) {}
+
+    if (u32Timeout == 0UL)
+    {
+        return I3C_TIMEOUT_ERR;
+    }
+
+    return I3C_STS_NO_ERR;
+}
+
+/**
+  * @brief      Disable I3C Controller
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @retval     I3C_STS_NO_ERR      No error
+  * @retval     I3C_TIMEOUT_ERR     Disable I3C time-out
+  *
+  * @details    This function is used to disable I3C controller.
+  */
+__STATIC_INLINE int32_t I3C_Disable(I3C_T *i3c)
+{
+    uint32_t u32Timeout;
+
+    /* cppcheck-suppress misra-config */
+    i3c->DEVCTL &= ~I3CS_DEVCTL_ENABLE_Msk;
+    u32Timeout = (SystemCoreClock / 1000UL);
+    if (u32Timeout == 0UL)
+    {
+        u32Timeout = 0x1000UL;
+    }
+    /* cppcheck-suppress misra-config */
+    while (((i3c->DEVCTL & I3CS_DEVCTL_ENABLE_Msk) == I3CS_DEVCTL_ENABLE_Msk) && (--u32Timeout)) {}
+
+    if (u32Timeout == 0UL)
+    {
+        return I3C_TIMEOUT_ERR;
+    }
+
+    return I3C_STS_NO_ERR;
+}
+
+
+/* Common APIs */
+int32_t I3C_DeviceInit(I3C_DEVICE_T *dev);
+void    I3C_BusClkConfig(I3C_DEVICE_T *dev);
+void    I3C_PresentStateInfo(I3C_DEVICE_T *dev);
+
+/* Target APIs */
+int32_t I3C_TgtRecv(I3C_DEVICE_T *dev);
+int32_t I3C_TgtSend(I3C_DEVICE_T *dev);
+int32_t I3C_TgtGetSendResult(I3C_DEVICE_T *dev);
+int32_t I3C_TgtIssueIBI(I3C_DEVICE_T *dev);
+void I3C_TgtHandleIntSts(I3C_DEVICE_T *dev);
+void I3C_TgtHandleTransErr(I3C_DEVICE_T *dev);
+
+/** @} end of group I3C_EXPORTED_FUNCTIONS */
+/** @} end of group I3C_Driver */
+/** @} end of group Standard_Driver */
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif //__I3C_H__
