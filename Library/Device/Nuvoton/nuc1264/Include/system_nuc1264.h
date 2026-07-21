@@ -36,7 +36,7 @@ extern uint32_t CyclesPerUs;        /*!< Cycles per micro second              */
 typedef void(*VECTOR_TABLE_Type)(void);
 
 
-#if USE_ASSERT
+#if defined(USE_ASSERT) && (USE_ASSERT)
 /**
  * @brief      Assert Function
  *

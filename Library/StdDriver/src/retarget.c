@@ -12,9 +12,28 @@
 #include "NuMicro.h"
 
 #if defined (__ICCARM__)
+#include <LowLevelIOInterface.h>
+#endif
+
+#if (defined(__GNUC__) && !defined(__ARMCC_VERSION) && !defined(OS_USE_SEMIHOSTING))
+#include <sys/stat.h>
+#endif
+
+#if defined (__ICCARM__)
 # pragma diag_suppress=Pm150
 #endif
 
+// *** <<< Use Configuration Wizard in Context Menu >>> ***
+// <h> HardFault / Assert Debug Message Configuration
+// <e> RETARGET_HARDFAULT_DEBUG
+// <i> Enable HardFault/assert diagnostic printf/fputs output.
+// <i> Keep disabled (0) for production builds.
+#ifndef RETARGET_HARDFAULT_DEBUG
+#define RETARGET_HARDFAULT_DEBUG 0
+#endif
+// </e>
+// </h>
+// <<< end of configuration section >>>
 
 #if defined ( __CC_ARM   )
 #if (__ARMCC_VERSION < 400000)
@@ -36,12 +55,15 @@ void abort(void);
 __attribute__((weak))
 void abort(void)
 {
-    for(;;);
+    for(;;)
+    {
+    }
 }
 
 __attribute__((weak, noreturn))
 void __aeabi_assert(const char* expr, const char* file, int line)
 {
+#if defined(RETARGET_HARDFAULT_DEBUG) && (RETARGET_HARDFAULT_DEBUG == 1)
     char str[12], * p;
 
     fputs("*** assertion failed: ", stderr);
@@ -59,7 +81,11 @@ void __aeabi_assert(const char* expr, const char* file, int line)
         line /= 10;
     }
     fputs(p, stderr);
-
+#else
+    (void)expr; /* silence MISRA 2.7 unused parameter */
+    (void)file;
+    (void)line;
+#endif
     abort();
 
     while(1){}
@@ -102,7 +128,9 @@ void _sys_exit(int return_code)__attribute__((noreturn));
 void _sys_exit(int return_code)
 {
     (void) return_code;
-    while(1);
+    while(1)
+    {
+    }
 }
 
 
@@ -119,7 +147,9 @@ void _sys_exit(int return_code)__attribute__((noreturn));
 void _sys_exit(int return_code)
 {
     (void) return_code;
-    while(1);
+    while(1)
+    {
+    }
 }
 # elif defined(__ARMCC_VERSION) && (__ARMCC_VERSION == 5060000)
 
@@ -137,22 +167,36 @@ void _sys_exit(int return_code)__attribute__((noreturn));
 void _sys_exit(int return_code)
 {
     (void) return_code;
-    while(1);
+    while(1)
+    {
+    }
 }
 # endif
 #endif
 
+/**
+ * @static_deviation
+ * <b>Rule:</b> unusedStructMember (cppcheck native)<br>
+ * <b>Location:</b> struct __FILE::handle<br>
+ * <b>Justification:</b> The @c handle member is mandated by the ARM C library /
+ * IAR DLIB retargeting ABI so that @c __stdout / @c __stdin / @c __stderr have a
+ * valid @c FILE layout. It is never read within this translation unit, but it
+ * cannot be removed without breaking the library's stream binding, so the
+ * unused-member diagnostic is suppressed as a documented deviation.
+ */
 #if !(defined(__ICCARM__) && (__VER__ >= 6010000))
 # if (__ARMCC_VERSION < 6040000)
 struct __FILE
 {
-    int handle; /* Add whatever you need here */
+    /* cppcheck-suppress unusedStructMember */
+    int handle; /* Required by ARM C library retargeting ABI; not read in this file */
 };
 # endif
 #elif(__VER__ >= 8000000)
 struct __FILE
 {
-    int handle; /* Add whatever you need here */
+    /* cppcheck-suppress unusedStructMember */
+    int handle; /* Required by ARM C library retargeting ABI; not read in this file */
 };
 
 #ifndef FILE
@@ -165,6 +209,7 @@ struct __FILE
 #if (defined(__ARMCC_VERSION) || defined(__ICCARM__))
 /* Forward declaration: SH_Return is defined later in this file */
 int32_t SH_Return(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0);
+int32_t SH_DoCommand(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0);
 
 #if defined(__ARMCC_VERSION) && (__ARMCC_VERSION < 6000000)
 /* ARMCC v5: inline assembly function */
@@ -190,15 +235,27 @@ int32_t SH_DoCommand(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
         "BX     R4\n\t"
     );
 }
-#else
+#elif defined(__ICCARM__)
 /* IAR: trigger BKPT then call SH_Return with original arguments */
+/**
+ * @static_deviation
+ * <b>Rule:</b> 17.3<br><b>Location:</b> SH_DoCommand (IAR branch)<br>
+ * <b>Justification:</b> False positive — the MISRA scanner misidentifies the CMSIS
+ * inline-assembly BKPT instruction as an implicit function call. No actual undeclared
+ * function is invoked; this is a compiler intrinsic/inline asm, not fixable in source.
+ */
 int32_t SH_DoCommand(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
 {
+    /* cppcheck-suppress misra-c2012-17.3 */
     __asm volatile("BKPT 0xAB");
     return SH_Return(n32In_R0, n32In_R1, pn32Out_R0);
 }
+#else
+int32_t SH_DoCommand(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
+{
+    return SH_Return(n32In_R0, n32In_R1, pn32Out_R0);
+}
 #endif
-
 #if defined( __ICCARM__ )
 __WEAK
 #else
@@ -211,11 +268,27 @@ uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp);
 int kbhit(void);
 int IsDebugFifoEmpty(void);
 void _ttywrch(int ch);
+
+/**
+ * @static_deviation
+ * <b>Rule:</b> 21.2<br><b>Location:</b> fputc/fgetc/ferror declarations<br>
+ * <b>Justification:</b> These are mandatory C library retargeting hook names required
+ * by the toolchain (ARM C library / IAR DLIB) to override low-level stdio I/O. Renaming
+ * would break retargeting, so the violation is on the reserved declaration itself and
+ * cannot be avoided by adding artificial usage.
+ */
+/* cppcheck-suppress misra-c2012-21.2 */
 int fputc(int ch, FILE *stream);
 
 #if (defined(__ARMCC_VERSION) || defined(__ICCARM__))
+/* cppcheck-suppress misra-c2012-21.2 */
 int fgetc(FILE *stream);
+/* cppcheck-suppress misra-c2012-21.2 */
 int ferror(FILE *stream);
+#endif
+
+#if defined (__ICCARM__)
+size_t __write(int handle, const unsigned char *buf, size_t bufSize);
 #endif
 
 char GetChar(void);
@@ -253,9 +326,13 @@ uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
 #endif
         /* Secure stack used */
         if(lr & 4)
+        {
             sp = (uint32_t *)psp;
+        }
         else
+        {
             sp = (uint32_t *)msp;
+        }
 
 #if defined (__ARM_FEATURE_CMSE) &&  (__ARM_FEATURE_CMSE == 3U)
     }
@@ -263,9 +340,13 @@ uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
     {
         /* Non-secure stack used */
         if(lr & 4)
+        {
             sp = (uint32_t *)__TZ_get_PSP_NS();
+        }
         else
+        {
             sp = (uint32_t *)__TZ_get_MSP_NS();
+        }
 
     }
 #endif
@@ -288,6 +369,7 @@ uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
     /* It is casued by hardfault (Not semihost). Just process the hard fault here. */
     /* TODO: Implement your hardfault handle code here */
 
+#if defined(RETARGET_HARDFAULT_DEBUG) && (RETARGET_HARDFAULT_DEBUG == 1)
     printf("  HardFault!\n\n");
 
     /*
@@ -301,8 +383,11 @@ uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
     printf("pc  = 0x%x\n", sp[6]);
     printf("psr = 0x%x\n", sp[7]);
     */
+#endif
 
-    while(1){}
+    while(1)
+    {
+    }
 
 }
 
@@ -324,7 +409,9 @@ int32_t SH_Return(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
     if(g_ICE_Conneced)
     {
         if(pn32Out_R0)
+        {
             *pn32Out_R0 = n32In_R0;
+        }
 
         return 1;
     }
@@ -336,8 +423,6 @@ int32_t SH_Return(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
 #endif
 #else // defined(DEBUG_ENABLE_SEMIHOST)
 
-int32_t SH_Return(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0);
-
 #if defined( __ICCARM__ )
 __WEAK
 #else
@@ -345,6 +430,7 @@ __attribute__((weak))
 #endif
 uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
 {
+#if defined(RETARGET_HARDFAULT_DEBUG) && (RETARGET_HARDFAULT_DEBUG == 1)
     uint32_t *sp;
     /* It is casued by hardfault. Just process the hard fault */
     /* TODO: Implement your hardfault handle code here */
@@ -370,9 +456,13 @@ uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
     {
         /* Non-secure stack used */
         if(lr & 4)
+        {
             sp = (uint32_t *)__TZ_get_PSP_NS();
+        }
         else
+        {
             sp = (uint32_t *)__TZ_get_MSP_NS();
+        }
 
     }
 #endif
@@ -393,13 +483,21 @@ uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
 
     /* Or *sp to remove compiler warning */
     while(1U|*sp){}
-
+#else
+    (void)lr; /* silence MISRA 2.7 unused parameter */
+    (void)msp;
+    (void)psp;
+    while(1U){}
+#endif
     return lr;
 }
 
 
 int32_t SH_Return(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
 {
+    (void)n32In_R0;
+    (void)n32In_R1;
+    (void)pn32Out_R0;
     return 0;
 }
 
@@ -444,7 +542,10 @@ void SendChar_ToUART(int ch)
         if(ch == '\n')
         {
             i32Tmp = i32Head+1;
-            if(i32Tmp > BUF_SIZE) i32Tmp = 0;
+            if(i32Tmp > BUF_SIZE)
+            {
+                i32Tmp = 0;
+            }
             if(i32Tmp != i32Tail)
             {
                 u8Buf[i32Head] = '\r';
@@ -454,7 +555,10 @@ void SendChar_ToUART(int ch)
 
         // Push char
         i32Tmp = i32Head+1;
-        if(i32Tmp > BUF_SIZE) i32Tmp = 0;
+        if(i32Tmp > BUF_SIZE)
+        {
+            i32Tmp = 0;
+        }
         if(i32Tmp != i32Tail)
         {
             u8Buf[i32Head] = ch;
@@ -465,14 +569,19 @@ void SendChar_ToUART(int ch)
     else
     {
         if(i32Tail == i32Head)
+        {
             return;
+        }
     }
 
     // pop char
     do
     {
         i32Tmp = i32Tail + 1;
-        if(i32Tmp > BUF_SIZE) i32Tmp = 0;
+        if(i32Tmp > BUF_SIZE)
+        {
+            i32Tmp = 0;
+        }
 
         if((DEBUG_PORT->FSR & UART_FSR_TX_FULL_Msk) == 0)
         {
@@ -480,7 +589,9 @@ void SendChar_ToUART(int ch)
             i32Tail = i32Tmp;
         }
         else
+        {
             break; // FIFO full
+        }
     } while(i32Tail != i32Head);
 }
 #endif
@@ -519,7 +630,9 @@ void SendChar(int ch)
             int i;
 
             for(i = 0; i < g_buf_len; i++)
+            {
                 SendChar_ToUART(g_buf[i]);
+            }
             g_buf_len = 0;
 # endif
         }
@@ -546,7 +659,9 @@ char GetChar(void)
     while(SH_DoCommand(0x7, 0, &nRet) != 0)
     {
         if(nRet != 0)
+        {
             return (char)nRet;
+        }
     }
 # else
     int nRet;
@@ -660,40 +775,38 @@ int fputc(int ch, FILE *stream)
     return ch;
 }
 #if defined (__ICCARM__)
-	#include <LowLevelIOInterface.h>
-	size_t __write(int handle, const unsigned char *buf, size_t bufSize)
-	{
-			size_t nChars = 0;
+    size_t __write(int handle, const unsigned char *buf, size_t bufSize)
+    {
+        size_t nChars = 0U;
+        size_t u32Remaining = bufSize;
+        const unsigned char *pu8Buf = buf;
 
-			/* Check for the command to flush all handles */
-			if (handle == -1)
-			{
-					return 0;
-			}
+        /* Check for the command to flush all handles */
+        if (handle == -1)
+        {
+            return 0U;
+        }
 
-			/* Check for stdout and stderr (only necessary if FILE descriptors are enabled.) */
-			if (handle != 1 && handle != 2)
-			{
-					return -1;
-			}
+        /* Check for stdout and stderr (only necessary if FILE descriptors are enabled.) */
+        if ((handle != 1) && (handle != 2))
+        {
+            return (size_t)-1;
+        }
 
-			for (/* Empty */; bufSize > 0; --bufSize)
-			{
-					//lcdIO = *buf;
-					SendChar_ToUART(*buf);
-					++buf;
-					++nChars;
-			}
+        for (/* Empty */; u32Remaining > 0U; --u32Remaining)
+        {
+            SendChar_ToUART(*pu8Buf);
+            ++pu8Buf;
+            ++nChars;
+        }
 
-			return nChars;
-	}
+        return nChars;
+    }
 #endif
 
 #if (defined(__GNUC__) && !defined(__ARMCC_VERSION))
 
 #if !defined(OS_USE_SEMIHOSTING)
-
-#include <sys/stat.h>
 
 int _write (int fd, char *ptr, int len)
 {
@@ -701,11 +814,15 @@ int _write (int fd, char *ptr, int len)
 
     while(i--) {
         if(*ptr == '\n') {
-            while(DEBUG_PORT->FIFOSTS & UART_FIFOSTS_TXFULL_Msk);
+            while(DEBUG_PORT->FIFOSTS & UART_FIFOSTS_TXFULL_Msk)
+            {
+            }
             DEBUG_PORT->DAT = '\r';
         }
 
-        while(DEBUG_PORT->FIFOSTS & UART_FIFOSTS_TXFULL_Msk);
+        while(DEBUG_PORT->FIFOSTS & UART_FIFOSTS_TXFULL_Msk)
+        {
+        }
         DEBUG_PORT->DAT = *ptr++;
 
     }
@@ -715,7 +832,9 @@ int _write (int fd, char *ptr, int len)
 int _read (int fd, char *ptr, int len)
 {
 
-    while((DEBUG_PORT->FIFOSTS & UART_FIFOSTS_RXEMPTY_Msk) != 0);
+    while((DEBUG_PORT->FIFOSTS & UART_FIFOSTS_RXEMPTY_Msk) != 0)
+    {
+    }
     *ptr = DEBUG_PORT->DAT;
     return 1;
 
@@ -813,7 +932,9 @@ void __exit(int return_code)
     if(SH_DoCommand(0x18, 0x20026, NULL) == 0)
     {
         /* Make sure all message is print out */
-        while(IsDebugFifoEmpty() == 0);
+        while(IsDebugFifoEmpty() == 0)
+        {
+        }
     }
 label:
     goto label;  /* endless loop */
@@ -826,7 +947,9 @@ void _sys_exit(int return_code)
     if(SH_DoCommand(0x18, 0x20026, NULL) == 0)
     {
         /* Make sure all message is print out */
-        while(IsDebugFifoEmpty() == 0);
+        while(IsDebugFifoEmpty() == 0)
+        {
+        }
     }
 label:
     goto label;  /* endless loop */
