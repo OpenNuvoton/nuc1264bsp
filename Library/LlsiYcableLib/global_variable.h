@@ -68,6 +68,8 @@ enum eColorTable
 
 #define TOTAL_LED_AREA 6U
 /* LED Gen2 amount setting */
+/* Note: The definition of LED strip count and LED number will affect the compiled SRAM size.
+ *       For every 10 additional LEDs, approximately 0.03K more SRAM space is required. */
 #define LED_GEN2_MAX_SUPPORT_PORT   TOTAL_LED_AREA
 #define LED_GEN2_MAX_STRIP_COUNT    1U
 #define LED_GEN2_DEFAULT_LED_NUMBER 30U

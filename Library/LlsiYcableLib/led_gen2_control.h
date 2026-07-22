@@ -120,6 +120,7 @@ typedef struct
 extern __attribute__((aligned(4))) volatile LED_Gen2_Ctrl_T Gen2_Ctrl;
 extern void * const Gen2Mode_Function[LED_MODE_COUNT];
 extern volatile DSCT_T* LED_Gen2_PDMA_DESC[LED_GEN2_MAX_SUPPORT_PORT];
+extern volatile uint8_t LED_Gen2_Detect_Err_Code;
 /** @endcond HIDDEN_SYMBOLS */
 
 /** @addtogroup LED_Gen2_Control_EXPORTED_FUNCTIONS LED Gen2 Control Exported Functions
@@ -154,8 +155,8 @@ void CAPTURE_TIMER_HANDLER(void);
 #elif (LED_GEN2_CAPTURE_SOURCE == LED_GEN2_CAPTURE_BPWM)
 void CAPTURE_BPWM_HANDLER(void);
 #endif
-void GPB_IRQHandler(void);
-void GPC_IRQHandler(void);
+void GPAB_IRQHandler(void);
+void GPCDF_IRQHandler(void);
 
 /*@}*/ /* end of group LED_Gen2_Control_EXPORTED_FUNCTIONS */
 
