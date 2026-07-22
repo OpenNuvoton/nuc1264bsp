@@ -49,10 +49,6 @@ extern "C"
 #define TIMER_CAPTURE_SOURCE_FROM_PIN           (0UL << TIMER_CTL_CAPSRC_Pos)      /*!< The capture source is from TMx_EXT pin \hideinitializer */
 #define TIMER_CAPTURE_SOURCE_FROM_INTERNAL      (1UL << TIMER_CTL_CAPSRC_Pos)      /*!< The capture source is from internal ACMPx signal or clock source \hideinitializer */
 
-#define TIMER_INTER_CAPTURE_SOURCE_ACMP0        (0UL << TIMER_EXTCTL_ICAPSEL_Pos) /*!< Capture source from internal ACMP0 output signal \hideinitializer */
-#define TIMER_INTER_CAPTURE_SOURCE_ACMP1        (1UL << TIMER_EXTCTL_ICAPSEL_Pos) /*!< Capture source from internal ACMP1 output signal \hideinitializer */
-#define TIMER_INTER_CAPTURE_SOURCE_ACMP2        (2UL << TIMER_EXTCTL_ICAPSEL_Pos) /*!< Capture source from internal ACMP2 output signal \hideinitializer */
-#define TIMER_INTER_CAPTURE_SOURCE_ACMP3        (3UL << TIMER_EXTCTL_ICAPSEL_Pos) /*!< Capture source from internal ACMP3 output signal \hideinitializer */
 #define TIMER_INTER_CAPTURE_SOURCE_LIRC         (5UL << TIMER_EXTCTL_ICAPSEL_Pos) /*!< Capture source from LIRC \hideinitializer */
 
 #define TIMER_TRGSEL_TIMEOUT_EVENT              (0UL << TIMER_CTL_TRGSSEL_Pos)     /*!< Select internal trigger source from timer time-out event */
@@ -60,7 +56,6 @@ extern "C"
 #define TIMER_TRG_TO_BPWM01                     (TIMER_CTL_TRGBPWM01_Msk)          /*!< Each timer event as BPWM01 counter clock source */
 #define TIMER_TRG_TO_BPWM23                     (TIMER_CTL_TRGBPWM23_Msk)          /*!< Each timer event as BPWM23 counter clock source */
 #define TIMER_TRG_TO_ADC                        (TIMER_CTL_TRGADC_Msk)             /*!< Each timer event to start ADC conversion */
-#define TIMER_TRG_TO_DAC                        (TIMER_CTL_TRGDAC_Msk)             /*!< Each timer event to start DAC conversion. */
 #define TIMER_TRG_TO_PDMA                       (TIMER_CTL_TRGPDMA_Msk)            /*!< Each timer event to trigger PDMA transfer */
 
 #define TIMER_TIMEOUT_ERR                       (-1L)                             /*!< TIMER operation abort due to timeout error \hideinitializer */
@@ -160,14 +155,14 @@ __STATIC_INLINE void TIMER_EnableInt(TIMER_T *timer);
 __STATIC_INLINE void TIMER_DisableInt(TIMER_T *timer);
 __STATIC_INLINE void TIMER_EnableCaptureInt(TIMER_T *timer);
 __STATIC_INLINE void TIMER_DisableCaptureInt(TIMER_T *timer);
-__STATIC_INLINE uint32_t TIMER_GetIntFlag(TIMER_T *timer);
+__STATIC_INLINE uint32_t TIMER_GetIntFlag(const TIMER_T *timer);
 __STATIC_INLINE void TIMER_ClearIntFlag(TIMER_T *timer);
-__STATIC_INLINE uint32_t TIMER_GetCaptureIntFlag(TIMER_T *timer);
+__STATIC_INLINE uint32_t TIMER_GetCaptureIntFlag(const TIMER_T *timer);
 __STATIC_INLINE void TIMER_ClearCaptureIntFlag(TIMER_T *timer);
-__STATIC_INLINE uint32_t TIMER_GetWakeupFlag(TIMER_T *timer);
+__STATIC_INLINE uint32_t TIMER_GetWakeupFlag(const TIMER_T *timer);
 __STATIC_INLINE void TIMER_ClearWakeupFlag(TIMER_T *timer);
-__STATIC_INLINE uint32_t TIMER_GetCaptureData(TIMER_T *timer);
-__STATIC_INLINE uint32_t TIMER_GetCounter(TIMER_T *timer);
+__STATIC_INLINE uint32_t TIMER_GetCaptureData(const TIMER_T *timer);
+__STATIC_INLINE uint32_t TIMER_GetCounter(const TIMER_T *timer);
 
 
 /**
@@ -378,7 +373,7 @@ static __INLINE void TIMER_DisableCaptureInt(TIMER_T *timer)
   *
   * @details    This function indicates timer time-out interrupt occurred or not.
   */
-static __INLINE uint32_t TIMER_GetIntFlag(TIMER_T *timer)
+static __INLINE uint32_t TIMER_GetIntFlag(const TIMER_T *timer)
 {
     return ((timer->INTSTS & TIMER_INTSTS_TIF_Msk) ? 1 : 0);
 }
@@ -407,9 +402,9 @@ static __INLINE void TIMER_ClearIntFlag(TIMER_T *timer)
   *
   * @details    This function indicates timer capture trigger interrupt occurred or not.
   */
-static __INLINE uint32_t TIMER_GetCaptureIntFlag(TIMER_T *timer)
+static __INLINE uint32_t TIMER_GetCaptureIntFlag(const TIMER_T *timer)
 {
-    return timer->EINTSTS;
+    return ((timer->EINTSTS & TIMER_EINTSTS_CAPIF_Msk) ? 1 : 0) ;
 }
 
 /**
@@ -436,9 +431,9 @@ static __INLINE void TIMER_ClearCaptureIntFlag(TIMER_T *timer)
   *
   * @details    This function indicates timer interrupt event has waked up system or not.
   */
-static __INLINE uint32_t TIMER_GetWakeupFlag(TIMER_T *timer)
+static __INLINE uint32_t TIMER_GetWakeupFlag(const TIMER_T *timer)
 {
-    return (timer->INTSTS & TIMER_INTSTS_TWKF_Msk ? 1 : 0);
+    return ((timer->INTSTS & TIMER_INTSTS_TWKF_Msk) ? 1 : 0);
 }
 
 /**
@@ -464,7 +459,7 @@ static __INLINE void TIMER_ClearWakeupFlag(TIMER_T *timer)
   *
   * @details    This function reports the current 24-bit timer capture value.
   */
-static __INLINE uint32_t TIMER_GetCaptureData(TIMER_T *timer)
+static __INLINE uint32_t TIMER_GetCaptureData(const TIMER_T *timer)
 {
     return timer->CAP;
 }
@@ -478,7 +473,7 @@ static __INLINE uint32_t TIMER_GetCaptureData(TIMER_T *timer)
   *
   * @details    This function reports the current 24-bit timer counter value.
   */
-static __INLINE uint32_t TIMER_GetCounter(TIMER_T *timer)
+static __INLINE uint32_t TIMER_GetCounter(const TIMER_T *timer)
 {
     return timer->CNT;
 }
@@ -492,7 +487,7 @@ void TIMER_DisableCapture(TIMER_T *timer);
 void TIMER_CaptureSelect(TIMER_T *timer, uint32_t u32Src);
 void TIMER_EnableEventCounter(TIMER_T *timer, uint32_t u32Edge);
 void TIMER_DisableEventCounter(TIMER_T *timer);
-uint32_t TIMER_GetModuleClock(TIMER_T *timer);
+uint32_t TIMER_GetModuleClock(const TIMER_T *timer);
 void TIMER_EnableFreqCounter(TIMER_T *timer, uint32_t u32DropCount, uint32_t u32Timeout, uint32_t u32EnableInt);
 void TIMER_DisableFreqCounter(TIMER_T *timer);
 void TIMER_SetTriggerSource(TIMER_T *timer, uint32_t u32Src);

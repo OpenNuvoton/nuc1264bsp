@@ -28,7 +28,7 @@
 /**
     @addtogroup TIMER Timer Controller(TIMER)
     Memory Mapped Structure for TIMER Controller
-    @{ 
+    @{
 */
 
 typedef struct
@@ -45,13 +45,13 @@ typedef struct
      * |        |          |Timer input clock or event source is divided by (PSC+1) before it is fed to the timer up counter.
      * |        |          |If this field is 0 (PSC = 0), then there is no scaling.
      * |        |          |Note: Update prescale counter value will reset internal 8-bit prescale counter and 24-bit up counter value.
-     * |[8]     |TRGPDMA   |Trigger PDMA Enable Bit  
-     * |        |          |If this bit is set to 1, timer time-out interrupt or capture interrupt can trigger PDMA. 
+     * |[8]     |TRGPDMA   |Trigger PDMA Enable Bit
+     * |        |          |If this bit is set to 1, timer time-out interrupt or capture interrupt can trigger PDMA.
      * |        |          |0 = Timer interrupt trigger PDMA Disabled.
      * |        |          |1 = Timer interrupt trigger PDMA Enabled.
      * |        |          |Note: If TRGSSEL (TIMERx_CTL[18]) = 0, time-out interrupt signal will trigger PDMA. If TRGSSEL (TIMERx_CTL[18]) = 1, capture interrupt signal will trigger PDMA.
-     * |[9]     |TRGBPWM23 |Trigger BPWM23 Enable Bit  
-     * |        |          |If this bit is set to 1, timer time-out interrupt or capture interrupt can trigger BPWM23. 
+     * |[9]     |TRGBPWM23 |Trigger BPWM23 Enable Bit
+     * |        |          |If this bit is set to 1, timer time-out interrupt or capture interrupt can trigger BPWM23.
      * |        |          |0 = Timer interrupt trigger BPWM23 Disabled.
      * |        |          |1 = Timer interrupt trigger BPWM23 Enabled.
      * |        |          |Note: If TRGSSEL (TIMERx_CTL[18]) = 0, time-out interrupt signal will trigger BPWM23. If TRGSSEL (TIMERx_CTL[18]) = 1, capture interrupt signal will trigger BPWM23.
@@ -65,21 +65,16 @@ typedef struct
      * |[16]    |CAPSRC    |Capture Pin Source Selection
      * |        |          |0 = Capture Function source is from TMx_EXT (x= 0~3) pin.
      * |        |          |1 = Capture Function source is from LIRC.
-     * |[18]    |TRGSSEL   |Trigger Source Select Bit  
+     * |[18]    |TRGSSEL   |Trigger Source Select Bit
      * |        |          |This bit is used to select trigger source is from Timer time-out interrupt signal or capture interrupt signal.
      * |        |          |0 = Timer time-out interrupt signal is used to trigger BPWM, ADC and PDMA.
      * |        |          |1 = Capture interrupt signal is used to trigger BPWM, ADC and PDMA.
-     * |[19]    |TRGBPWM01 |Trigger BPWM01 Enable Bit  
-     * |        |          |If this bit is set to 1, timer time-out interrupt or capture interrupt can trigger BPWM01. 
+     * |[19]    |TRGBPWM01 |Trigger BPWM01 Enable Bit
+     * |        |          |If this bit is set to 1, timer time-out interrupt or capture interrupt can trigger BPWM01.
      * |        |          |0 = Timer interrupt trigger BPWM01 Disabled.
      * |        |          |1 = Timer interrupt trigger BPWM01 Enabled.
      * |        |          |Note: If TRGSSEL (TIMERx_CTL[18]) = 0, time-out interrupt signal will trigger BPWM01. If TRGSSEL (TIMERx_CTL[18]) = 1, capture interrupt signal will trigger BPWM01.
-     * |[20]    |TRGDAC    |Trigger DAC Enable Bit  
-     * |        |          |If this bit is set to 1, timer time-out interrupt or capture interrupt can trigger DAC. 
-     * |        |          |0 = Timer interrupt trigger DAC Disabled.
-     * |        |          |1 = Timer interrupt trigger DAC Enabled.
-     * |        |          |Note: If TRGSSEL (TIMERx_CTL[18]) = 0, time-out interrupt signal will trigger DAC. If TRGSSEL (TIMERx_CTL[18]) = 1, capture interrupt signal will trigger DAC.
-     * |[21]    |TRGADC    |Trigger ADC Enable Bit 
+     * |[21]    |TRGADC    |Trigger ADC Enable Bit
      * |        |          |If this bit is set to 1, timer time-out interrupt or capture interrupt can trigger ADC.
      * |        |          |0 = Timer interrupt trigger ADC Disabled.
      * |        |          |1 = Timer interrupt trigger ADC Enabled.
@@ -207,14 +202,9 @@ typedef struct
      * |        |          |0 = TMx (x= 0~3) pin de-bounce Disabled.
      * |        |          |1 = TMx (x= 0~3) pin de-bounce Enabled.
      * |        |          |Note: If this bit is enabled, the edge detection of TMx pin is detected with de-bounce circuit.
-     * |[8]     |ICAPSEL   |Internal Capture Source Select
-     * |        |          |000 = Capture Function source is from internal ACMP0 output signal.
-     * |        |          |001 = Capture Function source is from internal ACMP1 output signal.
-     * |        |          |010 = Capture Function source is from internal ACMP2 output signal.
-     * |        |          |011 = Capture Function source is from internal ACMP3 output signal.
-     * |        |          |100 = Reserved.
+     * |[10:8]  |ICAPSEL   |Internal Capture Source Select
      * |        |          |101 = Capture Function source is from LIRC.
-     * |        |          |110, 111 = Reserved.
+     * |        |          |Others = Reserved.
      * |        |          |Note: These bits only available when CAPSRC (TIMERx_CTL[16]) is 1.
      * @var TIMER_T::EINTSTS
      * Offset: 0x18  Timer0 External Interrupt Status Register
@@ -244,7 +234,7 @@ typedef struct
 /**
     @addtogroup TIMER_CONST TIMER Bit Field Definition
     Constant Definitions for TIMER Controller
-    @{ 
+    @{
 */
 
 #define TIMER_CTL_PSC_Pos                (0)                                               /*!< TIMER_T::CTL: PSC Position             */
@@ -267,9 +257,6 @@ typedef struct
 
 #define TIMER_CTL_TRGBPWM01_Pos          (19)                                              /*!< TIMER_T::CTL: TRGBPWM01 Position        */
 #define TIMER_CTL_TRGBPWM01_Msk          (0x1ul << TIMER_CTL_TRGBPWM01_Pos)                /*!< TIMER_T::CTL: TRGBPWM01 Mask            */
-
-#define TIMER_CTL_TRGDAC_Pos             (20)                                              /*!< TIMER_T::CTL: TRGDAC Position           */
-#define TIMER_CTL_TRGDAC_Msk             (0x1ul << TIMER_CTL_TRGDAC_Pos)                   /*!< TIMER_T::CTL: TRGDAC Mask               */
 
 #define TIMER_CTL_TRGADC_Pos             (21)                                              /*!< TIMER_T::CTL: TRGADC Position           */
 #define TIMER_CTL_TRGADC_Msk             (0x1ul << TIMER_CTL_TRGADC_Pos)                   /*!< TIMER_T::CTL: TRGADC Mask               */

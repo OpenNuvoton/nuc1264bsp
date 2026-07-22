@@ -42,29 +42,34 @@
 uint32_t TIMER_Open(TIMER_T *timer, uint32_t u32Mode, uint32_t u32Freq)
 {
     uint32_t u32Clk = TIMER_GetModuleClock(timer);
-    uint32_t u32Cmpr = 0, u32Prescale = 0;
+    uint32_t u32Cmpr = 0U;
+    uint32_t u32Prescale = 0U;
 
     // Fastest possible timer working freq is (u32Clk / 2). While cmpr = 2, pre-scale = 0.
-    if(u32Freq > (u32Clk / 2))
+    if (u32Freq > (u32Clk / 2U))
     {
-        u32Cmpr = 2;
+        u32Cmpr = 2U;
     }
     else
     {
-        if(u32Clk > 64000000)
+        if (u32Clk > 64000000U)
         {
-            u32Prescale = 7;    // real prescaler value is 8
+            u32Prescale = 7U;    // real prescaler value is 8
             u32Clk >>= 3;
         }
-        else if(u32Clk > 32000000)
+        else if (u32Clk > 32000000U)
         {
-            u32Prescale = 3;    // real prescaler value is 4
+            u32Prescale = 3U;    // real prescaler value is 4
             u32Clk >>= 2;
         }
-        else if(u32Clk > 16000000)
+        else if (u32Clk > 16000000U)
         {
-            u32Prescale = 1;    // real prescaler value is 2
+            u32Prescale = 1U;    // real prescaler value is 2
             u32Clk >>= 1;
+        }
+        else
+        {
+            /* Do nothing */
         }
 
         u32Cmpr = u32Clk / u32Freq;
@@ -73,7 +78,7 @@ uint32_t TIMER_Open(TIMER_T *timer, uint32_t u32Mode, uint32_t u32Freq)
     timer->CTL = u32Mode | u32Prescale;
     timer->CMP = u32Cmpr;
 
-    return(u32Clk / (u32Cmpr * (u32Prescale + 1)));
+    return (u32Clk / (u32Cmpr * (u32Prescale + 1U)));
 }
 
 /**
@@ -87,8 +92,8 @@ uint32_t TIMER_Open(TIMER_T *timer, uint32_t u32Mode, uint32_t u32Freq)
   */
 void TIMER_Close(TIMER_T *timer)
 {
-    timer->CTL = 0;
-    timer->EXTCTL = 0;
+    timer->CTL = 0U;
+    timer->EXTCTL = 0U;
 }
 
 /**
@@ -106,60 +111,85 @@ void TIMER_Close(TIMER_T *timer)
 void TIMER_Delay(TIMER_T *timer, uint32_t u32Usec)
 {
     uint32_t u32Clk = TIMER_GetModuleClock(timer);
-    uint32_t u32Prescale = 0, delay = (SystemCoreClock / u32Clk) + 1;
-    uint32_t u32Cmpr, u32NsecPerTick;
+    uint32_t u32Prescale = 0U;
+    uint32_t u32Delay = (SystemCoreClock / u32Clk) + 1U;
+    uint32_t u32Cmpr;
+    uint32_t u32NsecPerTick;
+    uint32_t u32UsecLimit;
 
     // Clear current timer configuration/
-    timer->CTL = 0;
-    timer->EXTCTL = 0;
+    timer->CTL = 0U;
+    timer->EXTCTL = 0U;
 
-    if(u32Clk <= 1000000)   // min delay is 1000 us if timer clock source is <= 1 MHz
-    {
-        if(u32Usec < 1000)
-            u32Usec = 1000;
-        if(u32Usec > 1000000)
-            u32Usec = 1000000;
-    }
-    else
-    {
-        if(u32Usec < 100)
-            u32Usec = 100;
-        if(u32Usec > 1000000)
-            u32Usec = 1000000;
-    }
+    u32UsecLimit = u32Usec;
 
-    if(u32Clk <= 1000000)
+    if (u32Clk <= 1000000U)   // min delay is 1000 us if timer clock source is <= 1 MHz
     {
-        u32Prescale = 0;
-        u32NsecPerTick = 1000000000 / u32Clk;
-        u32Cmpr = (u32Usec * 1000) / u32NsecPerTick;
-    }
-    else
-    {
-        if(u32Clk > 64000000)
+        if (u32UsecLimit < 1000U)
         {
-            u32Prescale = 7;    // real prescaler value is 8
-            u32Clk >>= 3;
+            u32UsecLimit = 1000U;
         }
-        else if(u32Clk > 32000000)
+        else if (u32UsecLimit > 1000000U)
         {
-            u32Prescale = 3;    // real prescaler value is 4
-            u32Clk >>= 2;
-        }
-        else if(u32Clk > 16000000)
-        {
-            u32Prescale = 1;    // real prescaler value is 2
-            u32Clk >>= 1;
-        }
-
-        if(u32Usec < 250)
-        {
-            u32Cmpr = (u32Usec * u32Clk) / 1000000;
+            u32UsecLimit = 1000000U;
         }
         else
         {
-            u32NsecPerTick = 1000000000 / u32Clk;
-            u32Cmpr = (u32Usec * 1000) / u32NsecPerTick;
+            /* Do nothing */
+        }
+    }
+    else
+    {
+        if (u32UsecLimit < 100U)
+        {
+            u32UsecLimit = 100U;
+        }
+        else if (u32UsecLimit > 1000000U)
+        {
+            u32UsecLimit = 1000000U;
+        }
+        else
+        {
+            /* Do nothing */
+        }
+    }
+
+    if (u32Clk <= 1000000U)
+    {
+        u32Prescale = 0U;
+        u32NsecPerTick = 1000000000U / u32Clk;
+        u32Cmpr = (u32UsecLimit * 1000U) / u32NsecPerTick;
+    }
+    else
+    {
+        if (u32Clk > 64000000U)
+        {
+            u32Prescale = 7U;    // real prescaler value is 8
+            u32Clk >>= 3;
+        }
+        else if (u32Clk > 32000000U)
+        {
+            u32Prescale = 3U;    // real prescaler value is 4
+            u32Clk >>= 2;
+        }
+        else if (u32Clk > 16000000U)
+        {
+            u32Prescale = 1U;    // real prescaler value is 2
+            u32Clk >>= 1;
+        }
+        else
+        {
+            /* Do nothing */
+        }
+
+        if (u32UsecLimit < 250U)
+        {
+            u32Cmpr = (u32UsecLimit * u32Clk) / 1000000U;
+        }
+        else
+        {
+            u32NsecPerTick = 1000000000U / u32Clk;
+            u32Cmpr = (u32UsecLimit * 1000U) / u32NsecPerTick;
         }
     }
 
@@ -168,12 +198,15 @@ void TIMER_Delay(TIMER_T *timer, uint32_t u32Usec)
 
     // When system clock is faster than timer clock, it is possible timer active bit cannot set in time while we check it.
     // And the while loop below return immediately, so put a tiny delay here allowing timer start counting and raise active flag.
-    for(; delay > 0; delay--)
+    for (; u32Delay > 0U; u32Delay--)
     {
+        // cppcheck-suppress misra-c2012-17.3
         __NOP();
     }
 
-    while(timer->CTL & TIMER_CTL_ACTSTS_Msk);
+    while ((timer->CTL & TIMER_CTL_ACTSTS_Msk) != 0U)
+    {
+    }
 }
 
 /**
@@ -276,23 +309,36 @@ void TIMER_DisableEventCounter(TIMER_T *timer)
   * @details    This API is used to get the timer clock frequency.
   * @note       This API cannot return correct clock rate if timer source is from external clock input.
   */
-uint32_t TIMER_GetModuleClock(TIMER_T *timer)
+uint32_t TIMER_GetModuleClock(const TIMER_T *timer)
 {
-    uint32_t u32Src, u32Clk;
-    const uint32_t au32Clk[] = {0, 0, 0, 0, 0, __LIRC, 0, (__HIRC>>1)};
+    // cppcheck-suppress-begin misra-c2012-10.4
+    uint32_t u32TimerBase;
+    uint32_t u32Src;
+    uint32_t u32Clk;
+    const uint32_t au32Clk[] = {0U, 0U, 0U, 0U, 0U, __LIRC, 0U, (__HIRC >> 1U)};
 
-    if(timer == TIMER0)
-        u32Src = (CLK->CLKSEL1 & CLK_CLKSEL1_TMR0SEL_Msk) >> CLK_CLKSEL1_TMR0SEL_Pos;
-    else if(timer == TIMER1)
-        u32Src = (CLK->CLKSEL1 & CLK_CLKSEL1_TMR1SEL_Msk) >> CLK_CLKSEL1_TMR1SEL_Pos;
-    else if(timer == TIMER2)
-        u32Src = (CLK->CLKSEL1 & CLK_CLKSEL1_TMR2SEL_Msk) >> CLK_CLKSEL1_TMR2SEL_Pos;
-    else  // Timer 3
-        u32Src = (CLK->CLKSEL1 & CLK_CLKSEL1_TMR3SEL_Msk) >> CLK_CLKSEL1_TMR3SEL_Pos;
+    u32TimerBase = (uint32_t)timer;
 
-    if(u32Src == 2)
+    if (u32TimerBase == (uint32_t)TIMER0)
     {
-        if((timer == TIMER0) || (timer == TIMER1))
+        u32Src = (CLK->CLKSEL1 & CLK_CLKSEL1_TMR0SEL_Msk) >> CLK_CLKSEL1_TMR0SEL_Pos;
+    }
+    else if (u32TimerBase == (uint32_t)TIMER1)
+    {
+        u32Src = (CLK->CLKSEL1 & CLK_CLKSEL1_TMR1SEL_Msk) >> CLK_CLKSEL1_TMR1SEL_Pos;
+    }
+    else if (u32TimerBase == (uint32_t)TIMER2)
+    {
+        u32Src = (CLK->CLKSEL1 & CLK_CLKSEL1_TMR2SEL_Msk) >> CLK_CLKSEL1_TMR2SEL_Pos;
+    }
+    else  // Timer 3
+    {
+        u32Src = (CLK->CLKSEL1 & CLK_CLKSEL1_TMR3SEL_Msk) >> CLK_CLKSEL1_TMR3SEL_Pos;
+    }
+
+    if (u32Src == 2U)
+    {
+        if ((u32TimerBase == (uint32_t)TIMER0) || (u32TimerBase == (uint32_t)TIMER1))
         {
             u32Clk = CLK_GetPCLK0Freq();
         }
@@ -305,6 +351,8 @@ uint32_t TIMER_GetModuleClock(TIMER_T *timer)
     {
         u32Clk = au32Clk[u32Src];
     }
+
+    // cppcheck-suppress-end misra-c2012-10.4
 
     return u32Clk;
 }
@@ -329,10 +377,14 @@ void TIMER_EnableFreqCounter(TIMER_T *timer, uint32_t u32DropCount, uint32_t u32
 {
     TIMER_T *t;    // store the timer base to configure compare value
 
+    (void)u32DropCount;
+    (void)u32Timeout;
+
+    // cppcheck-suppress misra-c2012-10.4
     t = (timer == TIMER0) ? TIMER1 : TIMER3;
 
-    t->CMP = 0xFFFFFF;
-    t->EXTCTL = u32EnableInt ? TIMER_EXTCTL_CAPIEN_Msk : 0;
+    t->CMP = 0xFFFFFFUL;
+    t->EXTCTL = (u32EnableInt != 0U) ? TIMER_EXTCTL_CAPIEN_Msk : 0U;
     timer->CTL = TIMER_CTL_INTRGEN_Msk | TIMER_CTL_CNTEN_Msk;
 
     return;
@@ -373,14 +425,13 @@ void TIMER_SetTriggerSource(TIMER_T *timer, uint32_t u32Src)
   *                         - \ref TIMER_TRG_TO_BPWM01
   *                         - \ref TIMER_TRG_TO_BPWM23
   *                         - \ref TIMER_TRG_TO_ADC
-  *                         - \ref TIMER_TRG_TO_DAC
   *                         - \ref TIMER_TRG_TO_PDMA
   *
   * @return     None
   */
 void TIMER_SetTriggerTarget(TIMER_T *timer, uint32_t u32Mask)
 {
-    timer->CTL = (timer->CTL & ~(TIMER_CTL_TRGBPWM01_Msk | TIMER_CTL_TRGBPWM23_Msk | TIMER_CTL_TRGADC_Msk | TIMER_CTL_TRGDAC_Msk | TIMER_CTL_TRGPDMA_Msk)) | (u32Mask);
+    timer->CTL = (timer->CTL & ~(TIMER_CTL_TRGBPWM01_Msk | TIMER_CTL_TRGBPWM23_Msk | TIMER_CTL_TRGADC_Msk | TIMER_CTL_TRGPDMA_Msk)) | (u32Mask);
 }
 
 /**
@@ -401,15 +452,21 @@ int32_t TIMER_ResetCounter(TIMER_T *timer)
 
     timer->CTL |= TIMER_CTL_RSTCNT_Msk;
     /* Takes 2~3 ECLKs to reset timer counter */
-    u32Delay = (SystemCoreClock / TIMER_GetModuleClock(timer)) * 3;
-    while(((timer->CTL&TIMER_CTL_RSTCNT_Msk) == TIMER_CTL_RSTCNT_Msk) && (--u32Delay))
+    u32Delay = (SystemCoreClock / TIMER_GetModuleClock(timer)) * 3U;
+    while (((timer->CTL & TIMER_CTL_RSTCNT_Msk) == TIMER_CTL_RSTCNT_Msk) && (--u32Delay != 0U))
     {
+        // cppcheck-suppress misra-c2012-17.3
         __NOP();
     }
 
     timer->CTL = reg;
 
-    return u32Delay > 0 ? 0 : TIMER_TIMEOUT_ERR;
+    if (u32Delay > 0U)
+    {
+        return 0;
+    }
+
+    return TIMER_TIMEOUT_ERR;
 }
 
 /*@}*/ /* end of group TIMER_EXPORTED_FUNCTIONS */
