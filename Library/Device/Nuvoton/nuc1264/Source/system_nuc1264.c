@@ -16,8 +16,7 @@
   Clock Variable definitions
  *----------------------------------------------------------------------------*/
 uint32_t SystemCoreClock  = __HSI;              /*!< System Clock Frequency (Core Clock) */
-uint32_t CyclesPerUs      = (__HSI / 1000000);  /*!< Cycles per micro second             */
-const uint32_t gau32ClkSrcTbl[] = { 0UL, 0UL, 0UL, __LIRC, 0UL, 0UL, 0UL, __HIRC};
+uint32_t CyclesPerUs      = (__HSI / 1000000UL);  /*!< Cycles per micro second             */
 
 
 /**
@@ -32,7 +31,9 @@ const uint32_t gau32ClkSrcTbl[] = { 0UL, 0UL, 0UL, __LIRC, 0UL, 0UL, 0UL, __HIRC
  */
 void SystemCoreClockUpdate(void)
 {
-    uint32_t u32Freq, u32ClkSrc;
+    static const uint32_t gau32ClkSrcTbl[] = { 0UL, 0UL, 0UL, __LIRC, 0UL, 0UL, 0UL, __HIRC};
+    uint32_t u32Freq;
+    uint32_t u32ClkSrc;
     uint32_t u32HclkDiv;
 
     u32ClkSrc = CLK->CLKSEL0 & CLK_CLKSEL0_HCLKSEL_Msk;
@@ -40,12 +41,12 @@ void SystemCoreClockUpdate(void)
     /* Use the clock sources directly */
     u32Freq = gau32ClkSrcTbl[u32ClkSrc];
 
-    u32HclkDiv = (CLK->CLKDIV0 & CLK_CLKDIV0_HCLKDIV_Msk) + 1;
+    u32HclkDiv = (CLK->CLKDIV0 & CLK_CLKDIV0_HCLKDIV_Msk) + 1UL;
 
     /* Update System Core Clock */
     SystemCoreClock = u32Freq / u32HclkDiv;
 
-    CyclesPerUs = (SystemCoreClock + 500000) / 1000000;
+    CyclesPerUs = (SystemCoreClock + 500000UL) / 1000000UL;
 }
 
 
@@ -63,7 +64,7 @@ void SystemInit(void)
 
 }
 
-#if USE_ASSERT
+#if defined(USE_ASSERT) && (USE_ASSERT)
 
 /**
  * @brief      Assert Error Message
@@ -82,6 +83,8 @@ void AssertError(uint8_t * file, uint32_t line)
     printf("[%s] line %d : wrong parameters.\r\n", file, line);
 
     /* Infinite loop */
-    while(1) ;
+    while (1)
+    {
+    }
 }
 #endif

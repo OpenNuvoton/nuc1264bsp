@@ -30,66 +30,7 @@
 #define __NUC1264_H__
 
 
-/*
- * ==========================================================================
- * ---------- Interrupt Number Definition -----------------------------------
- * ==========================================================================
- */
-
-/**
- * @details  Interrupt Number Definition.
- */
-typedef enum IRQn
-{
-    /******  Cortex-M0 Processor Exceptions Numbers ***************************************************/
-    NonMaskableInt_IRQn       = -14,      /*!< 2 Non Maskable Interrupt                             */
-    HardFault_IRQn            = -13,      /*!< 3 Cortex-M23 Hard Fault Interrupt                    */
-    SVCall_IRQn               = -5,       /*!< 11 Cortex-M23 SV Call Interrupt                      */
-    PendSV_IRQn               = -2,       /*!< 14 Cortex-M23 Pend SV Interrupt                      */
-    SysTick_IRQn              = -1,       /*!< 15 Cortex-M23 System Tick Interrupt                  */
-
-    /******  ARMIKMCU Swift specific Interrupt Numbers ************************************************/
-    BOD_IRQn                  = 0,        /*!< Brown-Out Low Voltage Detected Interrupt             */
-    WDT_IRQn                  = 1,        /*!< Watch Dog Timer Interrupt                            */
-    EINT024_IRQn              = 2,        /*!< EINT0, EINT2 and EINT4 Interrupt                     */
-    EINT135_IRQn              = 3,        /*!< EINT1 and EINT3 Interrupt                            */
-    GPAB_IRQn                 = 4,        /*!< GPIO_PA/PB Interrupt                                 */
-    GPCDF_IRQn                = 5,        /*!< GPIO_PC/PD/PF Interrupt                              */
-    BPWM0_IRQn                = 6,        /*!< BPWM0 Interrupt                                      */
-    BPWM1_IRQn                = 7,        /*!< BPWM1 Interrupt                                      */
-    TMR0_IRQn                 = 8,        /*!< TIMER0 Interrupt                                     */
-    TMR1_IRQn                 = 9,        /*!< TIMER1 Interrupt                                     */
-    TMR2_IRQn                 = 10,       /*!< TIMER2 Interrupt                                     */
-    TMR3_IRQn                 = 11,       /*!< TIMER3 Interrupt                                     */
-    UART0_IRQn                = 12,       /*!< UART0 Interrupt                                      */
-    UART1_IRQn                = 13,       /*!< UART1 Interrupt                                      */
-    SPI0_IRQn                 = 14,       /*!< SPI0 Interrupt                                       */
-    SPI1_IRQn                 = 15,       /*!< SPI1 Interrupt                                       */
-    BPWM2_IRQn                = 16,       /*!< BPWM2 Interrupt                                      */
-    BPWM3_IRQn                = 17,       /*!< BPWM3 Interrupt                                      */
-    I2C0_IRQn                 = 18,       /*!< I2C0 Interrupt                                       */
-    I2C1_IRQn                 = 19,       /*!< I2C1 Interrupt                                       */
-    I2C2_IRQn                 = 20,       /*!< I2C2 Interrupt                                       */
-    ACMP01_IRQn               = 25,       /*!< ACMP01 Interrupt                                     */
-    PDMA_IRQn                 = 26,       /*!< PDMA Interrupt                                       */
-    PWRWU_IRQn                = 28,       /*!< Power Down Wake Up Interrupt                         */
-    ADC_IRQn                  = 29,       /*!< ADC Interrupt                                        */
-    CLKDIRC_IRQn              = 30,       /*!< Clock fail detect and IRC TRIM Interrupt             */
-    LLSI0_IRQn                = 32,       /*!< LLSI0 Interrupt                                      */
-    LLSI1_IRQn                = 33,       /*!< LLSI1 Interrupt                                      */
-    LLSI2_IRQn                = 34,       /*!< LLSI2 Interrupt                                      */
-    LLSI3_IRQn                = 35,       /*!< LLSI3 Interrupt                                      */
-    LLSI4_IRQn                = 36,       /*!< LLSI4 Interrupt                                      */
-    LLSI5_IRQn                = 37,       /*!< LLSI5 Interrupt                                      */
-    SPI2_IRQn                 = 42,       /*!< SPI2 Interrupt                                       */
-    UART2_IRQn                = 43,       /*!< UART2 Interrupt                                      */
-    I3CS1_IRQn                = 45,       /*!< I3CS1 Interrupt                                      */
-    DAC_IRQn                  = 46,       /*!< DAC Interrupt                                        */
-    ACMP23_IRQn               = 47,       /*!< ACMP23 Interrupt                                     */
-    TS_IRQn                   = 48,       /*!< Temperature Sensor Interrupt                         */
-    SPDH_IRQn                 = 49,       /*!< SPDH Interrupt                                       */
-
-} IRQn_Type;
+#include "irqn.h"                       /*!< NUC1264 Interrupt Number Definition                 */
 
 
 /*
@@ -115,19 +56,6 @@ typedef enum IRQn
 #if defined ( __CC_ARM   )
 #pragma anon_unions
 #endif
-
-
-/**
- * Initialize the system clock
- *
- * @param  None
- * @return None
- *
- * @brief  Setup the microcontroller system
- *         Initialize the PLL and update the SystemFrequency variable
- */
-extern void SystemInit(void);
-
 
 
 /******************************************************************************/
@@ -232,7 +160,7 @@ extern void SystemInit(void);
 #define DAC2_BASE           (APB1_BASE    + 0xF0080UL)                  /*!< DAC2 Base Address                                */
 #define DAC3_BASE           (APB1_BASE    + 0xF00C0UL)                  /*!< DAC3 Base Address                                */
 
-#define I3CS1_BASE       	(APB2_BASE    + 0x70000UL)                  /*!< I3CS1 Base Address                               */
+#define I3CS1_BASE          (APB2_BASE    + 0x70000UL)                  /*!< I3CS1 Base Address                               */
 
 
 /**@}*/ /* PERIPHERAL_BASE */
@@ -307,10 +235,44 @@ extern void SystemInit(void);
 #define DAC2                ((DAC_T *) DAC2_BASE)                       /*!< DAC2 Configuration Struct                         */
 #define DAC3                ((DAC_T *) DAC3_BASE)                       /*!< DAC3 Configuration Struct                         */
 
-#define I3CS1             	((I3CS_T *) I3CS1_BASE)                  	/*!< I3CS1 Configuration Struct                        */
-#define I3C1             	((I3CS_T *) I3CS1_BASE)                  	/*!< I3C1 Configuration Struct                         */
+#define I3CS1               ((I3CS_T *) I3CS1_BASE)                  	/*!< I3CS1 Configuration Struct                        */
+#define I3C1                ((I3CS_T *) I3CS1_BASE)                  	/*!< I3C1 Configuration Struct                         */
 
 /**@}*/ /* end of group PMODULE */
+
+
+/******************************************************************************/
+/*                         Peripheral header files                            */
+/******************************************************************************/
+#include "sys.h"
+#include "clk.h"
+#include "adc.h"
+#include "fmc.h"
+#include "gpio.h"
+#include "i2c.h"
+#include "bpwm.h"
+#include "spi.h"
+#include "timer.h"
+#include "wdt.h"
+#include "wwdt.h"
+#include "uart.h"
+#include "crc.h"
+#include "pdma.h"
+#include "llsi.h"
+#include "i3cs.h"
+#include "i3c.h"
+
+
+/**
+ * Initialize the system clock
+ *
+ * @param  None
+ * @return None
+ *
+ * @brief  Setup the microcontroller system
+ *         Initialize the PLL and update the SystemFrequency variable
+ */
+extern void SystemInit(void);
 
 
 //=============================================================================
@@ -393,25 +355,4 @@ typedef volatile unsigned short vu16;
 #define _GET_BYTE2(u32Param)    (((u32Param) & BYTE2_Msk) >> 16)  /*!< Extract Byte 2 (Bit 16~23) from parameter u32Param */
 #define _GET_BYTE3(u32Param)    (((u32Param) & BYTE3_Msk) >> 24)  /*!< Extract Byte 3 (Bit 24~31) from parameter u32Param */
 
-
-/******************************************************************************/
-/*                         Peripheral header files                            */
-/******************************************************************************/
-#include "sys.h"
-#include "clk.h"
-#include "adc.h"
-#include "fmc.h"
-#include "gpio.h"
-#include "i2c.h"
-#include "bpwm.h"
-#include "spi.h"
-#include "timer.h"
-#include "wdt.h"
-#include "wwdt.h"
-#include "uart.h"
-#include "crc.h"
-#include "pdma.h"
-#include "llsi.h"
-#include "i3cs.h"
-#include "i3c.h"
 #endif
