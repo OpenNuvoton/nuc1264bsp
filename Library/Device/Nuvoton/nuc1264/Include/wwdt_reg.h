@@ -1,10 +1,10 @@
 /**************************************************************************//**
  * @file     wwdt_reg.h
- * @version  V3.0
+ * @version  V1.0
  * @brief    WWDT register definition header file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #ifndef __WWDT_REG_H__
 #define __WWDT_REG_H__

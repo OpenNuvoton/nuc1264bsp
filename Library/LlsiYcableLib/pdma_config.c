@@ -240,7 +240,7 @@ void PDMA_DisableTimeout(uint32_t u32Mask)
  */
 void PDMA_SetTimeOut(uint32_t u32Ch, uint32_t u32OnOff, uint32_t u32TimeOutCnt)
 {
-    __IO uint32_t *reg = &(PDMA->TOC0_1);
+    __IO uint32_t *reg = &(PDMA->TOC);
 
     if(u32Ch >= PDMA_CH_MAX)
     {
@@ -248,7 +248,7 @@ void PDMA_SetTimeOut(uint32_t u32Ch, uint32_t u32OnOff, uint32_t u32TimeOutCnt)
     }
 
     /* Set timeout for the channel */
-    reg[u32Ch / 2U] = (reg[u32Ch / 2U] & ~(PDMA_TOC0_1_TOC0_Msk << ((u32Ch % 2U) * 16U))) | (u32TimeOutCnt << ((u32Ch % 2U) * 16U));
+    reg[u32Ch / 2U] = (reg[u32Ch / 2U] & ~(PDMA_TOC_TOC0_Msk << ((u32Ch % 2U) * 16U))) | (u32TimeOutCnt << ((u32Ch % 2U) * 16U));
 
     if(u32OnOff)
     {

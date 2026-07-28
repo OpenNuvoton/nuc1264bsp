@@ -1,12 +1,10 @@
 /**************************************************************************//**
  * @file     main.c
  * @version  V3.00
- * $Date: 16/10/25 4:29p $
- * @brief
- *           Use PDMA to implement Ping-Pong buffer by scatter-gather mode(memory to memory).
+ * @brief    Use PDMA to implement Ping-Pong buffer by scatter-gather mode(memory to memory).
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -70,8 +68,6 @@ void PDMA_IRQHandler(void)
             DMA_DESC[1].ctl &= ~PDMA_DSCT_CTL_OPMODE_Msk;
             g_u32IsTestOver = 1;
 
-            /* Clear table empty flag of channel 4 */
-            PDMA_CLR_EMPTY_FLAG(PDMA_SCATSTS_TEMPTYF4_Msk);
         }
         /* Clear transfer done flag of channel 4 */
         PDMA_CLR_TD_FLAG(PDMA_TDSTS_TDIF4_Msk);
@@ -91,7 +87,7 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     CLK_WaitClockReady(CLK_STATUS_HIRCSTB_Msk);
 
-    /* Set core clock to 72MHz */
+    /* Select HCLK clock source as HIRC */
     CLK_SetHCLK(CLK_CLKSEL0_HCLKSEL_HIRC, CLK_CLKDIV0_HCLK(1));
 
     /* Enable UART0 module clock */

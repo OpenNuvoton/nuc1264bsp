@@ -1,12 +1,10 @@
 /**************************************************************************//**
  * @file     pdma.h
- * @version  V3.00
- * $Revision: 6 $
- * $Date: 16/10/25 4:25p $
- * @brief    PDMA driver header file
+ * @version  V1.00
+ * @brief    NUC1264 series PDMA driver header file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #ifndef __PDMA_H__
 #define __PDMA_H__
@@ -28,7 +26,7 @@ extern "C"
 /** @addtogroup PDMA_EXPORTED_CONSTANTS PDMA Exported Constants
   @{
 */
-#define PDMA_CH_MAX    10   /*!< Specify Maximum Channels of PDMA  \hideinitializer */
+#define PDMA_CH_MAX    10U   /*!< Specify Maximum Channels of PDMA  \hideinitializer */
 
 /*---------------------------------------------------------------------------------------------------------*/
 /*  Operation Mode Constant Definitions                                                                    */
@@ -83,19 +81,11 @@ extern "C"
 #define PDMA_UART1_RX       7UL            /*!<DMA Connect to UART1 RX  \hideinitializer */
 #define PDMA_UART2_TX       8UL            /*!<DMA Connect to UART2 TX  \hideinitializer */
 #define PDMA_UART2_RX       9UL            /*!<DMA Connect to UART2 RX  \hideinitializer */
-#define PDMA_DAC0_TX        10UL           /*!<DMA Connect to DAC0 TX  \hideinitializer */
-#define PDMA_DAC1_TX        11UL           /*!<DMA Connect to DAC1 TX  \hideinitializer */
-#define PDMA_DAC2_TX        12UL           /*!<DMA Connect to DAC2 TX  \hideinitializer */
-#define PDMA_DAC3_TX        13UL           /*!<DMA Connect to DAC3 TX  \hideinitializer */
 #define PDMA_SPI0_TX        16UL           /*!<DMA Connect to SPI0 TX  \hideinitializer */
 #define PDMA_SPI0_RX        17UL           /*!<DMA Connect to SPI0 RX  \hideinitializer */
 #define PDMA_SPI1_TX        18UL           /*!<DMA Connect to SPI1 TX  \hideinitializer */
 #define PDMA_SPI1_RX        19UL           /*!<DMA Connect to SPI1 RX  \hideinitializer */
-#define PDMA_ADC_RX         20UL           /*!<DMA Connect to ADC RX  \hideinitializer */
-#define PDMA_I3CS0_TX       22UL           /*!<DMA Connect to I3C0 TX  \hideinitializer */
-#define PDMA_I3CS0_RX       23UL           /*!<DMA Connect to I3C0 RX  \hideinitializer */
-#define PDMA_I3CS1_TX       24UL           /*!<DMA Connect to I3C1 TX  \hideinitializer */
-#define PDMA_I3CS1_RX       25UL           /*!<DMA Connect to I3C1 RX  \hideinitializer */
+#define PDMA_ADC0_RX        20UL           /*!<DMA Connect to ADC0 RX  \hideinitializer */
 #define PDMA_I2C0_TX        28UL           /*!<DMA Connect to I2C0 TX  \hideinitializer */
 #define PDMA_I2C0_RX        29UL           /*!<DMA Connect to I2C0 RX  \hideinitializer */
 #define PDMA_I2C1_TX        30UL           /*!<DMA Connect to I2C1 TX  \hideinitializer */
@@ -185,26 +175,26 @@ extern "C"
 #define PDMA_CLR_ABORT_FLAG(u32Mask) ((uint32_t)(PDMA->ABTSTS = (u32Mask)))
 
 /**
- * @brief       Get Scatter-Gather Table Empty Interrupt Status
+ * @brief       Get Transfer Alignment status
  *
  * @param[in]   None
  *
  * @return      None
  *
- * @details     Get the scatter-gather table empty Interrupt status.
+ * @details     Get the Transfer Alignment status.
  */
-#define PDMA_GET_EMPTY_STS() ((uint32_t)(PDMA->SCATSTS))
+#define PDMA_GET_ALIGN_STS() ((uint32_t)(PDMA->ALIGN))
 
 /**
- * @brief       Clear Scatter-Gather Table Empty Interrupt Status
+ * @brief       Clear Transfer Alignment status
  *
  * @param[in]   u32Mask     The channel mask
  *
  * @return      None
  *
- * @details     Clear the scatter-gather table empty Interrupt status.
+ * @details     Clear the Transfer Alignment status.
  */
-#define PDMA_CLR_EMPTY_FLAG(u32Mask) ((uint32_t)(PDMA->SCATSTS = (u32Mask)))
+#define PDMA_CLR_ALIGN_FLAG(u32Mask) ((uint32_t)(PDMA->ALIGN = (u32Mask)))
 
 /**
  * @brief       Clear Timeout Interrupt Status
@@ -297,11 +287,12 @@ extern "C"
  * @return      None
  *
  * @details     This macro reset the selected channel.
+ * @note        This setting only works when CHEN bit of the selected channel is 1.
  */
-#define PDMA_RESET(u32Ch) ((uint32_t)(PDMA->RESET = (1 << (u32Ch))))
+#define PDMA_RESET(u32Ch) ((uint32_t)(PDMA->CHRST = (1 << (u32Ch))))
 
 /*---------------------------------------------------------------------------------------------------------*/
-/* Define PWM functions prototype                                                                          */
+/* Define PDMA functions prototype                                                                         */
 /*---------------------------------------------------------------------------------------------------------*/
 void PDMA_Open(uint32_t u32Mask);
 void PDMA_Close(void);

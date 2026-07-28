@@ -4,7 +4,7 @@
  * @brief    Implement CRC in CRC-32 mode with PDMA transfer.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
@@ -13,7 +13,7 @@ int32_t g_FMC_i32ErrCode;
 
 void SYS_Init(void)
 {
-	uint32_t u32TimeOutCnt;
+    uint32_t u32TimeOutCnt;
 
     /*---------------------------------------------------------------------------------------------------------*/
     /* Init System Clock                                                                                       */
@@ -24,10 +24,8 @@ void SYS_Init(void)
     /* Wait for HIRC clock ready */
     u32TimeOutCnt = __HIRC;
     while(!(CLK->STATUS & CLK_STATUS_HIRCSTB_Msk))
-		if(--u32TimeOutCnt == 0) break;
+        if(--u32TimeOutCnt == 0) break;
 
-    /* Select HCLK clock source as HIRC first */
-    CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;
     /* Select HCLK clock source as HIRC and HCLK source divider as 1 */
     CLK->CLKDIV0 = (CLK->CLKDIV0 & (~CLK_CLKDIV0_HCLKDIV_Msk)) | CLK_CLKDIV0_HCLK(1);
     CLK->CLKSEL0 = (CLK->CLKSEL0 & (~CLK_CLKSEL0_HCLKSEL_Msk)) | CLK_CLKSEL0_HCLKSEL_HIRC;

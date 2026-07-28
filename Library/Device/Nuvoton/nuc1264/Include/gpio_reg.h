@@ -1,10 +1,10 @@
 /**************************************************************************//**
  * @file     gpio_reg.h
- * @version  V3.00
+ * @version  V1.00
  * @brief    GPIO register definition header file
  *
  * SPDX-License-Identifier: Apache-2.0
- * @copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #ifndef __GPIO_REG_H__
 #define __GPIO_REG_H__
@@ -49,14 +49,14 @@ typedef struct
      * |        |          |10 = Px.n is in Open-drain Output mode.
      * |        |          |11 = Px.n is in Quasi-bidirectional mode.
      * |        |          |Note1: The initial value of this field is defined by CIOINI (CONFIG0 [10]).
-     * |        |          |If CIOINI is set to 1, the default value is 0xFFFF_FFFF and all pins will be input mode after chip powered on.
-     * |        |          |If CIOINI is set to 0, the default value is 0x0000_0000 and all pins will be quasi-bidirectional mode after chip powered on.
+     * |        |          |If CIOINI is set to 0, the default value is 0xFFFF_FFFF and all pins will be quasi-bidirectional mode after chip powered on.
+     * |        |          |If CIOINI is set to 1, the default value is 0x0000_0000 and all pins will be input mode after chip powered on.
      * |        |          |Note2:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F.
      * @var GPIO_T::DINOFF
      * Offset: 0x04/0x44/0x84/0xC4/0x144  PA-F Digital Input Path Disable Control
      * ---------------------------------------------------------------------------------------------------
@@ -68,11 +68,11 @@ typedef struct
      * |        |          |0 = Px.n digital input path Enabled.
      * |        |          |1 = Px.n digital input path Disabled (digital input tied to low).
      * |        |          |Note:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F.
      * @var GPIO_T::DOUT
      * Offset: 0x08/0x48/0x88/0xC8/0x148  PA-F Data Output Value
      * ---------------------------------------------------------------------------------------------------
@@ -83,11 +83,11 @@ typedef struct
      * |        |          |0 = Px.n will drive Low if the Px.n pin is configured as Push-pull output, Open-drain output or Quasi-bidirectional mode.
      * |        |          |1 = Px.n will drive High if the Px.n pin is configured as Push-pull output or Quasi-bidirectional mode.
      * |        |          |Note:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F.
      * @var GPIO_T::DATMSK
      * Offset: 0x0C/0x4C/0x8C/0xCC/0x14C  PA-F Data Output Write Mask
      * ---------------------------------------------------------------------------------------------------
@@ -101,11 +101,11 @@ typedef struct
      * |        |          |1 = Corresponding DOUT (Px_DOUT[n]) bit protected.
      * |        |          |Note1: This function only protects the corresponding DOUT (Px_DOUT[n]) bit, and will not protect the corresponding PDIO (Pxn_PDIO[0]) bit.
      * |        |          |Note2:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F.
      * @var GPIO_T::PIN
      * Offset: 0x10/0x50/0x90/0xD0/0x150  PA-F Pin Value
      * ---------------------------------------------------------------------------------------------------
@@ -115,11 +115,11 @@ typedef struct
      * |        |          |Each bit of the register reflects the actual status of the respective Px.n pin.
      * |        |          |If the bit is 1, it indicates the corresponding pin status is high; else the pin status is low.
      * |        |          |Note:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F.
      * @var GPIO_T::DBEN
      * Offset: 0x14/0x54/0x94/0xD4/0x154  PA-F De-Bounce Enable Control
      * ---------------------------------------------------------------------------------------------------
@@ -134,11 +134,11 @@ typedef struct
      * |        |          |The de-bounce function is valid only for edge triggered interrupt.
      * |        |          |If the interrupt mode is level triggered, the de-bounce enable bit is ignored.
      * |        |          |Note:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F.
      * @var GPIO_T::INTTYPE
      * Offset: 0x18/0x58/0x98/0xD8/0x158  PA-F Interrupt Trigger Type Control
      * ---------------------------------------------------------------------------------------------------
@@ -155,11 +155,11 @@ typedef struct
      * |        |          |The de-bounce function is valid only for edge triggered interrupt.
      * |        |          |If the interrupt mode is level triggered, the de-bounce enable bit is ignored.
      * |        |          |Note:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F.
      * @var GPIO_T::INTEN
      * Offset: 0x1C/0x5C/0x9C/0xDC/0x15C  PA-F Interrupt Enable Control
      * ---------------------------------------------------------------------------------------------------
@@ -174,11 +174,11 @@ typedef struct
      * |        |          |0 = Px.n level low or high to low interrupt Disabled.
      * |        |          |1 = Px.n level low or high to low interrupt Enabled.
      * |        |          |Note:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F.
      * |[n+16]  |RHIENn    |Port A-F Pin[n] Rising Edge or High Level Interrupt Trigger Type Enable Bit
      * |        |          |The RHIEN (Px_INTEN[n+16]) bit is used to enable the interrupt for each of the corresponding input Px.n pin.
      * |        |          |Set bit to 1 also enable the pin wake-up function.
@@ -188,11 +188,11 @@ typedef struct
      * |        |          |0 = Px.n level high or low to high interrupt Disabled.
      * |        |          |1 = Px.n level high or low to high interrupt Enabled.
      * |        |          |Note:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F.
      * @var GPIO_T::INTSRC
      * Offset: 0x20/0x60/0xA0/0xE0/0x160  PA-F Interrupt Source Flag
      * ---------------------------------------------------------------------------------------------------
@@ -206,11 +206,11 @@ typedef struct
      * |        |          |0 = No interrupt at Px.n.
      * |        |          |1 = Px.n generates an interrupt.
      * |        |          |Note:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F..
      * @var GPIO_T::SMTEN
      * Offset: 0x24/0x64/0xA4/0xE4/0x164  PA-F Input Schmitt Trigger Enable
      * ---------------------------------------------------------------------------------------------------
@@ -220,11 +220,11 @@ typedef struct
      * |        |          |0 = Px.n input schmitt trigger function Disabled.
      * |        |          |1 = Px.n input schmitt trigger function Enabled.
      * |        |          |Note:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F.
      * @var GPIO_T::SLEWCTL
      * Offset: 0x28/0x68/0xA8/0xE8/0x128/0x168  PA-F High Slew Rate Control
      * ---------------------------------------------------------------------------------------------------
@@ -234,39 +234,33 @@ typedef struct
      * |        |          |0 = Px.n output with basic slew rate.
      * |        |          |1 = Px.n output with higher slew rate.
      * |        |          |Note:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
-     * |[n+16]  |UHSRENn   |Port A-F Pin[n] Ultra High Slew Rate Control
-     * |        |          |0 = Px.n output with basic/higher slew rate according to HSREN[n] setting.
-     * |        |          |1 = Px.n output with ultra higher slew rate when HSREN[n] is 1.
-     * |        |          |Note:
-     * |        |          |Note 1:
-     * |        |          |This function is used for port A and port F.
-     * |        |          |n=0~3, 8~11 for port A.
-     * |        |          |n=4~6 for port F.
-     * |        |          |Note 2: Ultra higher slew rate function is used to match I3C and SPI application when relate pins are in 1.8V domain.
-     * |        |          |Both UHSREN[n] and HSREN[n] need to be set to 1.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F.
      * @var GPIO_T::PUSEL
-     * Offset: 0x30/0x70/0xB0/0xF0/0x170  PA-F Pull-up Selection Register
+     * Offset: 0x30/0x70/0xB0/0xF0/0x170  PA-F Pull-up and Pull-down Selection Register
      * ---------------------------------------------------------------------------------------------------
      * |Bits    |Field     |Descriptions
      * | :----: | :----:   | :---- |
-     * |[2n]    |PUSELn    |Port A-F Pin[n] Pull-up Enable Register
-     * |        |          |Determine each I/O Pull-up of Px.n pins.
-     * |        |          |0 = Px.n pull-up disabled.
-     * |        |          |1 = Px.n pull-up enabled.
+     * |[2n+1:2n]|PUSELn   |Port A-F Pin[n] Pull-up and Pull-down Selection Register
+     * |        |          |Determine each I/O Pull-up/Pull-down of Px.n pins.
+     * |        |          |00 = Px.n pull-up and pull-down disable.
+     * |        |          |01 = Px.n pull-up enable.
+     * |        |          |10 = Px.n pull-down enable.
+     * |        |          |11 = Reserved.
      * |        |          |Note1:
-     * |        |          |Basically, the pull-up control has following behavior limitation.
-     * |        |          |The independent pull-up control register only valid when MODEn (Px_MODE[2n+1:2n]) set as tri-state and open-drain mode.
+     * |        |          |Basically, the pull-up control and pull-down control has following behavior limitation.
+     * |        |          |The independent pull-up control register only valid when MODEn set as tri-state and open-drain mode.
+     * |        |          |The independent pull-down control register only valid when MODEn set as tri-state mode.
+     * |        |          |When both pull-up and pull-down are set in tri-state mode, keep I/O in tri-state mode.
      * |        |          |Note2:
-     * |        |          |n = 0~11 for port A.
-     * |        |          |n = 0~15 for port B.
-     * |        |          |n = 0~7, 14 for port C.
-     * |        |          |n = 0~3, 15 for port D.
-     * |        |          |n = 0~6 for port F.
+     * |        |          |n = 0~3 for port A.
+     * |        |          |n = 0~5, 12-15 for port B.
+     * |        |          |n = 0~3 for port C.
+     * |        |          |n = 2~3 for port D.
+     * |        |          |n = 0~5 for port F.
      */
 
 
@@ -282,7 +276,7 @@ typedef struct
     __IO uint32_t SMTEN;                 /*!< [0x24/0x64/0xA4/0xE4/0x164] PA-F Input Schmitt Trigger Enable             */
     __IO uint32_t SLEWCTL;               /*!< [0x28/0x68/0xA8/0xE8/0x168] PA-F High Slew Rate Control                   */
     __I  uint32_t RESERVE0[1];
-    __IO uint32_t PUSEL;                 /*!< [0x30/0x70/0xB0/0xF0/0x170] PA-F Pull-up Selection Register               */
+    __IO uint32_t PUSEL;                 /*!< [0x30/0x70/0xB0/0xF0/0x170] PA-F Pull-up and Pull-down Selection Register */
 
 
 } GPIO_T;
@@ -910,101 +904,53 @@ typedef struct
 #define GPIO_SLEWCTL_HSREN15_Pos         (15)                                              /*!< GPIO_T::SLEWCTL: HSREN15 Position      */
 #define GPIO_SLEWCTL_HSREN15_Msk         (0x1ul << GPIO_SLEWCTL_HSREN15_Pos)               /*!< GPIO_T::SLEWCTL: HSREN15 Mask          */
 
-#define GPIO_SLEWCTL_UHSREN0_Pos         (16)                                              /*!< GPIO_T::SLEWCTL: HSREN0 Position       */
-#define GPIO_SLEWCTL_UHSREN0_Msk         (0x1ul << GPIO_SLEWCTL_UHSREN0_Pos)               /*!< GPIO_T::SLEWCTL: HSREN0 Mask           */
-
-#define GPIO_SLEWCTL_UHSREN1_Pos         (17)                                              /*!< GPIO_T::SLEWCTL: HSREN1 Position       */
-#define GPIO_SLEWCTL_UHSREN1_Msk         (0x1ul << GPIO_SLEWCTL_UHSREN1_Pos)               /*!< GPIO_T::SLEWCTL: HSREN1 Mask           */
-
-#define GPIO_SLEWCTL_UHSREN2_Pos         (18)                                              /*!< GPIO_T::SLEWCTL: HSREN2 Position       */
-#define GPIO_SLEWCTL_UHSREN2_Msk         (0x1ul << GPIO_SLEWCTL_UHSREN2_Pos)               /*!< GPIO_T::SLEWCTL: HSREN2 Mask           */
-
-#define GPIO_SLEWCTL_UHSREN3_Pos         (19)                                              /*!< GPIO_T::SLEWCTL: HSREN3 Position       */
-#define GPIO_SLEWCTL_UHSREN3_Msk         (0x1ul << GPIO_SLEWCTL_UHSREN3_Pos)               /*!< GPIO_T::SLEWCTL: HSREN3 Mask           */
-
-#define GPIO_SLEWCTL_UHSREN4_Pos         (20)                                              /*!< GPIO_T::SLEWCTL: HSREN4 Position       */
-#define GPIO_SLEWCTL_UHSREN4_Msk         (0x1ul << GPIO_SLEWCTL_UHSREN4_Pos)               /*!< GPIO_T::SLEWCTL: HSREN4 Mask           */
-
-#define GPIO_SLEWCTL_UHSREN5_Pos         (21)                                              /*!< GPIO_T::SLEWCTL: HSREN5 Position       */
-#define GPIO_SLEWCTL_UHSREN5_Msk         (0x1ul << GPIO_SLEWCTL_UHSREN5_Pos)               /*!< GPIO_T::SLEWCTL: HSREN5 Mask           */
-
-#define GPIO_SLEWCTL_UHSREN6_Pos         (22)                                              /*!< GPIO_T::SLEWCTL: HSREN6 Position       */
-#define GPIO_SLEWCTL_UHSREN6_Msk         (0x1ul << GPIO_SLEWCTL_UHSREN6_Pos)               /*!< GPIO_T::SLEWCTL: HSREN6 Mask           */
-
-#define GPIO_SLEWCTL_UHSREN7_Pos         (23)                                              /*!< GPIO_T::SLEWCTL: HSREN7 Position       */
-#define GPIO_SLEWCTL_UHSREN7_Msk         (0x1ul << GPIO_SLEWCTL_UHSREN7_Pos)               /*!< GPIO_T::SLEWCTL: HSREN7 Mask           */
-
-#define GPIO_SLEWCTL_UHSREN8_Pos         (24)                                              /*!< GPIO_T::SLEWCTL: HSREN8 Position       */
-#define GPIO_SLEWCTL_UHSREN8_Msk         (0x1ul << GPIO_SLEWCTL_UHSREN8_Pos)               /*!< GPIO_T::SLEWCTL: HSREN8 Mask           */
-
-#define GPIO_SLEWCTL_UHSREN9_Pos         (25)                                              /*!< GPIO_T::SLEWCTL: HSREN9 Position       */
-#define GPIO_SLEWCTL_UHSREN9_Msk         (0x1ul << GPIO_SLEWCTL_UHSREN9_Pos)               /*!< GPIO_T::SLEWCTL: HSREN9 Mask           */
-
-#define GPIO_SLEWCTL_UHSREN10_Pos        (26)                                              /*!< GPIO_T::SLEWCTL: HSREN10 Position      */
-#define GPIO_SLEWCTL_UHSREN10_Msk        (0x1ul << GPIO_SLEWCTL_UHSREN10_Pos)              /*!< GPIO_T::SLEWCTL: HSREN10 Mask          */
-
-#define GPIO_SLEWCTL_UHSREN11_Pos        (27)                                              /*!< GPIO_T::SLEWCTL: HSREN11 Position      */
-#define GPIO_SLEWCTL_UHSREN11_Msk        (0x1ul << GPIO_SLEWCTL_HSREN11_Pos)               /*!< GPIO_T::SLEWCTL: HSREN11 Mask          */
-
-#define GPIO_SLEWCTL_UHSREN12_Pos        (28)                                              /*!< GPIO_T::SLEWCTL: HSREN12 Position      */
-#define GPIO_SLEWCTL_UHSREN12_Msk        (0x1ul << GPIO_SLEWCTL_UHSREN12_Pos)              /*!< GPIO_T::SLEWCTL: HSREN12 Mask          */
-
-#define GPIO_SLEWCTL_UHSREN13_Pos        (29)                                              /*!< GPIO_T::SLEWCTL: HSREN13 Position      */
-#define GPIO_SLEWCTL_UHSREN13_Msk        (0x1ul << GPIO_SLEWCTL_UHSREN13_Pos)              /*!< GPIO_T::SLEWCTL: HSREN13 Mask          */
-
-#define GPIO_SLEWCTL_UHSREN14_Pos        (30)                                              /*!< GPIO_T::SLEWCTL: HSREN14 Position      */
-#define GPIO_SLEWCTL_UHSREN14_Msk        (0x1ul << GPIO_SLEWCTL_UHSREN14_Pos)              /*!< GPIO_T::SLEWCTL: HSREN14 Mask          */
-
-#define GPIO_SLEWCTL_UHSREN15_Pos        (31)                                              /*!< GPIO_T::SLEWCTL: HSREN15 Position      */
-#define GPIO_SLEWCTL_UHSREN15_Msk        (0x1ul << GPIO_SLEWCTL_UHSREN15_Pos)              /*!< GPIO_T::SLEWCTL: HSREN15 Mask          */
-
 #define GPIO_PUSEL_PUSEL0_Pos            (0)                                               /*!< GPIO_T::PUSEL: PUSEL0 Position         */
-#define GPIO_PUSEL_PUSEL0_Msk            (0x1ul << GPIO_PUSEL_PUSEL0_Pos)                  /*!< GPIO_T::PUSEL: PUSEL0 Mask             */
+#define GPIO_PUSEL_PUSEL0_Msk            (0x3ul << GPIO_PUSEL_PUSEL0_Pos)                  /*!< GPIO_T::PUSEL: PUSEL0 Mask             */
 
 #define GPIO_PUSEL_PUSEL1_Pos            (2)                                               /*!< GPIO_T::PUSEL: PUSEL1 Position         */
-#define GPIO_PUSEL_PUSEL1_Msk            (0x1ul << GPIO_PUSEL_PUSEL1_Pos)                  /*!< GPIO_T::PUSEL: PUSEL1 Mask             */
+#define GPIO_PUSEL_PUSEL1_Msk            (0x3ul << GPIO_PUSEL_PUSEL1_Pos)                  /*!< GPIO_T::PUSEL: PUSEL1 Mask             */
 
 #define GPIO_PUSEL_PUSEL2_Pos            (4)                                               /*!< GPIO_T::PUSEL: PUSEL2 Position         */
-#define GPIO_PUSEL_PUSEL2_Msk            (0x1ul << GPIO_PUSEL_PUSEL2_Pos)                  /*!< GPIO_T::PUSEL: PUSEL2 Mask             */
+#define GPIO_PUSEL_PUSEL2_Msk            (0x3ul << GPIO_PUSEL_PUSEL2_Pos)                  /*!< GPIO_T::PUSEL: PUSEL2 Mask             */
 
 #define GPIO_PUSEL_PUSEL3_Pos            (6)                                               /*!< GPIO_T::PUSEL: PUSEL3 Position         */
-#define GPIO_PUSEL_PUSEL3_Msk            (0x1ul << GPIO_PUSEL_PUSEL3_Pos)                  /*!< GPIO_T::PUSEL: PUSEL3 Mask             */
+#define GPIO_PUSEL_PUSEL3_Msk            (0x3ul << GPIO_PUSEL_PUSEL3_Pos)                  /*!< GPIO_T::PUSEL: PUSEL3 Mask             */
 
 #define GPIO_PUSEL_PUSEL4_Pos            (8)                                               /*!< GPIO_T::PUSEL: PUSEL4 Position         */
-#define GPIO_PUSEL_PUSEL4_Msk            (0x1ul << GPIO_PUSEL_PUSEL4_Pos)                  /*!< GPIO_T::PUSEL: PUSEL4 Mask             */
+#define GPIO_PUSEL_PUSEL4_Msk            (0x3ul << GPIO_PUSEL_PUSEL4_Pos)                  /*!< GPIO_T::PUSEL: PUSEL4 Mask             */
 
 #define GPIO_PUSEL_PUSEL5_Pos            (10)                                              /*!< GPIO_T::PUSEL: PUSEL5 Position         */
-#define GPIO_PUSEL_PUSEL5_Msk            (0x1ul << GPIO_PUSEL_PUSEL5_Pos)                  /*!< GPIO_T::PUSEL: PUSEL5 Mask             */
+#define GPIO_PUSEL_PUSEL5_Msk            (0x3ul << GPIO_PUSEL_PUSEL5_Pos)                  /*!< GPIO_T::PUSEL: PUSEL5 Mask             */
 
 #define GPIO_PUSEL_PUSEL6_Pos            (12)                                              /*!< GPIO_T::PUSEL: PUSEL6 Position         */
-#define GPIO_PUSEL_PUSEL6_Msk            (0x1ul << GPIO_PUSEL_PUSEL6_Pos)                  /*!< GPIO_T::PUSEL: PUSEL6 Mask             */
+#define GPIO_PUSEL_PUSEL6_Msk            (0x3ul << GPIO_PUSEL_PUSEL6_Pos)                  /*!< GPIO_T::PUSEL: PUSEL6 Mask             */
 
 #define GPIO_PUSEL_PUSEL7_Pos            (14)                                              /*!< GPIO_T::PUSEL: PUSEL7 Position         */
-#define GPIO_PUSEL_PUSEL7_Msk            (0x1ul << GPIO_PUSEL_PUSEL7_Pos)                  /*!< GPIO_T::PUSEL: PUSEL7 Mask             */
+#define GPIO_PUSEL_PUSEL7_Msk            (0x3ul << GPIO_PUSEL_PUSEL7_Pos)                  /*!< GPIO_T::PUSEL: PUSEL7 Mask             */
 
 #define GPIO_PUSEL_PUSEL8_Pos            (16)                                              /*!< GPIO_T::PUSEL: PUSEL8 Position         */
-#define GPIO_PUSEL_PUSEL8_Msk            (0x1ul << GPIO_PUSEL_PUSEL8_Pos)                  /*!< GPIO_T::PUSEL: PUSEL8 Mask             */
+#define GPIO_PUSEL_PUSEL8_Msk            (0x3ul << GPIO_PUSEL_PUSEL8_Pos)                  /*!< GPIO_T::PUSEL: PUSEL8 Mask             */
 
 #define GPIO_PUSEL_PUSEL9_Pos            (18)                                              /*!< GPIO_T::PUSEL: PUSEL9 Position         */
-#define GPIO_PUSEL_PUSEL9_Msk            (0x1ul << GPIO_PUSEL_PUSEL9_Pos)                  /*!< GPIO_T::PUSEL: PUSEL9 Mask             */
+#define GPIO_PUSEL_PUSEL9_Msk            (0x3ul << GPIO_PUSEL_PUSEL9_Pos)                  /*!< GPIO_T::PUSEL: PUSEL9 Mask             */
 
 #define GPIO_PUSEL_PUSEL10_Pos           (20)                                              /*!< GPIO_T::PUSEL: PUSEL10 Position        */
-#define GPIO_PUSEL_PUSEL10_Msk           (0x1ul << GPIO_PUSEL_PUSEL10_Pos)                 /*!< GPIO_T::PUSEL: PUSEL10 Mask            */
+#define GPIO_PUSEL_PUSEL10_Msk           (0x3ul << GPIO_PUSEL_PUSEL10_Pos)                 /*!< GPIO_T::PUSEL: PUSEL10 Mask            */
 
 #define GPIO_PUSEL_PUSEL11_Pos           (22)                                              /*!< GPIO_T::PUSEL: PUSEL11 Position        */
-#define GPIO_PUSEL_PUSEL11_Msk           (0x1ul << GPIO_PUSEL_PUSEL11_Pos)                 /*!< GPIO_T::PUSEL: PUSEL11 Mask            */
+#define GPIO_PUSEL_PUSEL11_Msk           (0x3ul << GPIO_PUSEL_PUSEL11_Pos)                 /*!< GPIO_T::PUSEL: PUSEL11 Mask            */
 
 #define GPIO_PUSEL_PUSEL12_Pos           (24)                                              /*!< GPIO_T::PUSEL: PUSEL12 Position        */
-#define GPIO_PUSEL_PUSEL12_Msk           (0x1ul << GPIO_PUSEL_PUSEL12_Pos)                 /*!< GPIO_T::PUSEL: PUSEL12 Mask            */
+#define GPIO_PUSEL_PUSEL12_Msk           (0x3ul << GPIO_PUSEL_PUSEL12_Pos)                 /*!< GPIO_T::PUSEL: PUSEL12 Mask            */
 
 #define GPIO_PUSEL_PUSEL13_Pos           (26)                                              /*!< GPIO_T::PUSEL: PUSEL13 Position        */
-#define GPIO_PUSEL_PUSEL13_Msk           (0x1ul << GPIO_PUSEL_PUSEL13_Pos)                 /*!< GPIO_T::PUSEL: PUSEL13 Mask            */
+#define GPIO_PUSEL_PUSEL13_Msk           (0x3ul << GPIO_PUSEL_PUSEL13_Pos)                 /*!< GPIO_T::PUSEL: PUSEL13 Mask            */
 
 #define GPIO_PUSEL_PUSEL14_Pos           (28)                                              /*!< GPIO_T::PUSEL: PUSEL14 Position        */
-#define GPIO_PUSEL_PUSEL14_Msk           (0x1ul << GPIO_PUSEL_PUSEL14_Pos)                 /*!< GPIO_T::PUSEL: PUSEL14 Mask            */
+#define GPIO_PUSEL_PUSEL14_Msk           (0x3ul << GPIO_PUSEL_PUSEL14_Pos)                 /*!< GPIO_T::PUSEL: PUSEL14 Mask            */
 
 #define GPIO_PUSEL_PUSEL15_Pos           (30)                                              /*!< GPIO_T::PUSEL: PUSEL15 Position        */
-#define GPIO_PUSEL_PUSEL15_Msk           (0x1ul << GPIO_PUSEL_PUSEL15_Pos)                 /*!< GPIO_T::PUSEL: PUSEL15 Mask            */
+#define GPIO_PUSEL_PUSEL15_Msk           (0x3ul << GPIO_PUSEL_PUSEL15_Pos)                 /*!< GPIO_T::PUSEL: PUSEL15 Mask            */
 
 #define GPIO_DBCTL_DBCLKSEL_Pos          (0)                                               /*!< GPIO_DBCTL_T::DBCTL: DBCLKSEL Position */
 #define GPIO_DBCTL_DBCLKSEL_Msk          (0xful << GPIO_DBCTL_DBCLKSEL_Pos)                /*!< GPIO_DBCTL_T::DBCTL: DBCLKSEL Mask     */

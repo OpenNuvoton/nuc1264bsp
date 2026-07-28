@@ -1,4 +1,4 @@
-/****************************************************************************
+﻿/****************************************************************************
  * @file     main.c
  * @version  V3.00
  * @brief    Perform A/D Conversion with ADC single cycle scan mode and transfer result by PDMA.
@@ -173,7 +173,7 @@ void PDMA_Init()
     PDMA->DSCT[PDMA_CH].DA = (uint32_t)&g_au32RxPDMADestination;
 
     /* Configure PDMA channel 2 as memory to memory transfer */
-    PDMA->REQSEL0_3 = (PDMA->REQSEL0_3 & ~PDMA_REQSEL0_3_REQSRC0_Pos) | (PDMA_ADC_RX << PDMA_REQSEL0_3_REQSRC2_Pos);
+    PDMA->REQSEL0_3 = (PDMA->REQSEL0_3 & ~PDMA_REQSEL0_3_REQSRC0_Pos) | (PDMA_ADC0_RX << PDMA_REQSEL0_3_REQSRC2_Pos);
 
     /* Enable transfer done interrupt */
     PDMA->INTEN |= (1 << PDMA_CH);

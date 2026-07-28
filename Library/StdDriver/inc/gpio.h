@@ -1,10 +1,10 @@
 /**************************************************************************//**
  * @file     gpio.h
- * @version  V3.00
+ * @version  V1.00
  * @brief    NUC1264 series General Purpose I/O (GPIO) driver header file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2021 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #ifndef __GPIO_H__
 #define __GPIO_H__
@@ -27,7 +27,7 @@ extern "C"
   @{
 */
 
-#define GPIO_PIN_MAX            16 /*!< Specify Maximum Pins of Each GPIO Port */
+#define GPIO_PIN_MAX            16U /*!< Specify Maximum Pins of Each GPIO Port */
 
 
 /*---------------------------------------------------------------------------------------------------------*/
@@ -61,7 +61,6 @@ extern "C"
 /*---------------------------------------------------------------------------------------------------------*/
 #define GPIO_SLEWCTL_NORMAL         0x0UL           /*!< GPIO slew rate setting for basic slew rate */
 #define GPIO_SLEWCTL_HIGH           0x1UL           /*!< GPIO slew rate setting for higer slew rate */
-#define GPIO_SLEWCTL_ULTRA_HIGH     0x10001UL       /*!< GPIO slew rate setting for ultra higer slew rate */
 
 
 /*---------------------------------------------------------------------------------------------------------*/
@@ -69,6 +68,7 @@ extern "C"
 /*---------------------------------------------------------------------------------------------------------*/
 #define GPIO_PUSEL_DISABLE          0x0UL           /*!< GPIO PUSEL setting for Disable Mode */
 #define GPIO_PUSEL_PULL_UP          0x1UL           /*!< GPIO PUSEL setting for Pull-up Mode */
+#define GPIO_PUSEL_PULL_DOWN        0x2UL           /*!< GPIO PUSEL setting for Pull-down Mode */
 
 
 /*---------------------------------------------------------------------------------------------------------*/
@@ -117,26 +117,12 @@ extern "C"
 #define PA1             GPIO_PIN_DATA(0, 1 ) /*!< Specify PA.1 Pin Data Input/Output */
 #define PA2             GPIO_PIN_DATA(0, 2 ) /*!< Specify PA.2 Pin Data Input/Output */
 #define PA3             GPIO_PIN_DATA(0, 3 ) /*!< Specify PA.3 Pin Data Input/Output */
-#define PA4             GPIO_PIN_DATA(0, 4 ) /*!< Specify PA.4 Pin Data Input/Output */
-#define PA5             GPIO_PIN_DATA(0, 5 ) /*!< Specify PA.5 Pin Data Input/Output */
-#define PA6             GPIO_PIN_DATA(0, 6 ) /*!< Specify PA.6 Pin Data Input/Output */
-#define PA7             GPIO_PIN_DATA(0, 7 ) /*!< Specify PA.7 Pin Data Input/Output */
-#define PA8             GPIO_PIN_DATA(0, 8 ) /*!< Specify PA.8 Pin Data Input/Output */
-#define PA9             GPIO_PIN_DATA(0, 9 ) /*!< Specify PA.9 Pin Data Input/Output */
-#define PA10            GPIO_PIN_DATA(0, 10) /*!< Specify PA.10 Pin Data Input/Output */
-#define PA11            GPIO_PIN_DATA(0, 11) /*!< Specify PA.11 Pin Data Input/Output */
 #define PB0             GPIO_PIN_DATA(1, 0 ) /*!< Specify PB.0 Pin Data Input/Output */
 #define PB1             GPIO_PIN_DATA(1, 1 ) /*!< Specify PB.1 Pin Data Input/Output */
 #define PB2             GPIO_PIN_DATA(1, 2 ) /*!< Specify PB.2 Pin Data Input/Output */
 #define PB3             GPIO_PIN_DATA(1, 3 ) /*!< Specify PB.3 Pin Data Input/Output */
 #define PB4             GPIO_PIN_DATA(1, 4 ) /*!< Specify PB.4 Pin Data Input/Output */
 #define PB5             GPIO_PIN_DATA(1, 5 ) /*!< Specify PB.5 Pin Data Input/Output */
-#define PB6             GPIO_PIN_DATA(1, 6 ) /*!< Specify PB.6 Pin Data Input/Output */
-#define PB7             GPIO_PIN_DATA(1, 7 ) /*!< Specify PB.7 Pin Data Input/Output */
-#define PB8             GPIO_PIN_DATA(1, 8 ) /*!< Specify PB.8 Pin Data Input/Output */
-#define PB9             GPIO_PIN_DATA(1, 9 ) /*!< Specify PB.9 Pin Data Input/Output */
-#define PB10            GPIO_PIN_DATA(1, 10) /*!< Specify PB.10 Pin Data Input/Output */
-#define PB11            GPIO_PIN_DATA(1, 11) /*!< Specify PB.11 Pin Data Input/Output */
 #define PB12            GPIO_PIN_DATA(1, 12) /*!< Specify PB.12 Pin Data Input/Output */
 #define PB13            GPIO_PIN_DATA(1, 13) /*!< Specify PB.13 Pin Data Input/Output */
 #define PB14            GPIO_PIN_DATA(1, 14) /*!< Specify PB.14 Pin Data Input/Output */
@@ -145,23 +131,14 @@ extern "C"
 #define PC1             GPIO_PIN_DATA(2, 1 ) /*!< Specify PC.1 Pin Data Input/Output */
 #define PC2             GPIO_PIN_DATA(2, 2 ) /*!< Specify PC.2 Pin Data Input/Output */
 #define PC3             GPIO_PIN_DATA(2, 3 ) /*!< Specify PC.3 Pin Data Input/Output */
-#define PC4             GPIO_PIN_DATA(2, 4 ) /*!< Specify PC.4 Pin Data Input/Output */
-#define PC5             GPIO_PIN_DATA(2, 5 ) /*!< Specify PC.5 Pin Data Input/Output */
-#define PC6             GPIO_PIN_DATA(2, 6 ) /*!< Specify PC.6 Pin Data Input/Output */
-#define PC7             GPIO_PIN_DATA(2, 7 ) /*!< Specify PC.7 Pin Data Input/Output */
-#define PC14            GPIO_PIN_DATA(2, 14) /*!< Specify PC.14 Pin Data Input/Output */
-#define PD0             GPIO_PIN_DATA(3, 0 ) /*!< Specify PD.0 Pin Data Input/Output */
-#define PD1             GPIO_PIN_DATA(3, 1 ) /*!< Specify PD.1 Pin Data Input/Output */
 #define PD2             GPIO_PIN_DATA(3, 2 ) /*!< Specify PD.2 Pin Data Input/Output */
 #define PD3             GPIO_PIN_DATA(3, 3 ) /*!< Specify PD.3 Pin Data Input/Output */
-#define PD15            GPIO_PIN_DATA(3, 15) /*!< Specify PD.15 Pin Data Input/Output */
 #define PF0             GPIO_PIN_DATA(5, 0 ) /*!< Specify PF.0 Pin Data Input/Output */
 #define PF1             GPIO_PIN_DATA(5, 1 ) /*!< Specify PF.1 Pin Data Input/Output */
 #define PF2             GPIO_PIN_DATA(5, 2 ) /*!< Specify PF.2 Pin Data Input/Output */
 #define PF3             GPIO_PIN_DATA(5, 3 ) /*!< Specify PF.3 Pin Data Input/Output */
 #define PF4             GPIO_PIN_DATA(5, 4 ) /*!< Specify PF.4 Pin Data Input/Output */
 #define PF5             GPIO_PIN_DATA(5, 5 ) /*!< Specify PF.5 Pin Data Input/Output */
-#define PF6             GPIO_PIN_DATA(5, 6 ) /*!< Specify PF.6 Pin Data Input/Output */
 
 
 /*@}*/ /* end of group GPIO_EXPORTED_CONSTANTS */
@@ -176,11 +153,11 @@ extern "C"
  *
  * @param[in]   port        GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32PinMask  The single or multiple pins of specified GPIO port. \n
- *                          It could be BIT0 ~ BIT11 for PA. \n
- *                          It could be BIT0 ~ BIT15 for PB. \n
- *                          It could be BIT0 ~ BIT7, BIT14 for PC. \n
- *                          It could be BIT0 ~ BIT3, BIT15 for PD. \n
- *                          It could be BIT0 ~ BIT6 for PF.
+ *                          It could be BIT0 ~ BIT3 for PA. \n
+ *                          It could be BIT0 ~ BIT5,  BIT12 ~ BIT15 for PB. \n
+ *                          It could be BIT0 ~ BIT3 for PC. \n
+ *                          It could be BIT2 ~ BIT3 for PD. \n
+ *                          It could be BIT0 ~ BIT5 for PF.
  *
  * @return      None
  *
@@ -193,11 +170,11 @@ extern "C"
  *
  * @param[in]   port        GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32PinMask  The single or multiple pins of specified GPIO port. \n
- *                          It could be BIT0 ~ BIT11 for PA. \n
- *                          It could be BIT0 ~ BIT15 for PB. \n
- *                          It could be BIT0 ~ BIT7, BIT14 for PC. \n
- *                          It could be BIT0 ~ BIT3, BIT15 for PD. \n
- *                          It could be BIT0 ~ BIT6 for PF.
+ *                          It could be BIT0 ~ BIT3 for PA. \n
+ *                          It could be BIT0 ~ BIT5,  BIT12 ~ BIT15 for PB. \n
+ *                          It could be BIT0 ~ BIT3 for PC. \n
+ *                          It could be BIT2 ~ BIT3 for PD. \n
+ *                          It could be BIT0 ~ BIT5 for PF.
  *
  * @return      None
  *
@@ -210,11 +187,11 @@ extern "C"
  *
  * @param[in]   port        GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32PinMask  The single or multiple pins of specified GPIO port. \n
- *                          It could be BIT0 ~ BIT11 for PA. \n
- *                          It could be BIT0 ~ BIT15 for PB. \n
- *                          It could be BIT0 ~ BIT7, BIT14 for PC. \n
- *                          It could be BIT0 ~ BIT3, BIT15 for PD. \n
- *                          It could be BIT0 ~ BIT6 for PF.
+ *                          It could be BIT0 ~ BIT3 for PA. \n
+ *                          It could be BIT0 ~ BIT5,  BIT12 ~ BIT15 for PB. \n
+ *                          It could be BIT0 ~ BIT3 for PC. \n
+ *                          It could be BIT2 ~ BIT3 for PD. \n
+ *                          It could be BIT0 ~ BIT5 for PF.
  * @return      None
  *
  * @details     Enable the interrupt de-bounce function of specified GPIO pin.
@@ -226,11 +203,11 @@ extern "C"
  *
  * @param[in]   port        GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32PinMask  The single or multiple pins of specified GPIO port. \n
- *                          It could be BIT0 ~ BIT11 for PA. \n
- *                          It could be BIT0 ~ BIT15 for PB. \n
- *                          It could be BIT0 ~ BIT7, BIT14 for PC. \n
- *                          It could be BIT0 ~ BIT3, BIT15 for PD. \n
- *                          It could be BIT0 ~ BIT6 for PF.
+ *                          It could be BIT0 ~ BIT3 for PA. \n
+ *                          It could be BIT0 ~ BIT5,  BIT12 ~ BIT15 for PB. \n
+ *                          It could be BIT0 ~ BIT3 for PC. \n
+ *                          It could be BIT2 ~ BIT3 for PD. \n
+ *                          It could be BIT0 ~ BIT5 for PF.
  *
  * @return      None
  *
@@ -243,11 +220,11 @@ extern "C"
  *
  * @param[in]   port        GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32PinMask  The single or multiple pins of specified GPIO port. \n
- *                          It could be BIT0 ~ BIT11 for PA. \n
- *                          It could be BIT0 ~ BIT15 for PB. \n
- *                          It could be BIT0 ~ BIT7, BIT14 for PC. \n
- *                          It could be BIT0 ~ BIT3, BIT15 for PD. \n
- *                          It could be BIT0 ~ BIT6 for PF.
+ *                          It could be BIT0 ~ BIT3 for PA. \n
+ *                          It could be BIT0 ~ BIT5,  BIT12 ~ BIT15 for PB. \n
+ *                          It could be BIT0 ~ BIT3 for PC. \n
+ *                          It could be BIT2 ~ BIT3 for PD. \n
+ *                          It could be BIT0 ~ BIT5 for PF.
  *
  * @return      None
  *
@@ -260,11 +237,11 @@ extern "C"
  *
  * @param[in]   port        GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32PinMask  The single or multiple pins of specified GPIO port. \n
- *                          It could be BIT0 ~ BIT11 for PA. \n
- *                          It could be BIT0 ~ BIT15 for PB. \n
- *                          It could be BIT0 ~ BIT7, BIT14 for PC. \n
- *                          It could be BIT0 ~ BIT3, BIT15 for PD. \n
- *                          It could be BIT0 ~ BIT6 for PF.
+ *                          It could be BIT0 ~ BIT3 for PA. \n
+ *                          It could be BIT0 ~ BIT5,  BIT12 ~ BIT15 for PB. \n
+ *                          It could be BIT0 ~ BIT3 for PC. \n
+ *                          It could be BIT2 ~ BIT3 for PD. \n
+ *                          It could be BIT0 ~ BIT5 for PF.
  *
  * @return      None
  *
@@ -277,11 +254,11 @@ extern "C"
  *
  * @param[in]   port        GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32PinMask  The single or multiple pins of specified GPIO port. \n
- *                          It could be BIT0 ~ BIT11 for PA. \n
- *                          It could be BIT0 ~ BIT15 for PB. \n
- *                          It could be BIT0 ~ BIT7, BIT14 for PC. \n
- *                          It could be BIT0 ~ BIT3, BIT15 for PD. \n
- *                          It could be BIT0 ~ BIT6 for PF.
+ *                          It could be BIT0 ~ BIT3 for PA. \n
+ *                          It could be BIT0 ~ BIT5,  BIT12 ~ BIT15 for PB. \n
+ *                          It could be BIT0 ~ BIT3 for PC. \n
+ *                          It could be BIT2 ~ BIT3 for PD. \n
+ *                          It could be BIT0 ~ BIT5 for PF.
  *
  * @return      None
  *
@@ -294,11 +271,11 @@ extern "C"
  *
  * @param[in]   port        GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32PinMask  The single or multiple pins of specified GPIO port. \n
- *                          It could be BIT0 ~ BIT11 for PA. \n
- *                          It could be BIT0 ~ BIT15 for PB. \n
- *                          It could be BIT0 ~ BIT7, BIT14 for PC. \n
- *                          It could be BIT0 ~ BIT3, BIT15 for PD. \n
- *                          It could be BIT0 ~ BIT6 for PF.
+ *                          It could be BIT0 ~ BIT3 for PA. \n
+ *                          It could be BIT0 ~ BIT5,  BIT12 ~ BIT15 for PB. \n
+ *                          It could be BIT0 ~ BIT3 for PC. \n
+ *                          It could be BIT2 ~ BIT3 for PD. \n
+ *                          It could be BIT0 ~ BIT5 for PF.
  *
  * @retval      0           No interrupt at specified GPIO pin
  * @retval      1           The specified GPIO pin generate an interrupt
@@ -397,11 +374,11 @@ extern "C"
  *
  * @param[in]   port            GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32Pin          The pin of specified GPIO port. \n
- *                              It could be 0 ~ 11 for PA GPIO port. \n
- *                              It could be 0 ~ 15 for PB GPIO port. \n
- *                              It could be 0 ~ 7, 14 for PC GPIO port. \n
- *                              It could be 0 ~ 3, 15 for PD GPIO port. \n
- *                              It could be 0 ~ 6 for PF GPIO port.
+ *                              It could be 0 ~ 3 for PA GPIO port. \n
+ *                              It could be 0 ~ 5, 12 ~ 15 for PB GPIO port. \n
+ *                              It could be 0 ~ 3 for PC GPIO port. \n
+ *                              It could be 2 ~ 3 for PD GPIO port. \n
+ *                              It could be 0 ~ 5 for PF GPIO port.
  * @param[in]   u32IntAttribs   The interrupt attribute of specified GPIO pin. It could be
  *                            - \ref GPIO_INT_RISING
  *                            - \ref GPIO_INT_FALLING
@@ -420,11 +397,11 @@ extern "C"
  *
  * @param[in]   port            GPIO port. It could be PA, PB, PC, PD or PF.
  * @param[in]   u32Pin          The pin of specified GPIO port. \n
- *                              It could be 0 ~ 11 for PA GPIO port. \n
- *                              It could be 0 ~ 15 for PB GPIO port. \n
- *                              It could be 0 ~ 7, 14 for PC GPIO port. \n
- *                              It could be 0 ~ 3, 15 for PD GPIO port. \n
- *                              It could be 0 ~ 6 for PF GPIO port.
+ *                              It could be 0 ~ 3 for PA GPIO port. \n
+ *                              It could be 0 ~ 5, 12 ~ 15 for PB GPIO port. \n
+ *                              It could be 0 ~ 3 for PC GPIO port. \n
+ *                              It could be 2 ~ 3 for PD GPIO port. \n
+ *                              It could be 0 ~ 5 for PF GPIO port.
  *
  * @return      None
  *

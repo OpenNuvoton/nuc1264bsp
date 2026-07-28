@@ -1,10 +1,10 @@
 /**************************************************************************//**
  * @file     wdt.h
- * @version  V3.00
+ * @version  V1.00
  * @brief    NUC1264 series Watchdog Timer (WDT) driver header file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #ifndef __WDT_H__
 #define __WDT_H__
@@ -155,12 +155,12 @@ extern "C"
   *
   * @details    This function will stop WDT counting and disable WDT module.
   */
-static __INLINE void WDT_Close(void)
+__STATIC_INLINE void WDT_Close(void)
 {
     uint32_t u32TimeOutCnt = WDT_TIMEOUT;
 
     WDT->CTL = 0;
-    while(WDT->CTL & WDT_CTL_SYNC_Msk)  // Wait disable WDTEN bit completed, it needs 2 * WDT_CLK.
+    while(WDT->CTL & WDT_CTL_SYNC_Msk)  // Wait disable WDTEN bit completed, it needs 4 * WDT_CLK.
         if(--u32TimeOutCnt == 0) break;
 }
 
@@ -173,12 +173,12 @@ static __INLINE void WDT_Close(void)
   *
   * @details    This function will enable the WDT time-out interrupt function.
   */
-static __INLINE void WDT_EnableInt(void)
+__STATIC_INLINE void WDT_EnableInt(void)
 {
     uint32_t u32TimeOutCnt = WDT_TIMEOUT;
 
     WDT->CTL |= WDT_CTL_INTEN_Msk;
-    while(WDT->CTL & WDT_CTL_SYNC_Msk)  // Wait enable WDTEN bit completed, it needs 2 * WDT_CLK.
+    while(WDT->CTL & WDT_CTL_SYNC_Msk)  // Wait enable WDTEN bit completed, it needs 4 * WDT_CLK.
         if(--u32TimeOutCnt == 0) break;
 }
 
@@ -191,7 +191,7 @@ static __INLINE void WDT_EnableInt(void)
   *
   * @details    This function will disable the WDT time-out interrupt function.
   */
-static __INLINE void WDT_DisableInt(void)
+__STATIC_INLINE void WDT_DisableInt(void)
 {
     // Do not touch another write 1 clear bits
     WDT->CTL &= ~(WDT_CTL_INTEN_Msk | WDT_CTL_RSTF_Msk | WDT_CTL_IF_Msk | WDT_CTL_WKF_Msk);

@@ -1,10 +1,10 @@
 /**************************************************************************//**
  * @file     wdt.c
- * @version  V3.00
+ * @version  V1.00
  * @brief    NUC1264 series Watchdog Timer (WDT) driver source file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include "NuMicro.h"
 

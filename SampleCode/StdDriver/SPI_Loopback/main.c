@@ -1,4 +1,4 @@
-/**************************************************************************//**
+﻿/**************************************************************************//**
  * @file     main.c
  * @version  V3.00
  * @brief    Demonstrate one SPI Master self-loopback transfer and two SPI 4-wire loopback transfer.
@@ -15,7 +15,7 @@
 //#define TwoPortLoopback
 // </c>
 // <o> GPIO Slew Rate Control
-// <0=> Basic <1=> Higher <2=> Ultra higher
+// <0=> Basic <1=> Higher
 #define SlewRateMode        0
 // *** <<< end of configuration section >>> ***
 
@@ -261,9 +261,6 @@ void SYS_Init(void)
 #elif (SlewRateMode == 1)
     /* Enable SPI0 I/O higher slew rate */
     GPIO_SetSlewCtl(PA, BIT0 | BIT1 | BIT2 | BIT3, GPIO_SLEWCTL_HIGH);
-#elif (SlewRateMode == 2)
-    /* Enable SPI0 I/O ultra higher slew rate */
-    GPIO_SetSlewCtl(PA, BIT0 | BIT1 | BIT2 | BIT3, GPIO_SLEWCTL_ULTRA_HIGH);
 #endif
 #endif
 
@@ -279,9 +276,6 @@ void SYS_Init(void)
 #elif (SlewRateMode == 1)
     /* Enable SPI1 I/O higher slew rate */
     GPIO_SetSlewCtl(PC, BIT0 | BIT1 | BIT2 | BIT3, GPIO_SLEWCTL_HIGH);
-#elif (SlewRateMode == 2)
-    /* Enable SPI1 I/O ultra higher slew rate */
-    GPIO_SetSlewCtl(PC, BIT0 | BIT1 | BIT2 | BIT3, GPIO_SLEWCTL_ULTRA_HIGH);
 #endif
 }
 
