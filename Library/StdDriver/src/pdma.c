@@ -153,6 +153,18 @@ void PDMA_SetTransferAddr(uint32_t u32Ch, uint32_t u32SrcAddr, uint32_t u32SrcCt
 void PDMA_SetTransferMode(uint32_t u32Ch, uint32_t u32Peripheral, uint32_t u32ScatterEn, uint32_t u32DescAddr)
 {
     u32ChSelect[u32Ch] = (uint8_t)u32Peripheral;
+
+    if(u32ScatterEn)
+    {
+        PDMA->DSCT[u32Ch].NEXT = u32DescAddr - (PDMA->SCATBA);
+        PDMA->DSCT[u32Ch].CTL = (PDMA->DSCT[u32Ch].CTL & ~PDMA_DSCT_CTL_OPMODE_Msk) | PDMA_OP_SCATTER;
+    }
+    else
+    {
+        PDMA->DSCT[u32Ch].CTL = (PDMA->DSCT[u32Ch].CTL & ~PDMA_DSCT_CTL_OPMODE_Msk) | PDMA_OP_BASIC;
+    }
+
+    /* Select peripheral for the channel */
     switch(u32Ch)
     {
         case 0:
@@ -189,15 +201,23 @@ void PDMA_SetTransferMode(uint32_t u32Ch, uint32_t u32Peripheral, uint32_t u32Sc
             break;
     }
 
-    if(u32ScatterEn)
-    {
-        PDMA->DSCT[u32Ch].CTL = (PDMA->DSCT[u32Ch].CTL & ~PDMA_DSCT_CTL_OPMODE_Msk) | PDMA_OP_SCATTER;
-        PDMA->DSCT[u32Ch].NEXT = u32DescAddr - (PDMA->SCATBA);
-    }
-    else
-    {
-        PDMA->DSCT[u32Ch].CTL = (PDMA->DSCT[u32Ch].CTL & ~PDMA_DSCT_CTL_OPMODE_Msk) | PDMA_OP_BASIC;
-    }
+}
+
+/**
+ * @brief       Clear PDMA request source selection
+ *
+ * @param[in]   u32Ch   The selected channel
+ *
+ * @return      None
+ *
+ * @details     This function clears the request source selection for the selected channel.
+ */
+void PDMA_SetREQSEL(uint32_t u32Ch)
+{
+    __IO uint32_t *reg = &(PDMA->REQSEL0_3);
+
+    reg[u32Ch / 4U] = reg[u32Ch / 4U] & ~(PDMA_REQSEL0_3_REQSRC0_Msk << ((u32Ch % 4U) * 8U));
+    u32ChSelect[u32Ch] = PDMA_MEM;
 }
 
 /**

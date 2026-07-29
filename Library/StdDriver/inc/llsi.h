@@ -197,7 +197,7 @@ typedef struct
 /* Function prototype declaration */
 void LLSI_Open(LLSI_T *llsi, uint32_t u32LLSIMode, uint32_t u32OutputFormat, uint32_t u32BusClock, uint32_t u32TransferTimeNsec, uint32_t u32T0HTimeNsec, uint32_t u32T1HTimeNsec,
                uint32_t u32ResetTimeNsec, uint32_t u32PCNT, uint32_t u32IDOS);
-void LLSI_Close(LLSI_T *llsi);
+void LLSI_Close(const LLSI_T *llsi);
 void LLSI_GetTimeInfo(const LLSI_T *llsi, S_LLSI_TIME_INFO_T *sPt);
 void LLSI_SetFIFO(LLSI_T *llsi, uint32_t u32TxThreshold);
 void LLSI_EnableInt(LLSI_T *llsi, uint32_t u32Mask);

@@ -223,7 +223,7 @@ uint32_t SPI_Open(SPI_T *spi,
   * @return None
   * @details This function will reset SPI controller.
   */
-void SPI_Close(SPI_T *spi)
+void SPI_Close(const SPI_T *spi)
 {
     if(spi == SPI0)
     {
