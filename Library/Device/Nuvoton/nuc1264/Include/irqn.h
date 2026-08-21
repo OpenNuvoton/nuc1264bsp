@@ -20,7 +20,7 @@
  * @details  Interrupt Number Definition.
  *
  * @static_deviation
- * <b>Rule:</b> 5.6<br><b>Location:</b> enum tag/typedef name IRQn / IRQn_Type<br>
+ * <b>Rule:</b> MISRA C:2012 Rule 5.6<br><b>Location:</b> enum tag/typedef name IRQn / IRQn_Type<br>
  * <b>Justification:</b> IRQn/IRQn_Type is the ARM CMSIS-Core mandated naming convention
  * used identically across every CMSIS-compliant vendor header and toolchain (debuggers,
  * RTOS, NVIC intrinsics such as NVIC_EnableIRQ(IRQn_Type IRQn)). Renaming would break

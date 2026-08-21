@@ -291,7 +291,7 @@ void LLSI_Underflow_Handler(uint8_t target_port)
         /* Set PDMA setting */
         if(LED_GEN2_MAX_SUPPORT_PORT > target_port)
         {
-            if(LED_Gen2_Port_Setting[target_port].Use_Gen2 == TRUE)
+            if(LED_Gen2_Port_Setting[target_port].Use_Gen2 == (uint8_t)TRUE)
             {
                 uint32_t i;
                 const uint32_t GEN2_DESC_COUNT = (uint32_t)LED_GEN2_MAX_STRIP_COUNT * (uint32_t)LED_GEN2_PDMA_DESC_NUM;
@@ -392,7 +392,7 @@ void Polling_PDMA_Abort(void)
                     /* Set PDMA setting */
                     if(LED_GEN2_MAX_SUPPORT_PORT > abort_port)
                     {
-                        if(LED_Gen2_Port_Setting[abort_port].Use_Gen2 == TRUE)
+                        if(LED_Gen2_Port_Setting[abort_port].Use_Gen2 == (uint8_t)TRUE)
                         {
                             uint8_t i;
                             const uint32_t GEN2_DESC_COUNT = (uint32_t)LED_GEN2_MAX_STRIP_COUNT * (uint32_t)LED_GEN2_PDMA_DESC_NUM;

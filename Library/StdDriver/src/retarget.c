@@ -239,7 +239,7 @@ int32_t SH_DoCommand(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
 /* IAR: trigger BKPT then call SH_Return with original arguments */
 /**
  * @static_deviation
- * <b>Rule:</b> 17.3<br><b>Location:</b> SH_DoCommand (IAR branch)<br>
+ * <b>Rule:</b> MISRA C:2012 Rule 17.3<br><b>Location:</b> SH_DoCommand (IAR branch)<br>
  * <b>Justification:</b> False positive — the MISRA scanner misidentifies the CMSIS
  * inline-assembly BKPT instruction as an implicit function call. No actual undeclared
  * function is invoked; this is a compiler intrinsic/inline asm, not fixable in source.
@@ -271,7 +271,7 @@ void _ttywrch(int ch);
 
 /**
  * @static_deviation
- * <b>Rule:</b> 21.2<br><b>Location:</b> fputc/fgetc/ferror declarations<br>
+ * <b>Rule:</b> MISRA C:2012 Rule 21.2<br><b>Location:</b> fputc/fgetc/ferror declarations<br>
  * <b>Justification:</b> These are mandatory C library retargeting hook names required
  * by the toolchain (ARM C library / IAR DLIB) to override low-level stdio I/O. Renaming
  * would break retargeting, so the violation is on the reserved declaration itself and

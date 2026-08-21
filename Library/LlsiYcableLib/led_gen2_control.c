@@ -1539,7 +1539,7 @@ void LED_Gen2_Control_Port(void)
             /* Clear LED data */
             if(LED_Gen2_Port_Setting[Gen2_Ctrl.Current_Port].ClearData_Flag == 1U)
             {
-                if(LED_Gen2_Port_Setting[Gen2_Ctrl.Current_Port].Use_Gen2 == TRUE)
+                if(LED_Gen2_Port_Setting[Gen2_Ctrl.Current_Port].Use_Gen2 == (uint8_t)TRUE)
                 {
                     /* Clear LED Gen1 data */
                     LLSI_Initial(Gen2_Ctrl.Current_Port);
@@ -1939,7 +1939,7 @@ void LED_Gen2_Disable_Mode(uint8_t target_port)
 void LED_Gen2_Enable_Control(uint8_t target_port, uint8_t enable)
 {
     /* Enable LED Gen2 control */
-    if(enable == TRUE)
+    if(enable == (uint8_t)TRUE)
     {
         if(LED_Gen2_Port_Setting[target_port].Strip_Count != 0U)
         {

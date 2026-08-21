@@ -192,7 +192,7 @@ void LLSI_Open(LLSI_T *llsi,
   * @return None
   * @details This function will reset LLSI controller.
   */
-void LLSI_Close(LLSI_T *llsi)
+void LLSI_Close(const LLSI_T *llsi)
 {
     if(llsi == LLSI0)
     {

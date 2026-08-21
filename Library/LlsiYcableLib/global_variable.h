@@ -232,8 +232,6 @@ extern const LED_LLSI_IO_SETTING LED_LLSI_IO_Setting[TOTAL_LED_AREA];
 extern volatile LED_Setting_T *LED_Mapping[TOTAL_LED_AREA];
 extern volatile LED_Setting_T *PDMA_Mapping[TOTAL_LED_AREA];
 
-extern void PDMA_SetREQSEL(uint32_t u32Ch);
-
 extern __attribute__((aligned(4))) volatile LED_Gen2_Setting_T LED_Gen2_Port_Setting[LED_GEN2_MAX_SUPPORT_PORT];
 
 /** @endcond HIDDEN_SYMBOLS */
