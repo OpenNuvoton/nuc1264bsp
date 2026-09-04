@@ -266,7 +266,7 @@ extern "C"
  *
  * @details     This macro set the selected channel scatter-gather descriptor address.
  */
-#define PDMA_SET_SCATTER_DESC(u32Ch, u32Addr) ((uint32_t)(PDMA->DSCT[(u32Ch)].FIRST = (u32Addr) - (PDMA->SCATBA)))
+#define PDMA_SET_SCATTER_DESC(u32Ch, u32Addr) ((uint32_t)(PDMA->DSCT[(u32Ch)].NEXT = (u32Addr) - (PDMA->SCATBA)))
 
 /**
  * @brief       Pause the channel
