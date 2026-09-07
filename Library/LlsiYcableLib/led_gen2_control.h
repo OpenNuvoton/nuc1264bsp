@@ -150,13 +150,6 @@ void LED_Gen2_ACK(void);
 void LED_Gen2_Control_CMD_ID(uint8_t cmd, uint8_t id);
 void LED_Gen2_Capture_Rising(void);
 void LED_Gen2_Capture_Falling(void);
-#if (LED_GEN2_CAPTURE_SOURCE == LED_GEN2_CAPTURE_TIMER)
-void CAPTURE_TIMER_HANDLER(void);
-#elif (LED_GEN2_CAPTURE_SOURCE == LED_GEN2_CAPTURE_BPWM)
-void CAPTURE_BPWM_HANDLER(void);
-#endif
-void GPAB_IRQHandler(void);
-void GPCDF_IRQHandler(void);
 
 /*@}*/ /* end of group LED_Gen2_Control_EXPORTED_FUNCTIONS */
 

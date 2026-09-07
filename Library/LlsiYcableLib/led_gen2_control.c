@@ -11,6 +11,17 @@
 #include "led_control.h"
 #include "led_gen2_control.h"
 
+/* Interrupt service routines are invoked by the vector table only, so they are not
+   exported through a header file. These declarations make a compatible declaration
+   visible at the point of definition (MISRA C:2012 Rule 8.4). */
+#if (LED_GEN2_CAPTURE_SOURCE == LED_GEN2_CAPTURE_TIMER)
+void CAPTURE_TIMER_HANDLER(void);
+#elif (LED_GEN2_CAPTURE_SOURCE == LED_GEN2_CAPTURE_BPWM)
+void CAPTURE_BPWM_HANDLER(void);
+#endif
+void GPAB_IRQHandler(void);
+void GPCDF_IRQHandler(void);
+
 /** @addtogroup LLSI_Y_Cable_Library_Driver LLSI Y-cable Library Driver
   @{
 */
@@ -295,16 +306,16 @@ void LED_Gen2_Set_Ctrl_Setting(uint8_t target_port)
     Gen2_Ctrl.PDMA_Number = target_port;
 }
 
-/**  
-  * @brief  Calculate the PDMA transfer count value.  
-  * @param[in]  tx_count The number of PDMA transfers to be performed.  
-  * @return The calculated PDMA transfer count value with the bit field shifted  
-  *         to the correct position of PDMA_DSCT_CTL_TXCNT_Pos.  
-  * @details This function calculates the PDMA transfer count register value by  
-  *          subtracting 1 from the given transfer count and shifting it to the  
-  *          correct bit position defined by PDMA_DSCT_CTL_TXCNT_Pos.  
-  * @note  The tx_count parameter must be greater than 0 to avoid underflow  
-  *        caused by the subtraction of 1U before the bit shift operation.  
+/**
+  * @brief  Calculate the PDMA transfer count value.
+  * @param[in]  tx_count The number of PDMA transfers to be performed.
+  * @return The calculated PDMA transfer count value with the bit field shifted
+  *         to the correct position of PDMA_DSCT_CTL_TXCNT_Pos.
+  * @details This function calculates the PDMA transfer count register value by
+  *          subtracting 1 from the given transfer count and shifting it to the
+  *          correct bit position defined by PDMA_DSCT_CTL_TXCNT_Pos.
+  * @note  The tx_count parameter must be greater than 0 to avoid underflow
+  *        caused by the subtraction of 1U before the bit shift operation.
   */
 static uint32_t LED_Gen2_PDMA_TxCount(uint32_t tx_count)
 {
@@ -2035,20 +2046,20 @@ void LED_Gen2_Capture_Falling(void)
 #endif
 }
 
-/**  
-  * @brief  GPAB IRQ Handler.  
-  * @param  None  
-  * @return None  
-  * @details This function is the GPAB GPIO interrupt handler. It handles the GPIO  
-  *          interrupt flags for LLSI channels 0, 1, 4, and 5. For each  
-  *          channel, it clears the interrupt flag and calls the corresponding  
-  *          capture function based on the edge trigger type. It includes:  
-  *            - LLSI0: LED_LLSI_IO_Setting[0]  
-  *            - LLSI1: LED_LLSI_IO_Setting[1]  
-  *            - LLSI4: LED_LLSI_IO_Setting[4]  
-  *            - LLSI5: LED_LLSI_IO_Setting[5]  
-  * @note  The GPIO interrupt flag must be cleared before checking the edge  
-  *        trigger type to prevent re-triggering of the interrupt.  
+/**
+  * @brief  GPAB IRQ Handler.
+  * @param  None
+  * @return None
+  * @details This function is the GPAB GPIO interrupt handler. It handles the GPIO
+  *          interrupt flags for LLSI channels 0, 1, 4, and 5. For each
+  *          channel, it clears the interrupt flag and calls the corresponding
+  *          capture function based on the edge trigger type. It includes:
+  *            - LLSI0: LED_LLSI_IO_Setting[0]
+  *            - LLSI1: LED_LLSI_IO_Setting[1]
+  *            - LLSI4: LED_LLSI_IO_Setting[4]
+  *            - LLSI5: LED_LLSI_IO_Setting[5]
+  * @note  The GPIO interrupt flag must be cleared before checking the edge
+  *        trigger type to prevent re-triggering of the interrupt.
   */
 void GPAB_IRQHandler(void)
 {
@@ -2121,18 +2132,18 @@ void GPAB_IRQHandler(void)
     }
 }
 
-/**  
-  * @brief  GPCDF IRQ Handler.  
-  * @param  None  
-  * @return None  
-  * @details This function is the GPCDF GPIO interrupt handler. It handles the GPIO  
-  *          interrupt flags for LLSI channels 2, and 3. For each channel,  
-  *          it clears the interrupt flag and calls the corresponding capture  
-  *          function based on the edge trigger type. It includes:  
-  *            - LLSI2: LED_LLSI_IO_Setting[2]  
-  *            - LLSI3: LED_LLSI_IO_Setting[3]  
-  * @note  The GPIO interrupt flag must be cleared before checking the edge  
-  *        trigger type to prevent re-triggering of the interrupt.  
+/**
+  * @brief  GPCDF IRQ Handler.
+  * @param  None
+  * @return None
+  * @details This function is the GPCDF GPIO interrupt handler. It handles the GPIO
+  *          interrupt flags for LLSI channels 2, and 3. For each channel,
+  *          it clears the interrupt flag and calls the corresponding capture
+  *          function based on the edge trigger type. It includes:
+  *            - LLSI2: LED_LLSI_IO_Setting[2]
+  *            - LLSI3: LED_LLSI_IO_Setting[3]
+  * @note  The GPIO interrupt flag must be cleared before checking the edge
+  *        trigger type to prevent re-triggering of the interrupt.
   */
 void GPCDF_IRQHandler(void)
 {

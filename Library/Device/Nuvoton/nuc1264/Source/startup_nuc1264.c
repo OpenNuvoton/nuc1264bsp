@@ -133,15 +133,6 @@ void I3CS1_IRQHandler   (void) __attribute__ ((weak, alias("Default_Handler")));
 
 /* Device specific interrupt handler */
 extern const VECTOR_TABLE_Type __VECTOR_TABLE[161];
-/**
- * @static_deviation
- * <b>Rule:</b> unknownMacro (Cppcheck native)<br>
- * <b>Location:</b> __VECTOR_TABLE_ATTRIBUTE<br>
- * <b>Justification:</b> The CMSIS compiler-specific header defines this macro as
- * the required vector-table section attribute. Cppcheck cannot resolve it without
- * the target compiler configuration, so this local diagnostic is suppressed.
- */
-/* cppcheck-suppress unknownMacro */
        const VECTOR_TABLE_Type __VECTOR_TABLE[161] __VECTOR_TABLE_ATTRIBUTE = {
   (VECTOR_TABLE_Type)(&__INITIAL_SP),  /*     Initial Stack Pointer */
   Reset_Handler,                       /*     Reset Handler */

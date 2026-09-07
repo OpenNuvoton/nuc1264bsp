@@ -13,6 +13,16 @@
 #include "led_control.h"
 #include "led_gen2_control.h"
 
+/* Interrupt service routines are invoked by the vector table only, so they are not
+   exported through a header file. These declarations make a compatible declaration
+   visible at the point of definition (MISRA C:2012 Rule 8.4). */
+void LLSI0_IRQHandler(void);
+void LLSI1_IRQHandler(void);
+void LLSI2_IRQHandler(void);
+void LLSI3_IRQHandler(void);
+void LLSI4_IRQHandler(void);
+void LLSI5_IRQHandler(void);
+
 /** @addtogroup LLSI_Y_Cable_Library_Driver LLSI Y-cable Library Driver
   @{
 */
@@ -116,25 +126,25 @@ static const uint8_t RainbowColor[RainbowSize][3]    // (R, G, B)
 };
 /** @endcond HIDDEN_SYMBOLS */
 
-/**  
-  * @brief  Read a 32-bit value from the specified address.  
-  * @param[in]  addr The address to read from.  
-  * @return The 32-bit value read from the specified address.  
-  * @details This function performs a volatile 32-bit read from the specified  
-  *          memory-mapped I/O address to prevent compiler optimization.  
+/**
+  * @brief  Read a 32-bit value from the specified address.
+  * @param[in]  addr The address to read from.
+  * @return The 32-bit value read from the specified address.
+  * @details This function performs a volatile 32-bit read from the specified
+  *          memory-mapped I/O address to prevent compiler optimization.
   */
 static inline uint32_t io_read(uint32_t addr)
 {
     return *(volatile uint32_t *)addr;
 }
 
-/**  
-  * @brief  Write a 32-bit value to the specified address.  
-  * @param[in]  addr The address to write to.  
-  * @param[in]  val  The 32-bit value to write to the specified address.  
-  * @return None  
-  * @details This function performs a volatile 32-bit write to the specified  
-  *          memory-mapped I/O address to prevent compiler optimization.  
+/**
+  * @brief  Write a 32-bit value to the specified address.
+  * @param[in]  addr The address to write to.
+  * @param[in]  val  The 32-bit value to write to the specified address.
+  * @return None
+  * @details This function performs a volatile 32-bit write to the specified
+  *          memory-mapped I/O address to prevent compiler optimization.
   */
 static inline void io_write(uint32_t addr, uint32_t val)
 {
@@ -444,14 +454,14 @@ void Polling_PDMA_Abort(void)
 }
 
 /*------IRQ Handlers------------------------------------------*/
-/**  
-  * @brief  LLSI0 IRQ Handler.  
-  * @param  None  
-  * @return None  
-  * @details This function is the LLSI0 interrupt handler. It handles the PDMA done flag,  
-  *          LLSI interrupt count, and switches to software mode when the transfer is complete.  
-  *          It also clears the reset command and frame end interrupt flags, and checks for  
-  *          LLSI underflow condition.  
+/**
+  * @brief  LLSI0 IRQ Handler.
+  * @param  None
+  * @return None
+  * @details This function is the LLSI0 interrupt handler. It handles the PDMA done flag,
+  *          LLSI interrupt count, and switches to software mode when the transfer is complete.
+  *          It also clears the reset command and frame end interrupt flags, and checks for
+  *          LLSI underflow condition.
   */
 void LLSI0_IRQHandler(void)
 {
@@ -480,14 +490,14 @@ void LLSI0_IRQHandler(void)
     LLSI_Underflow_Handler(0);
 }
 
-/**  
-  * @brief  LLSI1 IRQ Handler.  
-  * @param  None  
-  * @return None  
-  * @details This function is the LLSI1 interrupt handler. It handles the PDMA done flag,  
-  *          LLSI interrupt count, and switches to software mode when the transfer is complete.  
-  *          It also clears the reset command and frame end interrupt flags, and checks for  
-  *          LLSI underflow condition.  
+/**
+  * @brief  LLSI1 IRQ Handler.
+  * @param  None
+  * @return None
+  * @details This function is the LLSI1 interrupt handler. It handles the PDMA done flag,
+  *          LLSI interrupt count, and switches to software mode when the transfer is complete.
+  *          It also clears the reset command and frame end interrupt flags, and checks for
+  *          LLSI underflow condition.
   */
 void LLSI1_IRQHandler(void)
 {
@@ -516,14 +526,14 @@ void LLSI1_IRQHandler(void)
     LLSI_Underflow_Handler(1);
 }
 
-/**  
-  * @brief  LLSI2 IRQ Handler.  
-  * @param  None  
-  * @return None  
-  * @details This function is the LLSI2 interrupt handler. It handles the PDMA done flag,  
-  *          LLSI interrupt count, and switches to software mode when the transfer is complete.  
-  *          It also clears the reset command and frame end interrupt flags, and checks for  
-  *          LLSI underflow condition.  
+/**
+  * @brief  LLSI2 IRQ Handler.
+  * @param  None
+  * @return None
+  * @details This function is the LLSI2 interrupt handler. It handles the PDMA done flag,
+  *          LLSI interrupt count, and switches to software mode when the transfer is complete.
+  *          It also clears the reset command and frame end interrupt flags, and checks for
+  *          LLSI underflow condition.
   */
 void LLSI2_IRQHandler(void)
 {
@@ -552,14 +562,14 @@ void LLSI2_IRQHandler(void)
     LLSI_Underflow_Handler(2);
 }
 
-/**  
-  * @brief  LLSI3 IRQ Handler.  
-  * @param  None  
-  * @return None  
-  * @details This function is the LLSI3 interrupt handler. It handles the PDMA done flag,  
-  *          LLSI interrupt count, and switches to software mode when the transfer is complete.  
-  *          It also clears the reset command and frame end interrupt flags, and checks for  
-  *          LLSI underflow condition.  
+/**
+  * @brief  LLSI3 IRQ Handler.
+  * @param  None
+  * @return None
+  * @details This function is the LLSI3 interrupt handler. It handles the PDMA done flag,
+  *          LLSI interrupt count, and switches to software mode when the transfer is complete.
+  *          It also clears the reset command and frame end interrupt flags, and checks for
+  *          LLSI underflow condition.
   */
 void LLSI3_IRQHandler(void)
 {
@@ -588,14 +598,14 @@ void LLSI3_IRQHandler(void)
     LLSI_Underflow_Handler(3);
 }
 
-/**  
-  * @brief  LLSI4 IRQ Handler.  
-  * @param  None  
-  * @return None  
-  * @details This function is the LLSI4 interrupt handler. It handles the PDMA done flag,  
-  *          LLSI interrupt count, and switches to software mode when the transfer is complete.  
-  *          It also clears the reset command and frame end interrupt flags, and checks for  
-  *          LLSI underflow condition.  
+/**
+  * @brief  LLSI4 IRQ Handler.
+  * @param  None
+  * @return None
+  * @details This function is the LLSI4 interrupt handler. It handles the PDMA done flag,
+  *          LLSI interrupt count, and switches to software mode when the transfer is complete.
+  *          It also clears the reset command and frame end interrupt flags, and checks for
+  *          LLSI underflow condition.
   */
 void LLSI4_IRQHandler(void)
 {
@@ -624,14 +634,14 @@ void LLSI4_IRQHandler(void)
     LLSI_Underflow_Handler(4);
 }
 
-/**  
-  * @brief  LLSI5 IRQ Handler.  
-  * @param  None  
-  * @return None  
-  * @details This function is the LLSI5 interrupt handler. It handles the PDMA done flag,  
-  *          LLSI interrupt count, and switches to software mode when the transfer is complete.  
-  *          It also clears the reset command and frame end interrupt flags, and checks for  
-  *          LLSI underflow condition.  
+/**
+  * @brief  LLSI5 IRQ Handler.
+  * @param  None
+  * @return None
+  * @details This function is the LLSI5 interrupt handler. It handles the PDMA done flag,
+  *          LLSI interrupt count, and switches to software mode when the transfer is complete.
+  *          It also clears the reset command and frame end interrupt flags, and checks for
+  *          LLSI underflow condition.
   */
 void LLSI5_IRQHandler(void)
 {
