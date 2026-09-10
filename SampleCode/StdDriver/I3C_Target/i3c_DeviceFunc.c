@@ -39,18 +39,20 @@ I3C_DEVICE_T g_I3CDev =
     .tx_id  = I3C_TX_TID,
     .tx_len = 0,
     .tx_buf = (uint8_t *)g_I3CDevTx,
+    .tx_buf_size = sizeof(g_I3CDevTx),
 
     .rx_len = 0,
     .rx_buf = (uint8_t *)g_I3CDevRx,
+    .rx_buf_size = sizeof(g_I3CDevRx),
 
     .tgtRespQ[0].ErrSts = (uint8_t)I3C_TGTRESP_INITIAL_VALUE,
 };
 
 
 /**
-  * @brief  The I3C0 default IRQ, declared in startup_m3331.c.
+  * @brief  The I3C1 default IRQ, declared in startup_nuc1264.c.
   */
-void I3C1_IRQHandler(void)
+void I3CS1_IRQHandler(void)
 {
     I3C_IRQFunc(&g_I3CDev);
 }
@@ -61,7 +63,7 @@ void I3C1_IRQHandler(void)
 void I3C_IRQFunc(I3C_DEVICE_T *dev)
 {
     volatile uint32_t int_sts;
-    
+
     int_sts = dev->port->INTSTS;
 
     if (int_sts & I3C_INTSTS_RESPQ_READY)
@@ -102,7 +104,7 @@ void I3C_IRQFunc(I3C_DEVICE_T *dev)
         dev->port->INTSTS = I3C_INTSTS_DA_ASSIGNED;
         dev->intsts      |= I3C_INTSTS_DA_ASSIGNED;
         DGBINT("[ INT ] DA_ASSIGNED\n");
-        
+
         /* Dump Target's Main and Vitrual address */
         I3C_TgtHandleIntSts(dev);
     }
@@ -112,7 +114,7 @@ void I3C_IRQFunc(I3C_DEVICE_T *dev)
         dev->port->INTSTS = I3C_INTSTS_GRPDA_ASSIGNED;
         dev->intsts      |= I3C_INTSTS_GRPDA_ASSIGNED;
         DGBINT("[ INT ] GRPDA_ASSIGNED\n");
-        
+
         /* Dump Target's Group address */
         I3C_TgtHandleIntSts(dev);
     }
@@ -154,7 +156,7 @@ void I3C_IRQFunc(I3C_DEVICE_T *dev)
         /* Read-only */
         /* Read EXTCMDVLD to clear I3C_INTSTS_EXTCMD_FINISHED */
         DGBINT("[ INT ] EXTCMD_FINISHED\n");
-        
+
         /* Get Target Extended Transfer Command result by Controller Read operation*/
         I3C_TgtGetSendResult(dev);
     }
@@ -187,10 +189,10 @@ void I3C_IRQFunc(I3C_DEVICE_T *dev)
   * @brief  Initialize I3C device role according to DEVICE_CONTROLLER_ROLE in i3c_cfg.h.
   */
 void I3C_Init(I3C_DEVICE_T *dev)
-{    
+{
     /* Enable I3C module clock */
     CLK_EnableModuleClock(I3CS1_MODULE);
-            
+
     SYS_ResetModule(I3CS1_RST);
 
     dev->engclk = SystemCoreClock;
@@ -219,12 +221,12 @@ void I3C_Init(I3C_DEVICE_T *dev)
     /* Configure MID and PID for Main Target */
     dev->port->SLVMID = I3C1_TGT_MID;
     dev->port->SLVPID = I3C1_TGT_PID;
-    
+
     /* Enable Virtual Target 1 and confogure MID and PID */
     dev->port->VTGTCFG[0].ADDR = (I3CS_VTGTADDR_ENABLE_Msk | (I3CS_VTGTADDR_SAVALID_Msk | (I3C1_VT1_SA << I3CS_VTGTADDR_SADDR_Pos)));
     dev->port->VTGTCFG[0].MID = I3C1_VT1_MID;
     dev->port->VTGTCFG[0].PID = I3C1_VT1_PID;
-    
+
     /* Enable Virtual Target 2 and confogure MID and PID */
     dev->port->VTGTCFG[1].ADDR = (I3CS_VTGTADDR_ENABLE_Msk | (I3CS_VTGTADDR_SAVALID_Msk | (I3C1_VT2_SA << I3CS_VTGTADDR_SADDR_Pos)));
     dev->port->VTGTCFG[1].MID = I3C1_VT2_MID;
@@ -239,6 +241,8 @@ void I3C_Init(I3C_DEVICE_T *dev)
     {
         NVIC_DisableIRQ(I3CS1_IRQn);
     }
+
+    I3C_Enable(dev->port);
 }
 
 /**
