@@ -73,11 +73,14 @@ create_project(I2S_PDMA_PlayRecord ${CMAKE_CURRENT_LIST_DIR}/I2S_PDMA_PlayRecord
 create_project(I2S_PDMA_Record ${CMAKE_CURRENT_LIST_DIR}/I2S_PDMA_Record/main.c)
 create_project(I2S_Slave ${CMAKE_CURRENT_LIST_DIR}/I2S_Slave/main.c)
 
+create_project(I3C_Target
+    ${CMAKE_CURRENT_LIST_DIR}/I3C_Target/main.c
+    ${CMAKE_CURRENT_LIST_DIR}/I3C_Target/i3c_DeviceFunc.c
+    ${CMAKE_CURRENT_LIST_DIR}/I3C_Target/i3c_TargetRole.c
+)
+target_include_directories(I3C_Target PRIVATE ${CMAKE_CURRENT_LIST_DIR}/I3C_Target)
+
 create_project(I3CS_SlaveRW ${CMAKE_CURRENT_LIST_DIR}/I3CS_SlaveRW/main.c)
-create_project(I3CS_SlaveRW_PDMA ${CMAKE_CURRENT_LIST_DIR}/I3CS_SlaveRW_PDMA/main.c)
-create_project(I3CS_Slave_HotJoin ${CMAKE_CURRENT_LIST_DIR}/I3CS_Slave_HotJoin/main.c)
-create_project(I3CS_Slave_IBI ${CMAKE_CURRENT_LIST_DIR}/I3CS_Slave_IBI/main.c)
-create_project(I3CS_Slave_Wakeup ${CMAKE_CURRENT_LIST_DIR}/I3CS_Slave_Wakeup/main.c)
 
 create_project(LLSI_Marquee ${CMAKE_CURRENT_LIST_DIR}/LLSI_Marquee/main.c)
 create_project(LLSI_PDMA_Marquee ${CMAKE_CURRENT_LIST_DIR}/LLSI_PDMA_Marquee/main.c)
@@ -90,16 +93,13 @@ create_project(PDMA_ScatterGather_PingPongBuffer ${CMAKE_CURRENT_LIST_DIR}/PDMA_
 
 create_project(SPI_Loopback ${CMAKE_CURRENT_LIST_DIR}/SPI_Loopback/main.c)
 create_project(SPI_MasterFIFOMode ${CMAKE_CURRENT_LIST_DIR}/SPI_MasterFIFOMode/main.c)
-create_project(SPI_Mux_Flash_Master1 ${CMAKE_CURRENT_LIST_DIR}/SPI_Mux/SPI_Flash_Master1/main.c)
-create_project(SPI_Mux_Flash_Master2 ${CMAKE_CURRENT_LIST_DIR}/SPI_Mux/SPI_Flash_Master2/main.c)
 create_project(SPI_PDMA_LoopTest ${CMAKE_CURRENT_LIST_DIR}/SPI_PDMA_LoopTest/main.c)
 create_project(SPI_SlaveFIFOMode ${CMAKE_CURRENT_LIST_DIR}/SPI_SlaveFIFOMode/main.c)
 
 create_project(SYS_BODWakeup ${CMAKE_CURRENT_LIST_DIR}/SYS_BODWakeup/main.c)
-# create_project(SYS_PLLClockOutput ${CMAKE_CURRENT_LIST_DIR}/SYS_PLLClockOutput/main.c)  # Missing sample code
+create_project(SYS_ClockOutput ${CMAKE_CURRENT_LIST_DIR}/SYS_ClockOutput/main.c)
+
 create_project(SYS_PowerDown_MinCurrent ${CMAKE_CURRENT_LIST_DIR}/SYS_PowerDown_MinCurrent/main.c)
-# create_project(SYS_TrimHIRC ${CMAKE_CURRENT_LIST_DIR}/SYS_TrimHIRC/main.c)  # Missing sample code
-# create_project(SYS_VoltageDetector ${CMAKE_CURRENT_LIST_DIR}/SYS_VoltageDetector/main.c)  # Missing sample code
 
 create_project(TIMER_CaptureCounter ${CMAKE_CURRENT_LIST_DIR}/TIMER_CaptureCounter/main.c)
 create_project(TIMER_Delay ${CMAKE_CURRENT_LIST_DIR}/TIMER_Delay/main.c)
@@ -109,13 +109,11 @@ create_project(TIMER_PeriodicINT ${CMAKE_CURRENT_LIST_DIR}/TIMER_PeriodicINT/mai
 create_project(TIMER_TimeoutWakeup ${CMAKE_CURRENT_LIST_DIR}/TIMER_TimeoutWakeup/main.c)
 create_project(TIMER_ToggleOut ${CMAKE_CURRENT_LIST_DIR}/TIMER_ToggleOut/main.c)
 
-# create_project(TS_TemperatureMeasure ${CMAKE_CURRENT_LIST_DIR}/TS_TemperatureMeasure/main.c)  # Missing sample code
 
 create_project(UART_AutoBaudRate ${CMAKE_CURRENT_LIST_DIR}/UART_AutoBaudRate/main.c)
 create_project(UART_AutoFlow ${CMAKE_CURRENT_LIST_DIR}/UART_AutoFlow/main.c)
 create_project(UART_IrDA ${CMAKE_CURRENT_LIST_DIR}/UART_IrDA/main.c)
 
-# create_project(UART_LIN_Wakeup ${CMAKE_CURRENT_LIST_DIR}/UART_LIN_Wakeup/main.c)
 create_project(UART_PDMA ${CMAKE_CURRENT_LIST_DIR}/UART_PDMA/main.c)
 create_project(UART_RS485 ${CMAKE_CURRENT_LIST_DIR}/UART_RS485/main.c)
 create_project(UART_TxRxFunction ${CMAKE_CURRENT_LIST_DIR}/UART_TxRxFunction/main.c)

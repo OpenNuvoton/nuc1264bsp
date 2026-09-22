@@ -6,6 +6,7 @@ crc.c
 fmc.c
 gpio.c
 i2c.c
+i3c.c
 i3cs.c
 llsi.c
 pdma.c

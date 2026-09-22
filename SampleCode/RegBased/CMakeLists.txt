@@ -90,8 +90,6 @@ create_project(RegBased_PDMA_ScatterGather_PingPongBuffer ${CMAKE_CURRENT_LIST_D
 
 create_project(RegBased_SPI_Loopback ${CMAKE_CURRENT_LIST_DIR}/SPI_Loopback/main.c)
 create_project(RegBased_SPI_MasterFIFOMode ${CMAKE_CURRENT_LIST_DIR}/SPI_MasterFIFOMode/main.c)
-create_project(RegBased_SPI_Mux_Flash_Master1 ${CMAKE_CURRENT_LIST_DIR}/SPI_Mux/SPI_Flash_Master1/main.c)
-create_project(RegBased_SPI_Mux_Flash_Master2 ${CMAKE_CURRENT_LIST_DIR}/SPI_Mux/SPI_Flash_Master2/main.c)
 create_project(RegBased_SPI_PDMA_LoopTest ${CMAKE_CURRENT_LIST_DIR}/SPI_PDMA_LoopTest/main.c)
 create_project(RegBased_SPI_SlaveFIFOMode ${CMAKE_CURRENT_LIST_DIR}/SPI_SlaveFIFOMode/main.c)
 

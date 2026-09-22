@@ -250,7 +250,7 @@ int32_t SH_DoCommand(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
 #if defined( __ICCARM__ )
 __WEAK
 #else
-__attribute__((weak))
+__attribute__((weak, used))
 #endif
 uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp);
 
@@ -303,7 +303,7 @@ static volatile int32_t g_ICE_Conneced = 1;
 #if defined( __ICCARM__ )
 __WEAK
 #else
-__attribute__((weak))
+__attribute__((weak, used))
 #endif
 uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
 {
@@ -417,7 +417,7 @@ int32_t SH_Return(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
 #if defined( __ICCARM__ )
 __WEAK
 #else
-__attribute__((weak))
+__attribute__((weak, used))
 #endif
 uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
 {
