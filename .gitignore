@@ -16,6 +16,7 @@
 all.uvmpw*
 all.eww
 compile_commands.json
+*.code-workspace
 
 # Folders
 Obj/
@@ -35,3 +36,4 @@ tmp/
 .cache/
 CMakeFiles/
 RTE/
+.vscode/

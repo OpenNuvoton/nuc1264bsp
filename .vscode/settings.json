@@ -1,7 +1,0 @@
-{
-    "debug.hideSlowPreLaunchWarning": true,
-    "clangd.arguments": [
-        "--compile-commands-dir=c:\\Temp\\review\\NUC1264_bsp\\SampleCode\\RegBased\\TIMER_PeriodicINT\\VSCode\\out\\TIMER_PeriodicINT\\ARMCLANG\\debug"
-    ],
-    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
-}

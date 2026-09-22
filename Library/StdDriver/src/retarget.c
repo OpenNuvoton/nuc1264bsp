@@ -474,13 +474,14 @@ uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
 
     /* Or *sp to remove compiler warning */
     while(1U|*sp){}
+    
+    return lr;
 #else
     (void)lr; /* silence MISRA 2.7 unused parameter */
     (void)msp;
     (void)psp;
     while(1U){}
 #endif
-    return lr;
 }
 
 
