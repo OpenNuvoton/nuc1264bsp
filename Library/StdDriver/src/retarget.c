@@ -176,13 +176,12 @@ void _sys_exit(int return_code)
 
 /**
  * @static_deviation
- * <b>Rule:</b> unusedStructMember (cppcheck native)<br>
- * <b>Location:</b> struct __FILE::handle<br>
- * <b>Justification:</b> The @c handle member is mandated by the ARM C library /
- * IAR DLIB retargeting ABI so that @c __stdout / @c __stdin / @c __stderr have a
- * valid @c FILE layout. It is never read within this translation unit, but it
- * cannot be removed without breaking the library's stream binding, so the
- * unused-member diagnostic is suppressed as a documented deviation.
+ * <b>Rule:</b>          unusedStructMember (cppcheck native)<br>
+ * <b>Justification:</b> The @c handle member is mandated by the ARM C library / IAR DLIB
+ *                       retargeting ABI so that @c __stdout / @c __stdin / @c __stderr have a
+ *                       valid @c FILE layout. It is never read within this translation unit, but
+ *                       it cannot be removed without breaking the library's stream binding, so the
+ *                       unused-member diagnostic is suppressed as a documented deviation.
  */
 #if !(defined(__ICCARM__) && (__VER__ >= 6010000))
 # if (__ARMCC_VERSION < 6040000)
@@ -237,17 +236,9 @@ int32_t SH_DoCommand(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
 }
 #elif defined(__ICCARM__)
 /* IAR: trigger BKPT then call SH_Return with original arguments */
-/**
- * @static_deviation
- * <b>Rule:</b> MISRA C:2012 Rule 17.3<br><b>Location:</b> SH_DoCommand (IAR branch)<br>
- * <b>Justification:</b> False positive — the MISRA scanner misidentifies the CMSIS
- * inline-assembly BKPT instruction as an implicit function call. No actual undeclared
- * function is invoked; this is a compiler intrinsic/inline asm, not fixable in source.
- */
 int32_t SH_DoCommand(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
 {
-    /* cppcheck-suppress misra-c2012-17.3 */
-    __asm volatile("BKPT 0xAB");
+    __ASM volatile("BKPT 0xAB");
     return SH_Return(n32In_R0, n32In_R1, pn32Out_R0);
 }
 #else
@@ -271,11 +262,11 @@ void _ttywrch(int ch);
 
 /**
  * @static_deviation
- * <b>Rule:</b> MISRA C:2012 Rule 21.2<br><b>Location:</b> fputc/fgetc/ferror declarations<br>
- * <b>Justification:</b> These are mandatory C library retargeting hook names required
- * by the toolchain (ARM C library / IAR DLIB) to override low-level stdio I/O. Renaming
- * would break retargeting, so the violation is on the reserved declaration itself and
- * cannot be avoided by adding artificial usage.
+ * <b>Rule:</b>          MISRA C:2012 Rule 21.2 (Required)<br>
+ * <b>Justification:</b> These are mandatory C library retargeting hook names required by the
+ *                       toolchain (ARM C library / IAR DLIB) to override low-level stdio I/O.
+ *                       Renaming would break retargeting, so the violation is on the reserved
+ *                       declaration itself and cannot be avoided by adding artificial usage.
  */
 /* cppcheck-suppress misra-c2012-21.2 */
 int fputc(int ch, FILE *stream);

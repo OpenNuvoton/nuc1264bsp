@@ -18,15 +18,7 @@
 
 /**
  * @details  Interrupt Number Definition.
- *
- * @static_deviation
- * <b>Rule:</b> MISRA C:2012 Rule 5.6<br><b>Location:</b> enum tag/typedef name IRQn / IRQn_Type<br>
- * <b>Justification:</b> IRQn/IRQn_Type is the ARM CMSIS-Core mandated naming convention
- * used identically across every CMSIS-compliant vendor header and toolchain (debuggers,
- * RTOS, NVIC intrinsics such as NVIC_EnableIRQ(IRQn_Type IRQn)). Renaming would break
- * CMSIS compatibility, so this is accepted as a documented deviation rather than fixed.
  */
-/* cppcheck-suppress misra-c2012-5.6 */
 typedef enum IRQn
 {
     /******  Cortex-M0 Processor Exceptions Numbers ***************************************************/

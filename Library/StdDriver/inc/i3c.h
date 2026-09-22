@@ -215,23 +215,14 @@ extern "C"
 */
 typedef struct
 {
-    /* cppcheck-suppress unusedStructMember */
     uint32_t    RxBufAddr;
-    /* cppcheck-suppress unusedStructMember */
     uint32_t    RxBufLen;
-    /* cppcheck-suppress unusedStructMember */
     uint8_t     TargetID;
-    /* cppcheck-suppress unusedStructMember */
     uint8_t     ErrSts;
-    /* cppcheck-suppress unusedStructMember */
     uint8_t     IsCCCWrite;
-    /* cppcheck-suppress unusedStructMember */
     uint8_t     IsDEFTGTS;
-    /* cppcheck-suppress unusedStructMember */
     uint8_t     CmdSize;
-    /* cppcheck-suppress unusedStructMember */
     uint32_t    CmdWord;
-    /* cppcheck-suppress unusedStructMember */
     uint8_t     CmdCCC;
 } TGTRESP_T;
 

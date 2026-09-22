@@ -55,13 +55,6 @@ void FUNC_Spring(volatile struct LED_Setting_Tag* LED_Setting);
 void FUNC_Water(volatile struct LED_Setting_Tag* LED_Setting);
 void FUNC_Rainbow(volatile struct LED_Setting_Tag* LED_Setting);
 
-/*------IRQ Handlers------------------------------------------*/
-void LLSI0_IRQHandler(void);
-void LLSI1_IRQHandler(void);
-void LLSI2_IRQHandler(void);
-void LLSI3_IRQHandler(void);
-void LLSI4_IRQHandler(void);
-void LLSI5_IRQHandler(void);
 
 /*@}*/ /* end of group LED_Control_EXPORTED_FUNCTIONS */
 
