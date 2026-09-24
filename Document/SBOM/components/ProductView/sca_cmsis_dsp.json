@@ -1,0 +1,61 @@
+{
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/cmsis-dsp@1.10.0?source=vendored&path=Library/CMSIS-DSP",
+      "name": "CMSIS-DSP",
+      "version": "1.10.0",
+      "scope": "required",
+      "author": "Arm Limited",
+      "manufacturer": {
+        "name": "Arm Limited"
+      },
+      "supplier": {
+        "name": "Arm Limited"
+      },
+      "purl": "pkg:generic/cmsis-dsp@1.10.0",
+      "description": "Arm CMSIS-DSP vendored in Library/CMSIS-DSP, containing DSP library headers and license.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "src_path",
+          "value": "Library/CMSIS-DSP"
+        },
+        {
+          "name": "integration",
+          "value": "vendored_source"
+        },
+        {
+          "name": "cmsis_dsp_package_version",
+          "value": "1.10.0"
+        },
+        {
+          "name": "bsp:component-origin",
+          "value": "third-party"
+        },
+        {
+          "name": "bsp:component-source",
+          "value": "Arm CMSIS-DSP"
+        },
+        {
+          "name": "bsp:evidence-file",
+          "value": "Document/SBOM/components/ProductView/sca_cmsis_dsp.json"
+        },
+        {
+          "name": "bsp:evidence-path",
+          "value": "Library/CMSIS-DSP"
+        },
+        {
+          "name": "bsp:version-evidence",
+          "value": "Library/CMSIS-DSP/Include/arm_math.h"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,495 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:d31091a8-075d-4323-8099-442e271c7f30",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-09-24T15:33:09+08:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "anchore",
+          "name": "syft",
+          "version": "1.45.1"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "799fd4c5bc6dea5e",
+      "type": "library",
+      "name": "MCU Driver",
+      "version": "fe9dd55",
+      "supplier": {
+        "name": "Nuvoton Technology Corp.",
+        "url": [
+          "https://www.nuvoton.com"
+        ]
+      },
+      "purl": "pkg:generic/nuvoton/mcu-driver@fe9dd55",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsp:sbom-category",
+          "value": "product"
+        },
+        {
+          "name": "bsp:scope",
+          "value": "Components included in, linked with, deployed to, or reasonably expected to be integrated into final product firmware/software."
+        },
+        {
+          "name": "bsp:scope-policy-file",
+          "value": "product-scope.yaml"
+        },
+        {
+          "name": "bsp:runtime-scope",
+          "value": "true"
+        },
+        {
+          "name": "bsp:included-in-product-firmware",
+          "value": "true"
+        },
+        {
+          "name": "bsp:third-party-components",
+          "value": "none identified in product scope based on the defined Product SBOM scope policy"
+        },
+        {
+          "name": "bsp:product-scope-include-path",
+          "value": "Library/CMSIS"
+        },
+        {
+          "name": "bsp:product-scope-include-path",
+          "value": "Library/CMSIS-DSP"
+        },
+        {
+          "name": "bsp:product-scope-include-path",
+          "value": "Library/Device"
+        },
+        {
+          "name": "bsp:product-scope-include-path",
+          "value": "Library/LlsiYcableLib"
+        },
+        {
+          "name": "bsp:product-scope-include-path",
+          "value": "Library/StdDriver"
+        },
+        {
+          "name": "bsp:product-scope-exclude-path",
+          "value": "Document/"
+        },
+        {
+          "name": "bsp:product-scope-exclude-path",
+          "value": "SampleCode/"
+        }
+      ]
+    },
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
+    "supplier": {
+      "name": "Nuvoton Technology Corp.",
+      "url": [
+        "https://www.nuvoton.com"
+      ]
+    },
+    "authors": [
+      {
+        "name": "Nuvoton Technology Corp."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "nuc1264bsp:product-component:library-cmsis-dsp",
+      "name": "nuc1264 CMSIS-DSP",
+      "version": "fe9dd55",
+      "supplier": {
+        "name": "Nuvoton Technology Corp.",
+        "url": [
+          "https://www.nuvoton.com"
+        ]
+      },
+      "purl": "pkg:generic/nuvoton/library-cmsis-dsp@fe9dd55",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9b2fff3f9a14d591626b310f714c4211aabb77c22170b3698e60b350a5008575"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "description": "Directory-level first-party BSP product component included from product scope path Library/CMSIS-DSP",
+      "properties": [
+        {
+          "name": "bsp:sbom-category",
+          "value": "product"
+        },
+        {
+          "name": "bsp:path",
+          "value": "Library/CMSIS-DSP"
+        },
+        {
+          "name": "bsp:component-origin",
+          "value": "first-party"
+        },
+        {
+          "name": "bsp:component-granularity",
+          "value": "directory"
+        },
+        {
+          "name": "bsp:scope-policy-file",
+          "value": "product-scope.yaml"
+        },
+        {
+          "name": "bsp:runtime-scope",
+          "value": "true"
+        },
+        {
+          "name": "bsp:included-in-product-firmware",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuc1264bsp:product-component:library-device",
+      "name": "nuc1264 Device",
+      "version": "fe9dd55",
+      "supplier": {
+        "name": "Nuvoton Technology Corp.",
+        "url": [
+          "https://www.nuvoton.com"
+        ]
+      },
+      "purl": "pkg:generic/nuvoton/library-device@fe9dd55",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d8d17d148b03571706a503978cd13694b6e55f8461d279b2db5b114f765f377f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "description": "Directory-level first-party BSP product component included from product scope path Library/Device",
+      "properties": [
+        {
+          "name": "bsp:sbom-category",
+          "value": "product"
+        },
+        {
+          "name": "bsp:path",
+          "value": "Library/Device"
+        },
+        {
+          "name": "bsp:component-origin",
+          "value": "first-party"
+        },
+        {
+          "name": "bsp:component-granularity",
+          "value": "directory"
+        },
+        {
+          "name": "bsp:scope-policy-file",
+          "value": "product-scope.yaml"
+        },
+        {
+          "name": "bsp:runtime-scope",
+          "value": "true"
+        },
+        {
+          "name": "bsp:included-in-product-firmware",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuc1264bsp:product-component:library-llsiycablelib",
+      "name": "nuc1264 LlsiYcableLib",
+      "version": "fe9dd55",
+      "supplier": {
+        "name": "Nuvoton Technology Corp.",
+        "url": [
+          "https://www.nuvoton.com"
+        ]
+      },
+      "purl": "pkg:generic/nuvoton/library-llsiycablelib@fe9dd55",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b51d9a7a0be3d0901b9d304412ae9f80c809e6877366659d7549983319a90199"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "description": "Directory-level first-party BSP product component included from product scope path Library/LlsiYcableLib",
+      "properties": [
+        {
+          "name": "bsp:sbom-category",
+          "value": "product"
+        },
+        {
+          "name": "bsp:path",
+          "value": "Library/LlsiYcableLib"
+        },
+        {
+          "name": "bsp:component-origin",
+          "value": "first-party"
+        },
+        {
+          "name": "bsp:component-granularity",
+          "value": "directory"
+        },
+        {
+          "name": "bsp:scope-policy-file",
+          "value": "product-scope.yaml"
+        },
+        {
+          "name": "bsp:runtime-scope",
+          "value": "true"
+        },
+        {
+          "name": "bsp:included-in-product-firmware",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "nuc1264bsp:product-component:library-stddriver",
+      "name": "nuc1264 StdDriver",
+      "version": "fe9dd55",
+      "supplier": {
+        "name": "Nuvoton Technology Corp.",
+        "url": [
+          "https://www.nuvoton.com"
+        ]
+      },
+      "purl": "pkg:generic/nuvoton/library-stddriver@fe9dd55",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "080f941a531cff5d76aa5e0f6eb99667e545feb325e3c81ea6278cdb06b6e13c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "description": "Directory-level first-party BSP product component included from product scope path Library/StdDriver",
+      "properties": [
+        {
+          "name": "bsp:sbom-category",
+          "value": "product"
+        },
+        {
+          "name": "bsp:path",
+          "value": "Library/StdDriver"
+        },
+        {
+          "name": "bsp:component-origin",
+          "value": "first-party"
+        },
+        {
+          "name": "bsp:component-granularity",
+          "value": "directory"
+        },
+        {
+          "name": "bsp:scope-policy-file",
+          "value": "product-scope.yaml"
+        },
+        {
+          "name": "bsp:runtime-scope",
+          "value": "true"
+        },
+        {
+          "name": "bsp:included-in-product-firmware",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/cmsis@6.1.0?source=vendored&path=Library/CMSIS",
+      "name": "CMSIS",
+      "version": "6.1.0",
+      "scope": "required",
+      "author": "Arm Limited",
+      "manufacturer": {
+        "name": "Arm Limited"
+      },
+      "supplier": {
+        "name": "Arm Limited"
+      },
+      "purl": "pkg:generic/cmsis@6.1.0",
+      "description": "Arm CMSIS vendored in Library/CMSIS, including CMSIS-Core(M), CMSIS-Core(A), CMSIS-Driver, CMSIS-RTOS2 API headers, CoreValidation sources, and documentation.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "src_path",
+          "value": "Library/CMSIS"
+        },
+        {
+          "name": "integration",
+          "value": "vendored_source"
+        },
+        {
+          "name": "cmsis_included_top_level_paths",
+          "value": "Core; CoreValidation; Documentation; Driver; RTOS2"
+        },
+        {
+          "name": "cmsis_package_version",
+          "value": "6.1.0"
+        },
+        {
+          "name": "bsp:component-origin",
+          "value": "third-party"
+        },
+        {
+          "name": "bsp:component-source",
+          "value": "Arm CMSIS"
+        },
+        {
+          "name": "bsp:evidence-file",
+          "value": "Document/SBOM/components/ProductView/sca_cmsis.json"
+        },
+        {
+          "name": "bsp:evidence-path",
+          "value": "Library/CMSIS"
+        },
+        {
+          "name": "bsp:version-evidence",
+          "value": "Library/CMSIS/Documentation/Doxygen/General/src/revision_history.md; Library/CMSIS/Core/Include/cmsis_version.h"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "27973a0c7e2c050c4f80b3b79bf864d3073d2a43309394fad8908f02e5dbe2b2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/cmsis-dsp@1.10.0?source=vendored&path=Library/CMSIS-DSP",
+      "name": "CMSIS-DSP",
+      "version": "1.10.0",
+      "scope": "required",
+      "author": "Arm Limited",
+      "manufacturer": {
+        "name": "Arm Limited"
+      },
+      "supplier": {
+        "name": "Arm Limited"
+      },
+      "purl": "pkg:generic/cmsis-dsp@1.10.0",
+      "description": "Arm CMSIS-DSP vendored in Library/CMSIS-DSP, containing DSP library headers and license.",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "src_path",
+          "value": "Library/CMSIS-DSP"
+        },
+        {
+          "name": "integration",
+          "value": "vendored_source"
+        },
+        {
+          "name": "cmsis_dsp_package_version",
+          "value": "1.10.0"
+        },
+        {
+          "name": "bsp:component-origin",
+          "value": "third-party"
+        },
+        {
+          "name": "bsp:component-source",
+          "value": "Arm CMSIS-DSP"
+        },
+        {
+          "name": "bsp:evidence-file",
+          "value": "Document/SBOM/components/ProductView/sca_cmsis_dsp.json"
+        },
+        {
+          "name": "bsp:evidence-path",
+          "value": "Library/CMSIS-DSP"
+        },
+        {
+          "name": "bsp:version-evidence",
+          "value": "Library/CMSIS-DSP/Include/arm_math.h"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "07414810b54e3b346408e27e50d39c7389707c5940530c46efcbff5f1dfa1353"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "799fd4c5bc6dea5e",
+      "dependsOn": [
+        "nuc1264bsp:product-component:library-cmsis-dsp",
+        "nuc1264bsp:product-component:library-device",
+        "nuc1264bsp:product-component:library-llsiycablelib",
+        "nuc1264bsp:product-component:library-stddriver"
+      ]
+    }
+  ],
+  "signature": {
+    "algorithm": "RS256",
+    "keyId": "WSChang0",
+    "publicKey": {
+      "kty": "RSA",
+      "n": "18hjwMr8x_FANX--9TEIlZ3cPHxlYTjcEkZQVtQ-pSjThc0WogPreHI-sApAW-jKAQtNC2jkNRZdc3mgiWdqJ6VwW3fG3N41mbRQTfpd2EzVWAhElDwDpiG15yeg8qQfI8wane4_E19S5chQIKZivM17SnBb4fE70GI971QLhXuBWJ0Fmo9_4w2AlvhEy8GbI-FYJoKR-_IF9sL7e1tbfN2zN18vi56-L88QiQ8oqfopf5oi5LMetc46-ATNuvIDkKu2IwyZBujlAfaTvEyL6FmkLWMleJkcQPew9xJhUH53TjWau0AdUYeW77Kan3OAxgeNlNLKFmjYsefx5sj4dQ",
+      "e": "AQAB"
+    },
+    "value": "mCn1Zxe5eYSH7nH_9CfxBbDR2a7HmRWxhdTD2iLCCuxamhLO-yOdwP8vV5OYq_RaADwnWMfHBzKk775iH7LMuNedFlzJACMufSbFlqWLF295858vLPLPfP8FClbLgOOyKVAcZnsk3v2r7bxPXVVDtRG-HCqUvn6YDjxtZuAVD2gTN91EuShK1315VCyBjRGUOxSRyxIqpCKP-El-kjtDjgJLG31rJx5KnoQjM8OXE-WESTSDbsmxaOKgLMxWpiXGwqJV_963TvtcpSjmqo1FtHEiBOkqIEm3YBVcEZn9kh5S-G-Yz0lku6KWmirHJ9SiQ6VL4WM1Lbrdc1Prz9cPCg"
+  }
+}

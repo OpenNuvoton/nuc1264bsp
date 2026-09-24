@@ -1,0 +1,168 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:1e8391cb-deea-4331-a6c7-2454aba3f79e",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-09-24T15:33:17+08:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "anchore",
+          "name": "syft",
+          "version": "1.45.1"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "3027aa576fed55c5",
+      "type": "application",
+      "name": "MCU Test Sample",
+      "version": "fe9dd55",
+      "supplier": {
+        "name": "Nuvoton Technology Corp.",
+        "url": [
+          "https://www.nuvoton.com"
+        ]
+      },
+      "purl": "pkg:generic/nuvoton/mcu-test-sample@fe9dd55",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "bsp:sbom-category",
+          "value": "test-sample"
+        },
+        {
+          "name": "bsp:scope",
+          "value": "Components used only for examples, demonstrations, validation, host-side utilities, or testing; not included in product runtime unless explicitly integrated by the user."
+        },
+        {
+          "name": "bsp:scope-policy-file",
+          "value": "test-sample-scope.yaml"
+        },
+        {
+          "name": "bsp:runtime-scope",
+          "value": "false"
+        },
+        {
+          "name": "bsp:included-in-product-firmware",
+          "value": "false"
+        },
+        {
+          "name": "bsp:test-sample-scope-include-path",
+          "value": "SampleCode/"
+        },
+        {
+          "name": "bsp:test-sample-scope-exclude-path",
+          "value": "Document/"
+        },
+        {
+          "name": "bsp:test-sample-scope-exclude-path",
+          "value": "Library/"
+        }
+      ]
+    },
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
+    "supplier": {
+      "name": "Nuvoton Technology Corp.",
+      "url": [
+        "https://www.nuvoton.com"
+      ]
+    },
+    "authors": [
+      {
+        "name": "Nuvoton Technology Corp."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "nuc1264bsp:test-sample-component:samplecode",
+      "name": "nuc1264 SampleCode",
+      "version": "fe9dd55",
+      "supplier": {
+        "name": "Nuvoton Technology Corp.",
+        "url": [
+          "https://www.nuvoton.com"
+        ]
+      },
+      "purl": "pkg:generic/nuvoton/samplecode@fe9dd55",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8ec1eaba1c18f5b23955602ea6e77167072b3c4c597ba367d5600fe594c775ea"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "description": "Directory-level first-party BSP test-sample component included from test-sample scope path SampleCode/",
+      "properties": [
+        {
+          "name": "bsp:sbom-category",
+          "value": "test-sample"
+        },
+        {
+          "name": "bsp:path",
+          "value": "SampleCode/"
+        },
+        {
+          "name": "bsp:component-origin",
+          "value": "first-party"
+        },
+        {
+          "name": "bsp:component-granularity",
+          "value": "directory"
+        },
+        {
+          "name": "bsp:scope-policy-file",
+          "value": "test-sample-scope.yaml"
+        },
+        {
+          "name": "bsp:runtime-scope",
+          "value": "false"
+        },
+        {
+          "name": "bsp:included-in-product-firmware",
+          "value": "false"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "3027aa576fed55c5",
+      "dependsOn": [
+        "nuc1264bsp:test-sample-component:samplecode"
+      ]
+    }
+  ],
+  "signature": {
+    "algorithm": "RS256",
+    "keyId": "WSChang0",
+    "publicKey": {
+      "kty": "RSA",
+      "n": "18hjwMr8x_FANX--9TEIlZ3cPHxlYTjcEkZQVtQ-pSjThc0WogPreHI-sApAW-jKAQtNC2jkNRZdc3mgiWdqJ6VwW3fG3N41mbRQTfpd2EzVWAhElDwDpiG15yeg8qQfI8wane4_E19S5chQIKZivM17SnBb4fE70GI971QLhXuBWJ0Fmo9_4w2AlvhEy8GbI-FYJoKR-_IF9sL7e1tbfN2zN18vi56-L88QiQ8oqfopf5oi5LMetc46-ATNuvIDkKu2IwyZBujlAfaTvEyL6FmkLWMleJkcQPew9xJhUH53TjWau0AdUYeW77Kan3OAxgeNlNLKFmjYsefx5sj4dQ",
+      "e": "AQAB"
+    },
+    "value": "V2MwuaDrdUYiL6gxllrNwv85vlQjVLvCa-Mrz1adQ9tLXw183jPqDSVoVF1zPxbXIvRTr3l3Vcbn9g8ItwGuj3Xg-OcLPdcpg1Bf44_GQC2Z_6CP08pcMT3iR-q5ln6Ftqm_uwZAcFeSk0d0LM9ucIRhiGiCh1DTtQ9Z3cgxMShx-jUwYqqgEhypMlBv-9TJR_DmrPqzHyHVLqSA3uCIOTTCditseZBb3TaIJtz15VLnw-KwRFrGKA0OO5aDlqI52rikX15sBDcGzQfediRVbHbeb7rTcLhMVKEpwPRm1b8VM_SX1kPjVYt1gTeOljBY9Z9m5mvP3Afw2MaZM44cLA"
+  }
+}
