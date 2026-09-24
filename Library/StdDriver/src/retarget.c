@@ -395,6 +395,11 @@ uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
  *
  */
 
+#if defined( __ICCARM__ )
+__root
+#elif defined(__ARMCC_VERSION) || defined(__GNUC__)
+__attribute__((used))
+#endif
 int32_t SH_Return(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
 {
     if(g_ICE_Conneced)
@@ -485,6 +490,11 @@ uint32_t ProcessHardFault(uint32_t lr, uint32_t msp, uint32_t psp)
 }
 
 
+#if defined( __ICCARM__ )
+__root
+#elif defined(__ARMCC_VERSION) || defined(__GNUC__)
+__attribute__((used))
+#endif
 int32_t SH_Return(int32_t n32In_R0, int32_t n32In_R1, int32_t *pn32Out_R0)
 {
     (void)n32In_R0;

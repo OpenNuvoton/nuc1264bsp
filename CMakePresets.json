@@ -33,5 +33,17 @@
                 "BSP_THIRDPARTY_WARNING_LEVEL": "OFF"
             }
         }
+    ],
+    "buildPresets": [
+        {
+            "name": "armclang",
+            "displayName": "Build with ARMCLANG",
+            "configurePreset": "armclang"
+        },
+        {
+            "name": "gcc",
+            "displayName": "Build with GCC",
+            "configurePreset": "gcc"
+        }
     ]
 }
