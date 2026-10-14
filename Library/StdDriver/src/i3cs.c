@@ -1,13 +1,30 @@
 /**************************************************************************//**
  * @file     i3cs.c
  * @version  V3.00
- * @brief    NUC1264 series I3CS Controller (I3CS) driver source file
+ * @brief    NUC1264 series I3CS Controller (I3CS) driver source file.
+ *           This source file is for compatibility with the usage of NUC1263 sample code.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
  * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
  ******************************************************************************/
 #include <stdio.h>
 #include "NuMicro.h"
+
+
+/** @cond HIDDEN_SYMBOLS */
+#ifndef I3CS_DrvMsg
+#define UNUSED_I3CS(x)   (void)(x)
+static void _I3CS_DrvMsg(const char *format, ...);
+
+/* Empty Function */
+static void _I3CS_DrvMsg(const char *format, ...)
+{
+    UNUSED_I3CS(format);
+}
+
+#define I3CS_DrvMsg _I3CS_DrvMsg
+#endif
+/** @endcond HIDDEN_SYMBOLS */
 
 
 /** @addtogroup Standard_Driver Standard Driver
@@ -396,6 +413,284 @@ int32_t I3CS_RespErrorRecovery(I3CS_T *i3cs, uint32_t u32RespStatus)
     return I3CS_STS_NO_ERR;
 }
 
+/**
+  * @brief      Process Interrupt Events except Response Ready interrupt
+  *
+  * @param[in]  i3cs            The pointer of the specified I3CS module.
+  * @param[in]  u32IntMask      The interrupt status mask.
+  *
+  * @retval     i32Ret          Process status
+  *
+  * @details    This function is used for Target to process interrupt events except Response Ready interrupt.
+  *
+  */
+int32_t I3CS_ProcessNoneRespInt(I3CS_T *i3cs, uint32_t u32IntMask)
+{
+    int32_t i32Ret = I3CS_STS_NO_ERR;
+
+    if (u32IntMask & I3CS_INTSTS_DA_ASSIGNED)
+    {
+        I3CS_DrvMsg("[ Set I3C Dynamic Address 0x%02x ]\n\n", (uint32_t)I3CS_GET_I3CS_DA(i3cs));
+    }
+    if (u32IntMask & I3CS_INTSTS_TRANSFER_ERR)
+    {
+        I3CS_DrvMsg("[ Transfer error ]\n\n");
+    }
+    if (u32IntMask & I3CS_INTSTS_READ_REQUEST)
+    {
+        I3CS_DrvMsg("[ Master read request event ]\n\n");
+    }
+    if (u32IntMask & I3CS_INTSTS_CCC_UPDATED)
+    {
+        I3CS_DrvMsg("[ CCC Updated event ]\n");
+        if ((i3cs->SLVEVNTS & I3CS_SLVEVNTS_MWLUPD_Msk) || (i3cs->SLVEVNTS & I3CS_SLVEVNTS_MRLUPD_Msk))
+        {
+            if (i3cs->SLVEVNTS & I3CS_SLVEVNTS_MWLUPD_Msk)
+            {
+                i3cs->SLVEVNTS = I3CS_SLVEVNTS_MWLUPD_Msk;
+                I3CS_DrvMsg("\t* Updated MWL to 0x%x\n\n", (uint32_t)((i3cs->SLVMXLEN&I3CS_SLVMXLEN_MWL_Msk) >> I3CS_SLVMXLEN_MWL_Pos));
+                i3cs->SLVEVNTS = I3CS_SLVEVNTS_MWLUPD_Msk;
+                I3CS_DrvMsg("\t* Updated MWL to 0x%x\n\n", (uint32_t)((i3cs->SLVMXLEN&I3CS_SLVMXLEN_MWL_Msk) >> I3CS_SLVMXLEN_MWL_Pos));
+            }
+            if (i3cs->SLVEVNTS & I3CS_SLVEVNTS_MRLUPD_Msk)
+            {
+                i3cs->SLVEVNTS = I3CS_SLVEVNTS_MRLUPD_Msk;
+                I3CS_DrvMsg("\t* Updated MRL to 0x%x\n\n", (uint32_t)((i3cs->SLVMXLEN&I3CS_SLVMXLEN_MRL_Msk) >> I3CS_SLVMXLEN_MRL_Pos));
+                /* Reset Data and Queue FIFO -> apply resume */
+                i32Ret = I3CS_ResetAndResume(i3cs, I3CS_RESET_ALL_QUEUE_AND_BUF, TRUE);
+            }
+        }
+        else
+        {
+            I3CS_DrvMsg("\t* Updated - ENTAS%d\n", (uint32_t)((i3cs->SLVEVNTS&I3CS_SLVEVNTS_ACTSTATE_Msk) >> I3CS_SLVEVNTS_ACTSTATE_Pos));
+            I3CS_DrvMsg("\t* Updated - HJEN %d\n", (uint32_t)((i3cs->SLVEVNTS&I3CS_SLVEVNTS_HJEN_Msk) >> I3CS_SLVEVNTS_HJEN_Pos));
+            I3CS_DrvMsg("\t* Updated - SIREN %d\n", (uint32_t)((i3cs->SLVEVNTS&I3CS_SLVEVNTS_SIREN_Msk) >> I3CS_SLVEVNTS_SIREN_Pos));
+        }
+    }
+    if (u32IntMask & I3CS_INTSTS_IBI_UPDATED)
+    {
+        I3CS_DrvMsg("[ IBI Request status ]\n");
+        if ((i3cs->SIRRESP & I3CS_SIRRESP_IBISTS_Msk) == I3CS_IBI_ACCEPTED)
+        {
+            /* IBI accepted by the Master */
+            I3CS_DrvMsg("\t* IBI accepted by the Master\n\n");
+        }
+        else if ((i3cs->SIRRESP & I3CS_SIRRESP_IBISTS_Msk) == I3CS_IBI_MASTER_TERMINATE)
+        {
+            /* IBI master early terminate */
+            I3CS_DrvMsg("\t* The Master early terminate\n\n");
+            /* Clear Data and Queue FIFO */
+            i32Ret = I3CS_ResetAndResume(i3cs, I3CS_RESET_ALL_QUEUE_AND_BUF, FALSE);
+        }
+        else if ((i3cs->SIRRESP & I3CS_SIRRESP_IBISTS_Msk) == I3CS_IBI_NOT_ATTEMPTED)
+        {
+            /* IBI NOT attempted */
+            I3CS_DrvMsg("\t* IBI NOT attempted\n\n");
+        }
+        else
+        {
+            I3CS_DrvMsg("\t* Unexpected IBI status\n\n");
+        }
+    }
+
+    return i32Ret;
+}
+
+/**
+  * @brief      Process Response Error Event
+  *
+  * @param[in]  i3cs            The pointer of the specified I3CS module.
+  * @param[in]  u32RespStatus   Response error status from the response queue
+  *
+  * @return     I3CS_STS_NO_ERR
+  * @return     i32Ret          Error status
+  *
+  * @details    This API is used to process the response error event and perform error recovery.
+  *
+  */
+int32_t I3CS_ProcessRespError(I3CS_T *i3cs, uint32_t u32RespStatus)
+{
+    I3CS_DrvMsg("[ Resp Error 0x%x] ", (u32RespStatus >> I3CS_RESPQUE_ERRSTS_Pos));
+
+    if (u32RespStatus == I3CS_RESP_CRC_ERR)
+    {
+        I3CS_DrvMsg("CRC error\n");
+    }
+    else if (u32RespStatus == I3CS_RESP_PARITY_ERR)
+    {
+        I3CS_DrvMsg("Parity error\n");
+    }
+    else if (u32RespStatus == I3CS_RESP_FRAME_ERR)
+    {
+        I3CS_DrvMsg("Frame error\n");
+    }
+    else if (u32RespStatus == I3CS_RESP_FLOW_ERR)
+    {
+        I3CS_DrvMsg("Underflow/Overflow error\n");
+    }
+    else if (u32RespStatus == I3CS_RESP_SDA_STUCK_ERR)
+    {
+        I3CS_DrvMsg("SDA Stuck error\n");
+    }
+    else if (u32RespStatus == I3CS_RESP_MASTER_TERMINATE_ERR)
+    {
+        I3CS_DrvMsg("Master early termination error\n");
+    }
+    else if (u32RespStatus == I3CS_RESP_PEC_ERR)
+    {
+        I3CS_DrvMsg("PEC error\n");
+    }
+    else
+    {
+        I3CS_DrvMsg("Undefined status\n");
+    }
+
+    if (I3CS_IS_PROTOCOL_ERR(i3cs))
+    {
+        I3CS_DrvMsg("[ Device Protocol Error ] (0x%04x)\n\n", I3CS_GET_DEVICE_STATUS(i3cs));
+    }
+    if (I3CS_IS_UNDERFLOW_ERR(i3cs))
+    {
+        I3CS_DrvMsg("[ Device Underflow Error ] (0x%04x)\n\n", I3CS_GET_DEVICE_STATUS(i3cs));
+    }
+    if (I3CS_IS_OVERFLOW_ERR(i3cs))
+    {
+        I3CS_DrvMsg("[ Device Overflow Error ] (0x%04x)\n\n", I3CS_GET_DEVICE_STATUS(i3cs));
+    }
+    if (I3CS_IS_DATA_NOT_READY(i3cs))
+    {
+        I3CS_DrvMsg("[ Device Data Not Ready Status ] (0x%04x)\n\n", I3CS_GET_DEVICE_STATUS(i3cs));
+    }
+    if (I3CS_IS_BUFFER_NOT_AVAIL(i3cs))
+    {
+        I3CS_DrvMsg("[ Device Buffer Not Available Status ] (0x%04x)\n\n", I3CS_GET_DEVICE_STATUS(i3cs));
+    }
+    if (I3CS_IS_FRAME_ERR(i3cs))
+    {
+        I3CS_DrvMsg("[ Device Frame Error ] (0x%04x)\n\n", I3CS_GET_DEVICE_STATUS(i3cs));
+    }
+
+    if (I3CS_IS_SLAVE_BUSY(i3cs))
+    {
+        int32_t i32Ret;
+
+        I3CS_DrvMsg("[ Device Slave Busy Status ] (0x%04x)\n\n", I3CS_GET_DEVICE_STATUS(i3cs));
+        I3CS_DrvMsg("\tPerform FIFO/Queue reset then wait RESUME complete ... ");
+        i32Ret = I3CS_RespErrorRecovery(i3cs, u32RespStatus);
+        if (i32Ret != I3CS_STS_NO_ERR)
+        {
+            return i32Ret;
+        }
+        I3CS_DrvMsg("done.\n\n");
+    }
+
+    return I3CS_STS_NO_ERR;
+}
+
+/**
+  * @brief      Trigger Target In-Band Interrupt Request
+  *
+  * @param[in]  i3cs            The pointer of the specified I3CS module.
+  * @param[in]  u8MDB           The mandatory data byte.
+  * @param[in]  u32PLData       The payload data.
+  * @param[in]  u32PLLen        The byte number of payload data. The maximum length is 4 bytes.
+  *
+  * @retval     I3CS_STS_NO_ERR     No error, IBI request accepted by the Controller
+  * @retval     != 0UL              IBI request rejected by the Controller
+  *
+  * @details    This API is used to trigger an IBI request on the bus.
+  * @note       The I3C Target can only generate an IBI request when the Controller is in the idle state and the SIR function is enabled.
+  *
+  */
+int32_t I3CS_ProcessIBI(I3CS_T *i3cs, uint8_t u8MDB, uint32_t u32PLData, uint8_t u8PLLen)
+{
+    I3CS_DrvMsg("\nSend IBI MDB 0x%02x and Payload %d-bytes 0x%02x-0x%02x-0x%02x-0x%02x to Master.\n",
+        u8MDB, u8PLLen, ((u32PLData >> 0U) & 0xFFUL), ((u32PLData >> 8U) & 0xFFUL), ((u32PLData >> 16U) & 0xFFUL), ((u32PLData >> 24U) & 0xFFUL));
+
+    if (I3CS_SendIBIRequest(i3cs, u8MDB, u32PLData, u8PLLen) != I3CS_STS_NO_ERR)
+    {
+        I3CS_DrvMsg("\n\tIBI request has error.\n\n");
+        return (~I3CS_STS_NO_ERR);
+    }
+
+    return I3CS_STS_NO_ERR;
+}
+
+/**
+  * @brief      Process Target Send Result
+  *
+  * @param[in]  i3cs        The pointer of the specified I3CS module.
+  *
+  * @retval     I3CS_STS_NO_ERR     No error
+  * @retval     != 0UL              Error status
+  *
+  * @details    This API is used to process the Target send result and check if any error occurred.
+  * @note       The application can reset Queues and FIFO only when the Target is disabled or
+  *             when the Target is in Halt state(I3CS_CCCDEVS[9] SLVBUSY = 1) after any error occurred from the I3C Controller request.
+  *
+  */
+int32_t I3CS_ProcessSendResult(I3CS_T *i3cs)
+{
+    int32_t iErr = I3CS_STS_NO_ERR;
+    uint32_t i;
+    uint32_t u32CMDDoneBitMsk;
+
+    u32CMDDoneBitMsk = i3cs->EXTCMDFS;
+
+    /* Process Tx Response */
+    for (i = 0U; i < 4UL; i++)
+    {
+        /* Check if valid finished cmd */
+        if ((u32CMDDoneBitMsk & (1UL << i)) != 0UL)
+        {
+            uint32_t err_sts;
+            uint32_t dat_len;
+            uint32_t tgt;
+            uint32_t CmdRegVal[2];
+
+            CmdRegVal[0] = i3cs->EXTCMD[i].WORD1;
+            CmdRegVal[1] = i3cs->EXTCMD[i].WORD2;
+
+            err_sts = (CmdRegVal[0] & I3CS_TGTCMDW1_ERRSTS_Msk);
+            dat_len = ((CmdRegVal[1] & I3CS_TGTCMDW2_DATALEN_Msk) >> I3CS_TGTCMDW2_DATALEN_Pos);
+
+            tgt = ((CmdRegVal[0] & I3CS_TGTCMDW1_ADDRIDX_Msk) >> I3CS_TGTCMDW1_ADDRIDX_Pos);
+
+            if (err_sts == I3CS_TGTCMDSTS_NO_ERR)
+            {
+                I3CS_DrvMsg("\t[ EXTCMD no ERROR ]\n");
+                I3CS_DrvMsg("\t[ %s Read ]\n", ((CmdRegVal[0] & I3CS_TGTCMDW1_CCC_Msk) == 0UL) ? "Private" : "CCC Direct");
+
+                if (CmdRegVal[0] & I3CS_TGTCMDW1_FINITEDL_Msk)   //Finite length transfer
+                {
+                    I3CS_DrvMsg("\t[ Target-%d, Remains %d-bytes ]\n", tgt, dat_len);
+                }
+                else
+                {
+                    I3CS_DrvMsg("\t[ Target-%d, Transfer %d-bytes ]\n", tgt, dat_len);
+                }
+            }
+            else
+            {
+                I3CS_DrvMsg("\t[ EXTCMD ERROR Status : 0x%08x ] (CMD W1: 0x%08x)\n", err_sts, CmdRegVal[0]);
+                iErr = err_sts;
+                if (i3cs->CCCDEVS & I3CS_CCCDEVS_SLVBUSY_Msk)
+                {
+                    int32_t i32Ret;
+
+                    I3CS_DrvMsg("\t# Target Busy \n");
+                    i32Ret = I3CS_ResetAndResume(i3cs, I3CS_RESET_ALL_QUEUE_AND_BUF, TRUE);
+                    if (i32Ret != I3CS_STS_NO_ERR)
+                    {
+                        iErr = i32Ret;
+                    }
+                }
+            }
+        }
+    }
+
+    return  iErr;
+}
 
 /*@}*/ /* end of group I3CS_EXPORTED_FUNCTIONS */
 

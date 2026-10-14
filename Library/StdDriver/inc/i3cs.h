@@ -1,10 +1,11 @@
 /**************************************************************************//**
  * @file     i3cs.h
  * @version  V3.00
- * @brief    NUC1264 series I3CS Controller (I3CS) driver header file
+ * @brief    I3C Slave driver header file.
+ *           This header provides compatibility with existing NUC1263 sample code and is intended to operate together with the i3cs.c source file.
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright Copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 #ifndef __I3CS_H__
 #define __I3CS_H__
@@ -146,7 +147,7 @@ extern "C"
 #define I3CS_INTSTS_TRANSFER_ERR             (I3CS_INTSTS_TFRERR_Msk)   /*!< Transfer error status */
 #define I3CS_INTSTS_READ_REQUEST             (I3CS_INTSTS_READREQ_Msk)  /*!< Read request received status */
 #define I3CS_INTSTS_IBI_UPDATED              (I3CS_INTSTS_IBIUPD_Msk)   /*!< IBI request status */
-#define I3CS_INTSTS_START_DETECTION          (I3CS_INTSTS_STADET_Msk)   /*!< START Detection status */
+#define I3CS_INTSTS_START_DETECTED           (I3CS_INTSTS_STADET_Msk)   /*!< START Detection status */
 #define I3CS_INTSTS_TGTRST_DETECTED          (I3CS_INTSTS_RSTPTDET_Msk) /*!< Target Reset Pattern Detection status */
 #define I3CS_INTSTS_GRPDA_ASSIGNED           (I3CS_INTSTS_GRPADDRA_Msk) /*!< Group Address Assigned status */
 #define I3CS_INTSTS_SDA_RELEASED             (I3CS_INTSTS_SDARES_Msk)   /*!< SDA Released From Stuck State status */
@@ -163,8 +164,8 @@ extern "C"
 #define I3CS_INTEN_TRANSFER_ERR              (I3CS_INTEN_TFRERR_Msk)    /*!< Enable transfer error interrupt */
 #define I3CS_INTEN_READ_REQUEST              (I3CS_INTEN_READREQ_Msk)   /*!< Enable read request received interrupt */
 #define I3CS_INTEN_IBI_UPDATED               (I3CS_INTEN_IBIUPD_Msk)    /*!< Enable IBI request interrupt */
-#define I3CS_INTEN_STA_DETECTION             (I3CS_INTEN_STADET_Msk)    /*!< Enable START Detection interrupt */
-#define I3CS_INTEN_RSTPT_DETECTION           (I3CS_INTEN_RSTPTDET_Msk)  /*!< Enable Target Reset Pattern Detection interrupt */
+#define I3CS_INTEN_START_DETECTED            (I3CS_INTEN_STADET_Msk)    /*!< Enable START Detection interrupt */
+#define I3CS_INTEN_TGTRST_DETECTED           (I3CS_INTEN_RSTPTDET_Msk)  /*!< Enable Target Reset Pattern Detection interrupt */
 #define I3CS_INTEN_GRPDA_ASSIGNED            (I3CS_INTEN_GRPADDRA_Msk)  /*!< Enable Group Address Assigned interrupt */
 #define I3CS_INTEN_SDA_RELEASED              (I3CS_INTEN_SDARES_Msk)    /*!< Enable SDA Released From Stuck State interrupt */
 #define I3CS_INTEN_EXTCMD_FINISHED           (I3CS_INTEN_EXTFINS_Msk)   /*!< Enable EXTCMD Has Finished interrupt */
@@ -293,8 +294,8 @@ extern "C"
   *                             - \ref I3CS_INTEN_TRANSFER_ERR   : Transfer error interrupt
   *                             - \ref I3CS_INTEN_READ_REQUEST   : Read request received interrupt
   *                             - \ref I3CS_INTEN_IBI_UPDATED    : IBI request interrupt
-  *                             - \ref I3CS_INTEN_STA_DETECTION   : START Detection interrupt
-  *                             - \ref I3CS_INTEN_RSTPT_DETECTION : Target Reset Pattern Detection interrupt
+  *                             - \ref I3CS_INTEN_START_DETECTED  : START Detection interrupt
+  *                             - \ref I3CS_INTEN_TGTRST_DETECTED : Target Reset Pattern Detection interrupt
   *                             - \ref I3CS_INTEN_GRPDA_ASSIGNED  : Group Address Assigned interrupt
   *                             - \ref I3CS_INTEN_SDA_RELEASED    : SDA Released From Stuck State interrupt
   *                             - \ref I3CS_INTEN_EXTCMD_FINISHED : EXTCMD Has Finished interrupt
@@ -318,8 +319,8 @@ extern "C"
   *                             - \ref I3CS_INTEN_TRANSFER_ERR   : Transfer error interrupt
   *                             - \ref I3CS_INTEN_READ_REQUEST   : Read request received interrupt
   *                             - \ref I3CS_INTEN_IBI_UPDATED    : IBI request interrupt
-  *                             - \ref I3CS_INTEN_STA_DETECTION   : START Detection interrupt
-  *                             - \ref I3CS_INTEN_RSTPT_DETECTION : Target Reset Pattern Detection interrupt
+  *                             - \ref I3CS_INTEN_START_DETECTED  : START Detection interrupt
+  *                             - \ref I3CS_INTEN_TGTRST_DETECTED : Target Reset Pattern Detection interrupt
   *                             - \ref I3CS_INTEN_GRPDA_ASSIGNED  : Group Address Assigned interrupt
   *                             - \ref I3CS_INTEN_SDA_RELEASED    : SDA Released From Stuck State interrupt
   *                             - \ref I3CS_INTEN_EXTCMD_FINISHED : EXTCMD Has Finished interrupt
@@ -332,21 +333,55 @@ extern "C"
 #define I3CS_DISABLE_INT(i3cs, u32IntSel)   ((i3cs)->INTEN &= ~(u32IntSel))
 
 /**
-  * @brief      Check Specified Interrupt Status Occurred
+  * @brief      Get Specified I3CS Interrupt Status
+  *
+  * @param[in]  i3cs        The pointer of the specified I3CS module
+  *
+  * @return     Interrupt Status Rregister value
+  *
+  * @details    This macro get specified I3CS interrupt status.
+  */
+#define I3CS_GET_INT_STATUS(i3cs)      ((i3cs)->INTSTS)
+
+/**
+  * @brief      Clear Specified Interrupt Status
   *
   * @param[in]  i3cs        The pointer of the specified I3CS module
   * @param[in]  u32IntSel   Interrupt type select
-  *                             - \ref I3CS_INTSTS_TX_EMPTY_THLD  : TX FIFO empty count threshold status
   *                             - \ref I3CS_INTSTS_RX_THLD        : RX FIFO received count threshold status
-  *                             - \ref I3CS_INTSTS_CMDQ_EMPTY_THLD: Command Queue empty count threshold status
   *                             - \ref I3CS_INTSTS_RESPQ_READY    : Response Queue received count threshold status
   *                             - \ref I3CS_INTSTS_CCC_UPDATED    : CCC register value updated status
   *                             - \ref I3CS_INTSTS_DA_ASSIGNED    : Dynamic Address Assigned status
   *                             - \ref I3CS_INTSTS_TRANSFER_ERR   : Transfer error status
   *                             - \ref I3CS_INTSTS_READ_REQUEST   : Read request received status
   *                             - \ref I3CS_INTSTS_IBI_UPDATED    : IBI request status
-  *                             - \ref I3CS_INTSTS_STA_DETECTION   : START Detection status
-  *                             - \ref I3CS_INTSTS_RSTPT_DETECTION : Target Reset Pattern Detection status
+  *                             - \ref I3CS_INTSTS_START_DETECTED  : START Detection status
+  *                             - \ref I3CS_INTSTS_TGTRST_DETECTED : Target Reset Pattern Detection status
+  *                             - \ref I3CS_INTSTS_GRPDA_ASSIGNED  : Group Address Assigned status
+  *                             - \ref I3CS_INTSTS_SDA_RELEASED    : SDA Released From Stuck State status
+  *                             - \ref I3CS_INTSTS_EXTCMD_FINISHED : EXTCMD Has Finished status
+  *                             - \ref I3CS_INTSTS_EXTCMD_TX_EMPTY_THLD : EXTCMD Transmit Buffer Threshold status
+  *
+  * @return     None
+  *
+  * @details    This macro clears the specific interrupt status.
+  */
+#define I3CS_CLEAR_INT_STATUS(i3cs, u32IntSel)  ((i3cs)->INTSTS = (u32IntSel))
+
+/**
+  * @brief      Check Specified Interrupt Status Occurred
+  *
+  * @param[in]  i3cs        The pointer of the specified I3CS module
+  * @param[in]  u32IntSel   Interrupt type select
+  *                             - \ref I3CS_INTSTS_RX_THLD        : RX FIFO received count threshold status
+  *                             - \ref I3CS_INTSTS_RESPQ_READY    : Response Queue received count threshold status
+  *                             - \ref I3CS_INTSTS_CCC_UPDATED    : CCC register value updated status
+  *                             - \ref I3CS_INTSTS_DA_ASSIGNED    : Dynamic Address Assigned status
+  *                             - \ref I3CS_INTSTS_TRANSFER_ERR   : Transfer error status
+  *                             - \ref I3CS_INTSTS_READ_REQUEST   : Read request received status
+  *                             - \ref I3CS_INTSTS_IBI_UPDATED    : IBI request status
+  *                             - \ref I3CS_INTSTS_START_DETECTED  : START Detection status
+  *                             - \ref I3CS_INTSTS_TGTRST_DETECTED : Target Reset Pattern Detection status
   *                             - \ref I3CS_INTSTS_GRPDA_ASSIGNED  : Group Address Assigned status
   *                             - \ref I3CS_INTSTS_SDA_RELEASED    : SDA Released From Stuck State status
   *                             - \ref I3CS_INTSTS_EXTCMD_FINISHED : EXTCMD Has Finished status
@@ -642,6 +677,11 @@ int32_t I3CS_SetCmdQueueAndData(I3CS_T *i3cs, uint8_t u8TID, const uint32_t *pu3
 int32_t I3CS_SendIBIRequest(I3CS_T *i3cs, uint8_t u8MandatoryData, uint32_t u32PayloadData, uint8_t u8PayloadLen);
 int32_t I3CS_DisableHJRequest(I3CS_T *i3cs);
 int32_t I3CS_RespErrorRecovery(I3CS_T *i3cs, uint32_t u32RespStatus);
+
+int32_t I3CS_ProcessNoneRespInt(I3CS_T *i3cs, uint32_t u32IntMask);
+int32_t I3CS_ProcessRespError(I3CS_T *i3cs, uint32_t u32RespStatus);
+int32_t I3CS_ProcessIBI(I3CS_T *i3cs, uint8_t u8MDB, uint32_t u32PLData, uint8_t u8PLLen);
+int32_t I3CS_ProcessSendResult(I3CS_T *i3cs);
 
 /*@}*/ /* end of group I3CS_EXPORTED_FUNCTIONS */
 

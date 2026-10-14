@@ -70,6 +70,59 @@ extern "C"
 #define I3C_IBI_TYPE_HJ                     (3U)  /*!< Target issues Hot-Join (HJ) request*/
 
 /*---------------------------------------------------------------------------------------------------------*/
+/* I3C CCC (Common Command Codes) related definitions                                                      */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_CCC_DIRECT                      0x00000080
+
+#define I3C_CCC_ID(id, broadcast)   \
+    ((id) | ((broadcast) ? 0 : I3C_CCC_DIRECT))
+
+/*---------------------------------------------------------------------------------------------------------*/
+/* I3C CCC (Common Command Codes) Commands valid in both broadcast and unicast modes                       */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_CCC_ENEC(broadcast)             I3C_CCC_ID(0x0, broadcast)           /*!< Enable Events Command */
+#define I3C_CCC_DISEC(broadcast)            I3C_CCC_ID(0x1, broadcast)           /*!< Disable Events Command */
+#define I3C_CCC_ENTAS(as, broadcast)        I3C_CCC_ID(0x2 + (as), broadcast)    /*!< Enter Activity State */
+#define I3C_CCC_SETMWL(broadcast)           I3C_CCC_ID(0x9, broadcast)           /*!< Set Max Write Length */
+#define I3C_CCC_SETMRL(broadcast)           I3C_CCC_ID(0xa, broadcast)           /*!< Set Max Read Length */
+#define I3C_CCC_SETXTIME(broadcast)         ((broadcast) ? 0x28 : 0x98)          /*!< Exchange Timing Information */
+#define I3C_CCC_RSTACT(broadcast)           ((broadcast) ? 0x2a : 0x9a)          /*!< Target Reset Action */
+#define I3C_CCC_RSTGRPA(broadcast)          ((broadcast) ? 0x2c : 0x9c)          /*!< Reset Group Address */
+#define I3C_CCC_VENDOR(id, broadcast)       ((id) + ((broadcast) ? 0x61 : 0xe0)) /*!< Vendor / Standards Extension ?Broadcast CCCs */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/* I3C CCC (Common Command Codes) Broadcast-only commands                                                  */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_CCC_RSTDAA                      I3C_CCC_ID(0x6, TRUE)       /*!< Reset Dynamic Address Assignment */
+#define I3C_CCC_ENTDAA                      I3C_CCC_ID(0x7, TRUE)       /*!< Enter Dynamic Address Assignment */
+#define I3C_CCC_SETAASA                     I3C_CCC_ID(0x29, TRUE)      /*!< Set All Addresses to Static Address */
+#define I3C_CCC_DEFTGTS                     I3C_CCC_ID(0x8, TRUE)       /*!< Define List of Targets */
+#define I3C_CCC_DEFSLVS                     I3C_CCC_DEFTGTS             /*!< DEFSLVS has been renamed to DEFTGTS */
+#define I3C_CCC_ENTTM                       I3C_CCC_ID(0xb, TRUE)       /*!< Enter Test Mode */
+#define I3C_CCC_ENTHDR(x)                   I3C_CCC_ID(0x20 + (x), TRUE) /*!< Enter HDR Mode */
+#define I3C_CCC_DEFGRPA                     I3C_CCC_ID(0x2b, TRUE)      /*!< Define List of  Group Addresses */
+#define I3C_CCC_HDRDDR                      I3C_CCC_ENTHDR((0))         /*!< Enter HDR-DDR Mode */
+#define I3C_CCC_HDRBT                       I3C_CCC_ENTHDR((3))         /*!< Enter HDR-BT Mode */
+
+/*---------------------------------------------------------------------------------------------------------*/
+/* I3C CCC (Common Command Codes) Unicast-only commands                                                    */
+/*---------------------------------------------------------------------------------------------------------*/
+#define I3C_CCC_SETDASA                     I3C_CCC_ID(0x7, FALSE)  /*!< Set Dynamic Address from Static Address */
+#define I3C_CCC_SETNEWDA                    I3C_CCC_ID(0x8, FALSE)  /*!< Set New Dynamic Address */
+#define I3C_CCC_GETMWL                      I3C_CCC_ID(0xb, FALSE)  /*!< Get Max Write Length */
+#define I3C_CCC_GETMRL                      I3C_CCC_ID(0xc, FALSE)  /*!< Get Max Read Length */
+#define I3C_CCC_GETPID                      I3C_CCC_ID(0xd, FALSE)  /*!< Get Provisioned ID */
+#define I3C_CCC_GETBCR                      I3C_CCC_ID(0xe, FALSE)  /*!< Get Bus Characteristics Register */
+#define I3C_CCC_GETDCR                      I3C_CCC_ID(0xf, FALSE)  /*!< Get Device Characteristics Register */
+#define I3C_CCC_GETSTATUS                   I3C_CCC_ID(0x10, FALSE) /*!< Get Device Status */
+#define I3C_CCC_GETACCCR                    I3C_CCC_ID(0x11, FALSE) /*!< Get Accept Controller Role */
+#define I3C_CCC_GETACCMST                   I3C_CCC_GETACCCR        /*!< GETACCMST has been renamed to GETACCCR */
+#define I3C_CCC_GETMXDS                     I3C_CCC_ID(0x14, FALSE) /*!< Get Max Data Speed */
+#define I3C_CCC_GETCAPS                     I3C_CCC_ID(0x15, FALSE) /*!< Get Optional Feature Capabilities */
+#define I3C_CCC_GETXTIME                    I3C_CCC_ID(0x19, FALSE) /*!< Get Exchange Timing Information */
+#define I3C_CCC_SETGRPA                     I3C_CCC_ID(0x1b, FALSE) /*!< Set Group Address */
+
+/*---------------------------------------------------------------------------------------------------------*/
 /*  I3C Target Status in Extended Response Queue Constant Definitions                                      */
 /*---------------------------------------------------------------------------------------------------------*/
 #define I3C_TGTRESP_ATTR_Pos                (0U)
@@ -204,6 +257,7 @@ extern "C"
 #define I3C_STS_RESPQ_EMPTY                 (-4L)       /*!< Return Response Queue empty */
 #define I3C_STS_DMA_ERR                     (-5L)       /*!< Return DMA error */
 #define I3C_STS_RESPQ_NOT_FIRST             (-6L)       /*!< Return Response Queue Not FIRST */
+#define I3C_STS_RX_OVERFLOW                 (-7L)       /*!< Return received data exceeds the RX buffer size, the exceeding data is dropped */
 #define I3C_STS_INVALID_INPUT               (-1000L)    /*!< Return invalid input parameter */
 #define I3C_STS_INVALID_STATE               (-2000L)    /*!< Return invalid/unexpected state */
 
@@ -268,9 +322,11 @@ typedef struct
 
     uint8_t     tx_id;
     uint8_t     *rx_buf;
-    uint32_t    rx_len;
+    uint32_t    rx_buf_size;        // Size of rx_buf in bytes, must be at least 4
+    uint32_t    rx_len;             // Bytes occupied in rx_buf by the last I3C_TgtRecv(), including CMD word and word padding
     uint8_t     *tx_buf;
-    uint32_t    tx_len;
+    uint32_t    tx_buf_size;        // Size of tx_buf in bytes
+    uint32_t    tx_len;             // Byte count to send, must not exceed tx_buf_size
 
     uint8_t     irq_enable;
     volatile uint32_t    intsts;
@@ -316,14 +372,14 @@ extern I3C_DEVICE_T g_I3CDev;
 #define I3C_GET_I2C_SA(i3c)                 (((i3c)->DEVADDR & I3CS_DEVADDR_SA_Msk) >> I3CS_DEVADDR_SA_Pos)
 
 /**
-  * @brief      Check I2C Sataic Address is valid
+  * @brief      Check I2C Static Address is valid
   *
   * @param[in]  i3c    The pointer of the specified I3C module
   *
   * @retval     0       I2C Static Address is invalid
   * @retval     1       I2C Static Address is valid
   *
-  * @details    This macro checks if the I2C Sataic Address is valid.
+  * @details    This macro checks if the I2C Static Address is valid.
   */
 #define I3C_IS_SA_VALID(i3c)                ((((i3c)->DEVADDR & I3CS_DEVADDR_SAVALID_Msk) == I3CS_DEVADDR_SAVALID_Msk)? 1UL:0UL)
 
@@ -339,14 +395,14 @@ extern I3C_DEVICE_T g_I3CDev;
 #define I3C_GET_I3C_DA(i3c)                 (((i3c)->DEVADDR & I3CS_DEVADDR_DA_Msk) >> I3CS_DEVADDR_DA_Pos)
 
 /**
-  * @brief      Check I3C Dymanic Address is valid
+  * @brief      Check I3C Dynamic Address is valid
   *
   * @param[in]  i3c    The pointer of the specified I3C module
   *
-  * @retval     0       I3C Dymanic Address is invalid
-  * @retval     1       I3C Dymanic Address is valid
+  * @retval     0       I3C Dynamic Address is invalid
+  * @retval     1       I3C Dynamic Address is valid
   *
-  * @details    This macro checks if the I3C Dymanic Address is valid.
+  * @details    This macro checks if the I3C Dynamic Address is valid.
   */
 #define I3C_IS_DA_VALID(i3c)                ((((i3c)->DEVADDR & I3CS_DEVADDR_DAVALID_Msk) == I3CS_DEVADDR_DAVALID_Msk)? 1UL:0UL)
 
@@ -458,6 +514,27 @@ extern I3C_DEVICE_T g_I3CDev;
   * @details    This macro checks if the specific interrupts occurred.
   */
 #define I3C_IS_INT_STATUS(i3c, u32IntSel)   ((((i3c)->INTSTS & (u32IntSel)) == (u32IntSel))? 1UL:0UL)
+
+/**
+  * @brief      Get Interrupt Status
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  *
+  * @return     The interrupt status
+  *
+  * @details    This macro gets the interrupt status.
+  */
+#define I3C_GET_INT_STATUS(i3c)             ((i3c)->INTSTS)
+
+/**
+  * @brief      Clear Interrupt Status
+  *
+  * @param[in]  i3c     The pointer of the specified I3C module
+  * @param[in]  intsts  Specified the interrupt status
+  *
+  * @details    This macro clears the interrupt status.
+  */
+#define I3C_CLEAR_INT_STATUS(i3c, intsts)   ((i3c)->INTSTS = (intsts))
 
 /**
   * @brief      Clear CCC UPDATED Status

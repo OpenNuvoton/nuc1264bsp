@@ -11,15 +11,17 @@
 
 
 /** @cond HIDDEN_SYMBOLS */
-void _I3C_DrvMsg(const char *format, ...);
+#ifndef I3C_DrvMsg
+#define UNUSED(x)   (void)(x)
+static void _I3C_DrvMsg(const char *format, ...);
 
-void _I3C_DrvMsg(const char *format, ...)
+/* Empty Function */
+static void _I3C_DrvMsg(const char *format, ...)
 {
-    (void)format;
+    UNUSED(format);
 }
 
-#ifndef I3C_DrvMsg
-    #define I3C_DrvMsg _I3C_DrvMsg
+#define I3C_DrvMsg _I3C_DrvMsg
 #endif
 /** @endcond HIDDEN_SYMBOLS */
 
@@ -38,7 +40,16 @@ void _I3C_DrvMsg(const char *format, ...)
 
 
 /**
-  * @brief  Initial I3C Device Type
+  * @brief      Initialize I3C Device Type
+  *
+  * @param[in]  dev     The pointer of the specified I3C device
+  *
+  * @retval     I3C_STS_NO_ERR          No error
+  * @retval     I3C_STS_INVALID_INPUT   Invalid input parameter
+  *
+  * @details    This function is used to initial I3C device type.
+  * @note       This function must be called before I3C communication.
+  *
   */
 int32_t I3C_DeviceInit(I3C_DEVICE_T *dev)
 {
@@ -120,7 +131,12 @@ int32_t I3C_DeviceInit(I3C_DEVICE_T *dev)
 }
 
 /**
-  * @brief  Configure Bus Timing
+  * @brief      Configure Bus Timing
+  *
+  * @param[in]  dev     The pointer of the specified I3C device
+  *
+  * @details    This function is used to configure I3C bus timing.
+  *
   */
 void I3C_BusClkConfig(I3C_DEVICE_T *dev)
 {
@@ -155,7 +171,13 @@ void I3C_BusClkConfig(I3C_DEVICE_T *dev)
 }
 
 /**
-  * @brief  Show Present State Information
+  * @brief      Show Present State Information
+  *
+  * @param[in]  dev     The pointer of the specified I3C device
+  *
+  * @details    This function is used to show present state information of I3C device.
+  * @note       This function is used for debug purpose.
+  *
   */
 void I3C_PresentStateInfo(I3C_DEVICE_T *dev)
 {
@@ -210,6 +232,17 @@ void I3C_PresentStateInfo(I3C_DEVICE_T *dev)
     I3C_DrvMsg("\n");
 }
 
+/**
+  * @brief      Reset and Resume Target
+  *
+  * @param[in]  dev         The pointer of the specified I3C device
+  * @param[in]  ExtCmdIdx   The index of the extended command to reset
+  *
+  * @retval     None
+  *
+  * @details    This function is used to reset and resume the Target.
+  *
+  */
 static void I3C_TgtResetAndResume(I3C_DEVICE_T *dev, uint8_t ExtCmdIdx)
 {
     uint32_t u32Timeout;
@@ -286,7 +319,59 @@ static void I3C_TgtResetAndResume(I3C_DEVICE_T *dev, uint8_t ExtCmdIdx)
 }
 
 /**
-  * @brief  Get Target Response Result in Controller Write Operation
+  * @brief      Pop words from the RX FIFO into the RX buffer
+  *
+  * @param[in]  dev         The pointer of the specified I3C device
+  * @param[in]  pu32RxBuf   The pointer of the RX buffer
+  * @param[in]  u32Capacity The capacity of the RX buffer in words
+  * @param[in,out] pu32Idx  The current word index of the RX buffer
+  * @param[in]  u32Words    The word count to pop from the RX FIFO
+  *
+  * @retval     I3C_STS_NO_ERR          All words are stored
+  * @retval     I3C_STS_RX_OVERFLOW     Some words are dropped due to the RX buffer is full
+  *
+  * @details    The RX FIFO is always drained to keep it in sync with the Response Queue.
+  *
+  */
+static int32_t I3C_TgtPopRxWords(I3C_DEVICE_T *dev, uint32_t *pu32RxBuf, uint32_t u32Capacity,
+                                 volatile uint32_t *pu32Idx, uint32_t u32Words)
+{
+    uint32_t u32Data;
+    uint32_t i;
+    int32_t  i32Ret = I3C_STS_NO_ERR;
+
+    for (i = 0UL; i < u32Words; i++)
+    {
+        u32Data = dev->port->TXRXDAT;
+
+        if (*pu32Idx < u32Capacity)
+        {
+            pu32RxBuf[*pu32Idx] = u32Data;
+            (*pu32Idx)++;
+        }
+        else
+        {
+            i32Ret = I3C_STS_RX_OVERFLOW;
+        }
+    }
+
+    return i32Ret;
+}
+
+/**
+  * @brief      Get Target Response Result in Controller Write Operation
+  *
+  * @param[in]  dev     The pointer of the specified I3C device
+  *
+  * @retval     I3C_STS_NO_ERR          No error
+  * @retval     I3C_STS_INVALID_INPUT   Invalid input parameter
+  * @retval     I3C_STS_RX_OVERFLOW     Received data exceeds dev->rx_buf_size. The exceeding data is dropped
+  *                                     and tgtRespQ[0].RxBufLen only counts the data stored in rx_buf
+  *
+  * @details    This function is used to get Target Response Result in Controller Write Operation.
+  *             dev->rx_len is updated with the bytes occupied in rx_buf, including the CMD word and word padding.
+  * @note       This function is used for Target to get Response Result.
+  *
   */
 int32_t I3C_TgtRecv(I3C_DEVICE_T *dev)
 {
@@ -294,16 +379,18 @@ int32_t I3C_TgtRecv(I3C_DEVICE_T *dev)
     uint8_t             u8TargetID;
     uint8_t             u8CmdSize;
     uint8_t             u8ErrSts;
-    volatile uint16_t   RxBufIdx;
-    volatile uint32_t   i;
+    volatile uint32_t   RxBufIdx;
     volatile uint32_t   u32RespQ;
     uint32_t            *pu32RxBuf;
+    uint32_t            u32RxCapacity;
+    uint32_t            u32MaxLen;
     volatile uint32_t   RxTimeout;
+    int32_t             i32RxSts;
 
     I3C_DrvMsg("\n");
 
     /* cppcheck-suppress misra-c2012-11.9 */
-    if ((dev == NULL) || (dev->port == NULL) || (dev->rx_buf == NULL))
+    if ((dev == NULL) || (dev->port == NULL) || (dev->rx_buf == NULL) || (dev->rx_buf_size < 4UL))
     {
         return I3C_STS_INVALID_INPUT;
     }
@@ -317,6 +404,7 @@ int32_t I3C_TgtRecv(I3C_DEVICE_T *dev)
 
     dev->tgtRespQ[0].RxBufAddr = 0;
     dev->tgtRespQ[0].RxBufLen  = 0;
+    dev->rx_len                = 0;
 
     /* Step 1. Get and parse the first RespQ */
     u32RespQ = dev->port->RESPQUE;
@@ -345,7 +433,10 @@ int32_t I3C_TgtRecv(I3C_DEVICE_T *dev)
     dev->tgtRespQ[0].CmdCCC   = 0;
 
     RxBufIdx  = 0;
+    i32RxSts  = I3C_STS_NO_ERR;
     pu32RxBuf = (uint32_t *)((uint32_t)dev->rx_buf);
+    u32RxCapacity = dev->rx_buf_size / 4UL;
+    u32MaxLen = dev->rx_buf_size - ((u8CmdSize != 0U) ? 4UL : 0UL); // Max data bytes of the transfer
 
     /*
         u8CmdSize 0x0: First RX is the first Data Word of the Transfer.
@@ -354,16 +445,16 @@ int32_t I3C_TgtRecv(I3C_DEVICE_T *dev)
     */
     if (u8CmdSize != 0U)
     {
-        pu32RxBuf[RxBufIdx] = dev->port->TXRXDAT;
-        I3C_DrvMsg("[ DRV ] CCC/CMD code: 0x%08x\n", pu32RxBuf[RxBufIdx]);
-        RxBufIdx++;
+        (void)I3C_TgtPopRxWords(dev, pu32RxBuf, u32RxCapacity, &RxBufIdx, 1UL);
+        I3C_DrvMsg("[ DRV ] CCC/CMD code: 0x%08x\n", pu32RxBuf[0]);
     }
 
-    for (i = 0UL; i < ((u8DataLen + 3UL) / 4UL); i++)
+    if (I3C_TgtPopRxWords(dev, pu32RxBuf, u32RxCapacity, &RxBufIdx, (u8DataLen + 3UL) / 4UL) != I3C_STS_NO_ERR)
     {
-        pu32RxBuf[RxBufIdx] = dev->port->TXRXDAT;
-        RxBufIdx++;
+        i32RxSts = I3C_STS_RX_OVERFLOW;
     }
+
+    dev->rx_len = RxBufIdx * 4UL;
 
     I3C_DrvMsg("[ DRV ] RESPQ: 0x%08x (TID: %d) (#0)\n", u32RespQ, u8TargetID);
 
@@ -388,11 +479,11 @@ int32_t I3C_TgtRecv(I3C_DEVICE_T *dev)
         dev->tgtRespQ[0].RxBufAddr = (uint32_t)(&pu32RxBuf[0]);
     }
 
-    dev->tgtRespQ[0].RxBufLen = u8DataLen;
+    dev->tgtRespQ[0].RxBufLen = (u8DataLen > u32MaxLen) ? u32MaxLen : u8DataLen;
 
     if ((u32RespQ & I3C_TGTRESP_LAST_Msk))
     {
-        return I3C_STS_NO_ERR;
+        return i32RxSts;
     }
 
     /* Step 2. Parse the remains RespQ(s) */
@@ -417,18 +508,23 @@ int32_t I3C_TgtRecv(I3C_DEVICE_T *dev)
             return (u32RespQ & I3C_TGTRESP_ERRSTS_Msk);
         }
 
-        for (i = 0UL; i < ((u8DataLen + 3UL) / 4UL); i++)
+        if (I3C_TgtPopRxWords(dev, pu32RxBuf, u32RxCapacity, &RxBufIdx, (u8DataLen + 3UL) / 4UL) != I3C_STS_NO_ERR)
         {
-            pu32RxBuf[RxBufIdx] = dev->port->TXRXDAT;
-            RxBufIdx++;
+            i32RxSts = I3C_STS_RX_OVERFLOW;
         }
+        dev->rx_len = RxBufIdx * 4UL;
         I3C_DrvMsg("[ DRV ] RESPQ: 0x%08x (TID: %d) (#1)\n", u32RespQ, u8TargetID);
 
         dev->tgtRespQ[0].RxBufLen += u8DataLen;
 
+        if (dev->tgtRespQ[0].RxBufLen > u32MaxLen)
+        {
+            dev->tgtRespQ[0].RxBufLen = u32MaxLen;
+        }
+
         if ((u32RespQ & I3C_TGTRESP_LAST_Msk))
         {
-            return I3C_STS_NO_ERR;
+            return i32RxSts;
         }
     }
 
@@ -442,7 +538,15 @@ int32_t I3C_TgtRecv(I3C_DEVICE_T *dev)
 }
 
 /**
-  * @brief  Prepare Target Extended Transmit Command Data for Controller Read Operation
+  * @brief      Prepare Target Extended Transmit Command Data for Controller Read Operation
+  *
+  * @param[in]  dev     The pointer of the specified I3C device
+  *
+  * @retval     I3C_STS_NO_ERR          No error
+  * @retval     I3C_STS_INVALID_INPUT   Invalid input parameter, or dev->tx_len exceeds dev->tx_buf_size
+  *
+  * @details    This function is used to prepare Target Extended Transmit Command Data for Controller Read Operation.
+  *
   */
 int32_t I3C_TgtSend(I3C_DEVICE_T *dev)
 {
@@ -469,7 +573,7 @@ int32_t I3C_TgtSend(I3C_DEVICE_T *dev)
     def_byte   = (dev->is_DB != 0U) ? dev->DB : 0x0U;
     txlen      = dev->tx_len;
 
-    if (cmd_idx >= I3C_DEVICE_EXTCMD_CNT)
+    if ((cmd_idx >= I3C_DEVICE_EXTCMD_CNT) || (((txlen + 3UL) & ~3UL) > dev->tx_buf_size))
     {
         return I3C_STS_INVALID_INPUT;
     }
@@ -565,7 +669,17 @@ int32_t I3C_TgtSend(I3C_DEVICE_T *dev)
 }
 
 /**
-  * @brief  Get Target Extended Transmit Command Result in Controller Read Operation
+  * @brief      Get Target Extended Transmit Command Result in Controller Read Operation
+  *
+  * @param[in]  dev     The pointer of the specified I3C device
+  *
+  * @retval     I3C_STS_NO_ERR          No error
+  * @retval     I3C_STS_INVALID_INPUT   Invalid input parameter
+  * @retval     I3C_STS_INVALID_STATE   Invalid state
+  *
+  * @details    This function is used to get Target Extended Transmit Command Result in Controller Read Operation.
+  * @note       This function is used for Target to get Extended Transmit Command Result.
+  *
   */
 int32_t I3C_TgtGetSendResult(I3C_DEVICE_T *dev)
 {
@@ -659,7 +773,7 @@ int32_t I3C_TgtGetSendResult(I3C_DEVICE_T *dev)
                         break;
 
                     default:
-                        I3C_DrvMsg("# Unknown Error \n");
+                        I3C_DrvMsg("# Undefined status \n");
                         break;
                 }
 
@@ -716,7 +830,15 @@ int32_t I3C_TgtGetSendResult(I3C_DEVICE_T *dev)
 }
 
 /**
-  * @brief  Issue In-Band Interrupt Event in Target
+  * @brief      Issue In-Band Interrupt Event in Target
+  *
+  * @param[in]  dev     The pointer of the specified I3C device
+  *
+  * @retval     I3C_STS_NO_ERR          No error
+  * @retval     I3C_STS_INVALID_INPUT   Invalid input parameter
+  *
+  * @details    This function is used to issue In-Band Interrupt Event in Target.
+  *
   */
 int32_t I3C_TgtIssueIBI(I3C_DEVICE_T *dev)
 {
@@ -787,7 +909,14 @@ int32_t I3C_TgtIssueIBI(I3C_DEVICE_T *dev)
 }
 
 /**
-  * @brief  Parse Error Condition and Recovery in Target
+  * @brief      Parse Error Condition and Recovery in Target
+  *
+  * @param[in]  dev     The pointer of the specified I3C device
+  *
+  * @retval     None
+  *
+  * @details    This function is used to parse Error Condition and Recovery in Target.
+  *
   */
 void I3C_TgtHandleTransErr(I3C_DEVICE_T *dev)
 {
@@ -900,7 +1029,14 @@ void I3C_TgtHandleTransErr(I3C_DEVICE_T *dev)
 }
 
 /**
-  * @brief  Handle Target Interrupt Status
+  * @brief      Handle Target Interrupt Status
+  *
+  * @param[in]  dev     The pointer of the specified I3C device
+  *
+  * @retval     None
+  *
+  * @details    This function is used to handle Target Interrupt Status.
+  *
   */
 void I3C_TgtHandleIntSts(I3C_DEVICE_T *dev)
 {

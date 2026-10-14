@@ -28,12 +28,12 @@ static void     ExecTGTOperation(I3C_DEVICE_T *dev);
 static void SystemEnterToPowerDown(void)
 {
     uint32_t u32TimeOutCnt;
-    
+
     /* Set Power-down mode */
     CLK_PowerDown();
 
     printf("\n[ System enter to Power-down mode ]\n\n");
-    
+
     /* Check if all the debug messages are finished */
     u32TimeOutCnt = SystemCoreClock; /* 1 second time-out */
     while (u32TimeOutCnt--)
@@ -62,7 +62,7 @@ static void SystemEnterToPowerDown(void)
 static void DumpCurrentTargetInfo(I3C_DEVICE_T *dev)
 {
     volatile uint32_t i;
-    
+
     printf("\nCurrent Target works at %s mode.\n", ((uint32_t)I3C_IS_DA_VALID(dev->port) ? "I3C" : "I2C"));
 
     if (I3C_IS_DA_VALID(dev->port))
@@ -135,7 +135,7 @@ static void ExecTGTOperation(I3C_DEVICE_T *dev)
                 printf("\n");
                 printf("[P] Enter to Power Down Mode \n");
                 printf("[I] Perform In-Band Interrupt Request \n");
-            
+
                 /* Dump Target Info. */
                 DumpCurrentTargetInfo(dev);
                 break;
@@ -146,7 +146,8 @@ static void ExecTGTOperation(I3C_DEVICE_T *dev)
 static int32_t ParseTGTReceiveData(I3C_DEVICE_T *dev)
 {
     volatile uint32_t i;
-    uint8_t RespQSts, TID, RxLen, IsCCCWrite, CmdSize, CCCCode;
+    uint8_t RespQSts, TID, IsCCCWrite, CmdSize, CCCCode;
+    uint32_t RxLen, TxLen;
     uint8_t *pu8Data;
     RespQSts = dev->tgtRespQ[0].ErrSts; /* Parse from I3C_TgtRecv(...) */
 
@@ -162,10 +163,8 @@ static int32_t ParseTGTReceiveData(I3C_DEVICE_T *dev)
 
         if (RespQSts == I3C_STS_NO_ERR)
         {
-            //printf("[ CCC/CMD word: 0x%x ]\n", dev->tgtRespQ[0].CmdWord);
             printf("*** [ Resp for %s Write - ",
-                   (IsCCCWrite == 1) ? "CCC" : (CmdSize == 0) ? "Private" : \
-                   (CCCCode == 0x20U) ? "HDR-DDR" : "UNDEF");
+                   (IsCCCWrite == 1) ? "CCC" : (CmdSize == 0) ? "Private" : "HDR-DDR");
 
             for (i = 0; i < (I3C_MAIN_TGT_CNT + I3C_VIRTUAL_TGT_CNT + I3C_GROUP_TGT_CNT); i++)
             {
@@ -197,7 +196,7 @@ static int32_t ParseTGTReceiveData(I3C_DEVICE_T *dev)
                 return 0;
             }
 
-            printf("Read %d-bytes: \n\t", RxLen);
+            printf("Read valid %d-bytes: \n\t", RxLen);
             pu8Data = (uint8_t *)(dev->tgtRespQ[0].RxBufAddr);
 
             for (i = 0; i < RxLen; i++)
@@ -214,18 +213,13 @@ static int32_t ParseTGTReceiveData(I3C_DEVICE_T *dev)
             }
 
             /* Prepare Target transfer data for Controller Read operation */
-            memcpy((uint8_t *)dev->tx_buf, pu8Data, RxLen);
+            TxLen = (RxLen > dev->tx_buf_size) ? dev->tx_buf_size : RxLen;
+            memcpy((uint8_t *)dev->tx_buf, pu8Data, TxLen);
             dev->target_index  = TID;   // Target index, valid: 0~4
             dev->target_extcmd = TID;   // Ext cmd index, valid: 0~7
-            dev->tx_len        = RxLen; // byte count
+            dev->tx_len        = TxLen; // byte count
             dev->ccc_code      = CCCCode;
-
-            if (dev->ccc_code == 0x20U)
-            {
-                dev->is_HDR_cmd = TRUE;
-            }
-
-            dev->is_HDRBT_cmd = FALSE;
+            dev->is_HDR_cmd    = (IsCCCWrite == 0 && CmdSize != 0) ? TRUE : FALSE;
 
             /* Push data to Extend Command Data Buffer */
             I3C_TgtSend(dev);
@@ -270,7 +264,7 @@ void I3C_TargetRole(I3C_DEVICE_T *dev, uint32_t u32IsInit)
             if ((dev->intsts & (I3C_INTSTS_DA_ASSIGNED | I3C_INTSTS_GRPDA_ASSIGNED | I3C_INTSTS_CCC_UPDATED)) == I3C_INTSTS_CCC_UPDATED)
             {
                 dev->intsts &= ~I3C_INTSTS_CCC_UPDATED;
-                
+
                 printf("# CCC Updated Info.\n");
                 printf("\t- MWL to 0x%04x\n",
                        (uint32_t)((dev->port->SLVMXLEN & I3CS_SLVMXLEN_MWL_Msk) >> I3CS_SLVMXLEN_MWL_Pos));
@@ -286,15 +280,15 @@ void I3C_TargetRole(I3C_DEVICE_T *dev, uint32_t u32IsInit)
             if (dev->intsts & I3C_INTSTS_GRPDA_ASSIGNED)
             {
                 dev->intsts &= ~I3C_INTSTS_GRPDA_ASSIGNED;
-                
+
                 /* Dump Target Info. */
                 DumpCurrentTargetInfo(dev);
             }
 
             if (dev->intsts & I3C_INTSTS_DA_ASSIGNED)
-            {                
+            {
                 dev->intsts &= ~I3C_INTSTS_DA_ASSIGNED;
-                
+
                 /* Dump Target Info. */
                 DumpCurrentTargetInfo(dev);
             }
@@ -342,7 +336,7 @@ void I3C_TargetRole(I3C_DEVICE_T *dev, uint32_t u32IsInit)
 
         /* Parsing Target receiving data */
         ParseTGTReceiveData(dev);
-        
+
         /* Polling a specified char for Target operation */
         ExecTGTOperation(dev);
     }

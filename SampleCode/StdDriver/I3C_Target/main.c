@@ -32,7 +32,7 @@ int main(void)
 
     /* Init UART0 for printf */
     UART_Init();
-    
+
     printf("\n\nCPU @ %d Hz\n", SystemCoreClock);
     printf("+---------------------------------+\n");
     printf("|    I3C Target Sample Code       |\n");
@@ -43,7 +43,10 @@ int main(void)
     /* Set multi-function pins for I3CS1 pin */
     SET_I3CS1_SDA_PA2();
     SET_I3CS1_SCL_PA3();
-    
+
+    /* Input Schmitt Trigger Enable */
+    PA->SMTEN |= (GPIO_SMTEN_SMTEN2_Msk | GPIO_SMTEN_SMTEN3_Msk);
+
     printf("# I3C1 Target Settings:\n");
     printf("    - SDA on PA.2\n");
     printf("    - SCL on PA.3\n");
@@ -71,8 +74,8 @@ int main(void)
     /* Initialize the device as I3C Target Role */
     I3C_TargetRole(&g_I3CDev, 1);
 
-    printf("[ Exit I3C Taregt ]\n\n");
-    
+    printf("[ Exit I3C Target ]\n\n");
+
     while(SYS->PDID) {}
 }
 

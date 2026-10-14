@@ -1,11 +1,11 @@
 /**************************************************************************//**
  * @file     i3cs_reg.h
- * @version  V3.0
- * @brief    I3C Slave register definition header file
+ * @version  V3.00
+ * @brief    I3C Slave (Target) register definition header file
  *
  * @copyright SPDX-License-Identifier: Apache-2.0
- * @copyright (C) 2022 Nuvoton Technology Corp. All rights reserved.
- ******************************************************************************/
+ * @copyright Copyright (C) 2026 Nuvoton Technology Corp. All rights reserved.
+ *****************************************************************************/
 #ifndef __I3CS_REG_H__
 #define __I3CS_REG_H__
 
@@ -72,7 +72,7 @@ typedef struct
     /// @cond HIDDEN_SYMBOLS
     __I  uint32_t RESERVE0[2];          /*!< [0x0008] ~ [0x000c] Reserved */
     /// @endcond //HIDDEN_SYMBOLS
-    __I uint32_t RESPQUE;               /*!< [0x0010] I3CS Response Queue Port Register */
+    __I uint32_t  RESPQUE;              /*!< [0x0010] I3CS Response Queue Port Register */
     __IO uint32_t TXRXDAT;              /*!< [0x0014] I3CS Transmit and Receive Data Port Register */
     /// @cond HIDDEN_SYMBOLS
     __I  uint32_t RESERVE1;             /*!< [0x0018] Reserved */
