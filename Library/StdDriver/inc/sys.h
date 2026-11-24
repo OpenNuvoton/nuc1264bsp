@@ -1195,15 +1195,6 @@ Example: If user want to set PA.0 as UART0_RXD and PA.1 as UART0_TXD in initial 
 #define SYS_CLEAR_BOD_INT_FLAG()        (SYS->BODCTL |= SYS_BODCTL_BODIF_Msk)
 
 /**
-  * @brief      Set Brown-out detector function to normal mode
-  * @param      None
-  * @return     None
-  * @details    This macro set Brown-out detector to normal mode.
-  *             The register write-protection function should be disabled before using this macro.
-  */
-#define SYS_CLEAR_BOD_LPM()             (SYS->BODCTL &= ~SYS_BODCTL_BODLPM_Msk)
-
-/**
   * @brief      Disable Brown-out detector function
   * @param      None
   * @return     None
@@ -1257,15 +1248,6 @@ Example: If user want to set PA.0 as UART0_RXD and PA.1 as UART0_TXD in initial 
   *             The register write-protection function should be disabled before using this macro.
   */
 #define SYS_ENABLE_BOD_RST()            (SYS->BODCTL |= SYS_BODCTL_BODRSTEN_Msk)
-
-/**
-  * @brief      Set Brown-out detector function low power mode
-  * @param      None
-  * @return     None
-  * @details    This macro set Brown-out detector to low power mode.
-  *             The register write-protection function should be disabled before using this macro.
-  */
-#define SYS_SET_BOD_LPM()               (SYS->BODCTL |= SYS_BODCTL_BODLPM_Msk)
 
 /**
   * @brief      Set Brown-out detector voltage level
