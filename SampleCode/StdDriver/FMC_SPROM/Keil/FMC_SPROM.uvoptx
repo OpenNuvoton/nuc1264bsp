@@ -120,7 +120,7 @@
         <SetRegEntry>
           <Number>0</Number>
           <Key>UL2V8M</Key>
-          <Name>UL2V8M(-S0 -C0 -P0 ) -FN1 -FC1000 -FD20000000 -FF0NUC1263_AP_64 -FL010000 -FS00 -FP0($$Device:NUC1263SD4AE$Flash\NUC1263_AP_64.FLM)</Name>
+          <Name>UL2V8M(-S0 -C0 -P0 )  -FN3 -FC2000 -FD20000000 -FF0NUC1264_AP_64 -FF1NUC1264_LD_4 -FF2NUC1264_SP_2 -FL010000 -FL11000 -FL2800 -FS00 -FS1100000 -FS2200000 -FP0($$Device:NUC1264ZD2AE$Flash\NUC1264_AP_64.FLM) -FP1($$Device:NUC1264ZD2AE$Flash\NUC1264_LD_4.FLM) -FP2($$Device:NUC1264ZD2AE$Flash\NUC1264_SP_2.FLM)</Name>
         </SetRegEntry>
         <SetRegEntry>
           <Number>0</Number>

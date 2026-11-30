@@ -51,12 +51,8 @@ SECTIONS
 		__Vectors_Size = __Vectors_End - __Vectors;
 		__end__ = .;
 
-		/* *(.text*) */
-
-        *(EXCLUDE_FILE(*exeinsram.c.obj) .text*)
-
-		KEEP(*(.init))
-		KEEP(*(.fini))
+		*startup_nuc1264*.o*(.text* .rodata*)
+		*system_nuc1264*.o*(.text* .rodata*)
 
 		/* .ctors */
 		*crtbegin.o(.ctors)
@@ -71,10 +67,6 @@ SECTIONS
  		*(EXCLUDE_FILE(*crtend?.o *crtend.o) .dtors)
  		*(SORT(.dtors.*))
  		*(.dtors)
-
-		/* *(.rodata*) */
-
-        *(EXCLUDE_FILE(*exeinsram.c.obj) .rodata*)
 
 		KEEP(*(.eh_frame*))
 	} > FLASH
@@ -116,9 +108,12 @@ SECTIONS
 	{
 		__data_start__ = .;
 
-		*exeinsram.c.obj (.text*)
-		*(.fastcode)
-		*exeinsram.c.obj (.rodata*)
+		*(.text*)
+		*(.rodata*)
+		*(.ramfunc*)
+		*(.fastcode*)
+		KEEP(*(.init))
+		KEEP(*(.fini))
 
 		*(vtable)
 		*(.data*)

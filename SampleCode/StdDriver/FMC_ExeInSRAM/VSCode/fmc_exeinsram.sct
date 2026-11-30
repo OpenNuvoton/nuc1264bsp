@@ -30,7 +30,7 @@
 ; </h>
  *----------------------------------------------------------------------------*/
 #define __STACK_SIZE    0x00000400
-#define __HEAP_SIZE     0x00000c00
+#define __HEAP_SIZE     0x00000C00
 
 /*
 ;------------- <<< end of configuration section >>> ---------------------------
@@ -61,20 +61,17 @@ LR_ROM __RO_BASE __RO_SIZE  {                       ; load region size_region
   ER_ROM __RO_BASE __RO_SIZE  {                     ; load address = execution address
    *(RESET, +First)
    *(InRoot$$Sections)
-    anon$$obj.o
-    init.o
-    entry*.o
-    handlers.o
-    startup_*.o
-   .ANY (+XO)
+   startup_nuc1264.o
+   system_nuc1264.o
   }
 
   ARM_LIB_STACK (__STACK_TOP) EMPTY -(__STACK_SIZE) {   ; Reserve empty region for stack
   }
 
   RW_RAM __RW_BASE __RW_SIZE  {                     ; RW data
-   .ANY (+RO)
    .ANY (+RW +ZI)
+   .ANY (+RO)
+   .ANY (+XO)
   }
 
 #if __HEAP_SIZE > 0

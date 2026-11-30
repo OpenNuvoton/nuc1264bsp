@@ -66,6 +66,9 @@ void RS485_HANDLE()
                 UART1->FIFO |= UART_FIFO_RXOFF_Msk;    /* Disable RS485 RX */
                 UART1->FIFO |= UART_FIFO_RXRST_Msk;    /* Clear data from RX FIFO */
             }
+
+            /* Forces a write of all user-space buffered data for the given output */
+            fflush(stdout);
 #endif
         }
     }

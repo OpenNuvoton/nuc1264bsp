@@ -35,4 +35,4 @@ project:
       input:
         - $bin()$
       output:
-        - $SolutionDir()$/bin/$TargetType$
+        - $SolutionDir()$/../bin/$TargetType$

@@ -9,6 +9,9 @@ project:
   setups:
     - output:
         type: ["elf", "bin"]
+  linker:
+    - for-compiler: AC6
+      script: ../../../../../Library/Device/Nuvoton/nuc1264/Config/nuc1264_ac6_ldrom.sct
   add-path:
     - ../../../../../Library/Device/Nuvoton/nuc1264/Include
     - ../../../../../Library/StdDriver/inc
@@ -36,4 +39,4 @@ project:
       input:
         - $bin()$
       output:
-        - $SolutionDir()$/bin/$TargetType$
+        - $SolutionDir()$/../bin/$TargetType$

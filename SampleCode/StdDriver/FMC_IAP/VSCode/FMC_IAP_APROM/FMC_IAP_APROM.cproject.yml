@@ -30,4 +30,4 @@ project:
     - group: User
       files:
         - file: ../../aprom_main.c
-        - file: ./ap_image.S
+        - file: ../../ap_image.S

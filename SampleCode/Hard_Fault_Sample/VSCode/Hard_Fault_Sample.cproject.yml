@@ -22,6 +22,8 @@ project:
   setups:
     - output:
         type: ["elf", "bin"]
+    - define:
+        - RETARGET_HARDFAULT_DEBUG: "1"
   add-path:
     - ../../../Library/Device/Nuvoton/nuc1264/Include
     - ../../../Library/StdDriver/inc

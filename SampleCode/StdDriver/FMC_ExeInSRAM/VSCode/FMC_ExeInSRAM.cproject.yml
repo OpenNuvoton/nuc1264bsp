@@ -61,7 +61,7 @@ project:
     - for-compiler: GCC
       script: FMC_ExeInSRAM.ld
     - for-compiler: AC6
-      script: fmc_exeinsram.sct
+      script: FMC_ExeInSRAM.sct
   add-path:
     - ../../../../Library/Device/Nuvoton/nuc1264/Include
     - ../../../../Library/StdDriver/inc

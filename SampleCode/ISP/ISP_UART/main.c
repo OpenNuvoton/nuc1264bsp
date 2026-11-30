@@ -13,6 +13,7 @@
 #include "targetdev.h"
 #include "uart_transfer.h"
 
+int32_t g_FMC_i32ErrCode = 0; /*!< FMC global error code */
 
 /*---------------------------------------------------------------------------------------------------------*/
 /* Define functions prototype                                                                              */
@@ -96,11 +97,21 @@ int32_t main(void)
     UART_Init();
 
     /* Enable FMC ISP */
-    FMC->ISPCTL |=  FMC_ISPCTL_ISPEN_Msk;
+    CLK->AHBCLK |= CLK_AHBCLK_ISPCKEN_Msk;
+    FMC->ISPCTL |= (FMC_ISPCTL_ISPEN_Msk | FMC_ISPCTL_APUEN_Msk);
 
     /* Get APROM size, data flash size and address */
     g_apromSize = GetApromSize();
     GetDataFlashInfo(&g_dataFlashAddr, &g_dataFlashSize);
+
+    if (g_dataFlashAddr < g_apromSize)
+    {
+        g_dataFlashSize = (g_apromSize - g_dataFlashAddr);
+    }
+    else
+    {
+        g_dataFlashSize = 0;
+    }
 
     /* Set Systick time-out for 300ms */
     SysTick->LOAD = 300000 * CyclesPerUs;
@@ -129,7 +140,7 @@ int32_t main(void)
         }
     }
 
-    /* Prase command from master and send response back */      
+    /* Prase command from master and send response back */
     while (1) {
         if (bUartDataReady == TRUE) {
             WDT->CTL &= ~(WDT_CTL_WDTEN_Msk | WDT_CTL_ICEDEBUG_Msk);
@@ -141,10 +152,11 @@ int32_t main(void)
     }
 
 _APROM:
-    
+
     /* Reset system and boot from APROM */
+    FMC_SetVectorPageAddr(0x0);
     SYS->RSTSTS = (SYS_RSTSTS_PORF_Msk | SYS_RSTSTS_PINRF_Msk); /* Clear reset status flag */
-    FMC->ISPCTL = FMC->ISPCTL & 0xFFFFFFFC;
+    FMC->ISPCTL &= ~(FMC_ISPCTL_ISPEN_Msk | FMC_ISPCTL_BS_Msk);
     SCB->AIRCR = (V6M_AIRCR_VECTKEY_DATA | V6M_AIRCR_SYSRESETREQ);
 
     /* Trap the CPU */
