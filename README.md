@@ -1,4 +1,4 @@
-# NUC1263 Series CMSIS BSP
+# NUC1264 Series CMSIS BSP
 
 This BSP folder
 
@@ -6,25 +6,28 @@ This BSP folder
 
 
 - CMSIS.html<br>
-	Introduction of CMSIS version 5.0. CMSIS components included CMSIS-CORE, CMSIS-Driver, CMSIS-DSP, etc.
+	Introduction of CMSIS version 6.0. CMSIS components included CMSIS-CORE, CMSIS-Driver, CMSIS-DSP, etc.
 
-- NuMicro NUC1263 Series CMSIS BSP Revision History.pdf<br>
-	The revision history of NUC1263 Series BSP.
+- Revision History.pdf<br>
+	The revision history of NUC1264 Series BSP.
 
-- NuMicro NUC1263 Series Driver Reference Guide.chm<br>
-	The usage of drivers in NUC1263 Series BSP.
+- NuMicro NUC1264 Series Driver Reference Guide.chm<br>
+	The usage of drivers in NUC1264 Series BSP.
 
 ## .\Library\
 
 
 - CMSIS<br>
-	Cortex® Microcontroller Software Interface Standard (CMSIS) V5.0 definitions by ARM® Corp.
+	Cortex® Microcontroller Software Interface Standard (CMSIS) V6.0 definitions by ARM® Corp.
+
+- CMSIS-DSP<br>
+	Cortex® Microcontroller Software Interface Standard DSP library (CMSIS-DSP) header files by ARM® Corp.
 
 - Device<br>
 	CMSIS compliant device header file.
 
-- SpdhLib<br>
-	Library of SPD5 Hub.
+- LlsiYcableLib<br>
+	Control LED lighting effects header file.
 
 - StdDriver<br>
 	All peripheral driver header and source files.
@@ -46,10 +49,10 @@ This BSP folder
 	Show how to print and get character through IDE console window.
 
 - StdDriver<br>
-	Demonstrate the usage of NUC1263 series MCU peripheral driver APIs.
+	Demonstrate the usage of NUC1264 series MCU peripheral driver APIs.
 
 - Template<br>
-	A project template for NUC1263 series MCU.
+	A project template for NUC1264 series MCU.
 
 
 # Licesne
@@ -58,5 +61,5 @@ This BSP folder
 
 Copyright in some of the content available in this BSP belongs to third parties.
 Third parties license is specified in a file header or license file.
-NUC1263 BSP files are provided under the Apache-2.0 license.
+NUC1264 BSP files are provided under the Apache-2.0 license.
 
