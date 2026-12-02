@@ -39,3 +39,6 @@ project:
         - file: ../isp_user.c
         - file: ../targetdev.c
         - file: ../i2c_transfer.c
+    - group: Library
+      files:
+        - file: ../../../../Library/StdDriver/src/clk.c

@@ -44,7 +44,7 @@
                 </option>
                 <option>
                     <name>MemFile</name>
-                    <state></state>
+                    <state>$TOOLKIT_DIR$\CONFIG\debugger\Nuvoton\ionuc1264.ddf</state>
                 </option>
                 <option>
                     <name>RunToEnable</name>
@@ -112,7 +112,7 @@
                 </option>
                 <option>
                     <name>FlashLoadersV3</name>
-                    <state>$TOOLKIT_DIR$\config\flashloader\Nuvoton\NUC126_APROM.board</state>
+                    <state>$TOOLKIT_DIR$\config\flashloader\Nuvoton\NUC1264_APROM.board</state>
                 </option>
                 <option>
                     <name>OCImagesSuppressCheck1</name>
@@ -1525,7 +1525,7 @@
                 </option>
                 <option>
                     <name>MemFile</name>
-                    <state></state>
+                    <state>$TOOLKIT_DIR$\CONFIG\debugger\Nuvoton\ionuc1264.ddf</state>
                 </option>
                 <option>
                     <name>RunToEnable</name>
@@ -1593,7 +1593,7 @@
                 </option>
                 <option>
                     <name>FlashLoadersV3</name>
-                    <state>$TOOLKIT_DIR$\config\flashloader\Nuvoton\NUC126_APROM.board</state>
+                    <state>$TOOLKIT_DIR$\config\flashloader\Nuvoton\NUC1264_APROM.board</state>
                 </option>
                 <option>
                     <name>OCImagesSuppressCheck1</name>
@@ -3006,7 +3006,7 @@
                 </option>
                 <option>
                     <name>MemFile</name>
-                    <state></state>
+                    <state>$TOOLKIT_DIR$\CONFIG\debugger\Nuvoton\ionuc1264.ddf</state>
                 </option>
                 <option>
                     <name>RunToEnable</name>
@@ -3074,7 +3074,7 @@
                 </option>
                 <option>
                     <name>FlashLoadersV3</name>
-                    <state>$TOOLKIT_DIR$\config\flashloader\Nuvoton\NUC126_APROM.board</state>
+                    <state>$TOOLKIT_DIR$\config\flashloader\Nuvoton\NUC1264_APROM.board</state>
                 </option>
                 <option>
                     <name>OCImagesSuppressCheck1</name>
@@ -4487,7 +4487,7 @@
                 </option>
                 <option>
                     <name>MemFile</name>
-                    <state></state>
+                    <state>$TOOLKIT_DIR$\CONFIG\debugger\Nuvoton\ionuc1264.ddf</state>
                 </option>
                 <option>
                     <name>RunToEnable</name>
@@ -4555,7 +4555,7 @@
                 </option>
                 <option>
                     <name>FlashLoadersV3</name>
-                    <state>$TOOLKIT_DIR$\config\flashloader\Nuvoton\NUC126_APROM.board</state>
+                    <state>$TOOLKIT_DIR$\config\flashloader\Nuvoton\NUC1264_APROM.board</state>
                 </option>
                 <option>
                     <name>OCImagesSuppressCheck1</name>
@@ -5968,7 +5968,7 @@
                 </option>
                 <option>
                     <name>MemFile</name>
-                    <state></state>
+                    <state>$TOOLKIT_DIR$\CONFIG\debugger\Nuvoton\ionuc1264.ddf</state>
                 </option>
                 <option>
                     <name>RunToEnable</name>
@@ -6036,7 +6036,7 @@
                 </option>
                 <option>
                     <name>FlashLoadersV3</name>
-                    <state>$TOOLKIT_DIR$\config\flashloader\Nuvoton\NUC126_APROM.board</state>
+                    <state>$TOOLKIT_DIR$\config\flashloader\Nuvoton\NUC1264_APROM.board</state>
                 </option>
                 <option>
                     <name>OCImagesSuppressCheck1</name>
