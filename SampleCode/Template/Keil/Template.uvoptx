@@ -120,12 +120,12 @@
         <SetRegEntry>
           <Number>0</Number>
           <Key>UL2V8M</Key>
-          <Name>UL2V8M(-S0 -C0 -P0 -FD20000000 -FC1000 -FN1 -FF0NUC1263_AP_64 -FS00 -FL010000 -FP0($$Device:NUC1263SD4AE$Flash\NUC1263_AP_64.FLM))</Name>
+          <Name>UL2V8M(-S0 -C0 -P0 -FD20000000 -FC1000 -FN1 -FF0NUC1264_AP_64 -FS00 -FL010000 -FP0($$Device:NUC1264ZD2AE$Flash\NUC1264_AP_64.FLM))</Name>
         </SetRegEntry>
         <SetRegEntry>
           <Number>0</Number>
           <Key>UL2CM3</Key>
-          <Name>UL2V8M(-S0 -C0 -P0 -FD20000000 -FC1000 -FN1 -FF0NUC1263_AP_64 -FS00 -FL010000 -FP0($$Device:NUC1263SD4AE$Flash\NUC1263_AP_64.FLM))</Name>
+          <Name>UL2V8M(-S0 -C0 -P0 -FD20000000 -FC1000 -FN1 -FF0NUC1264_AP_64 -FS00 -FL010000 -FP0($$Device:NUC1264ZD2AE$Flash\NUC1264_AP_64.FLM))</Name>
         </SetRegEntry>
         <SetRegEntry>
           <Number>0</Number>
@@ -210,8 +210,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\Library\Device\Nuvoton\NUC1263\Source\ARM\startup_NUC1263.S</PathWithFileName>
-      <FilenameWithoutPath>startup_NUC1263.S</FilenameWithoutPath>
+      <PathWithFileName>..\..\..\Library\Device\Nuvoton\nuc1264\Source\startup_nuc1264.c</PathWithFileName>
+      <FilenameWithoutPath>startup_nuc1264.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>
@@ -222,8 +222,8 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\Library\Device\Nuvoton\NUC1263\Source\system_NUC1263.c</PathWithFileName>
-      <FilenameWithoutPath>system_NUC1263.c</FilenameWithoutPath>
+      <PathWithFileName>..\..\..\Library\Device\Nuvoton\nuc1264\Source\system_nuc1264.c</PathWithFileName>
+      <FilenameWithoutPath>system_nuc1264.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
     </File>

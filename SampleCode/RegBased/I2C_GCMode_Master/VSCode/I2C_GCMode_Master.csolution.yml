@@ -12,9 +12,9 @@ solution:
   target-types:
     - type: ARMCLANG
       compiler: AC6
-      device: Nuvoton::NUC1264SD4AE
+      device: Nuvoton::NUC1264ZD2AE
     - type: GNUC
       compiler: GCC
-      device: Nuvoton::NUC1264SD4AE
+      device: Nuvoton::NUC1264ZD2AE
   projects:
     - project: I2C_GCMode_Master.cproject.yml
