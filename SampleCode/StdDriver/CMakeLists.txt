@@ -80,7 +80,7 @@ create_project(I3C_Target
 )
 target_include_directories(I3C_Target PRIVATE ${CMAKE_CURRENT_LIST_DIR}/I3C_Target)
 
-create_project(I3CS_SlaveRW ${CMAKE_CURRENT_LIST_DIR}/I3CS_SlaveRW/main.c)
+# create_project(I3CS_SlaveRW ${CMAKE_CURRENT_LIST_DIR}/I3CS_SlaveRW/main.c)  # Missing sample code
 
 create_project(LLSI_Marquee ${CMAKE_CURRENT_LIST_DIR}/LLSI_Marquee/main.c)
 create_project(LLSI_PDMA_Marquee ${CMAKE_CURRENT_LIST_DIR}/LLSI_PDMA_Marquee/main.c)
